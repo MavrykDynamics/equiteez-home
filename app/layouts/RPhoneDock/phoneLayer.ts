@@ -1,6 +1,4 @@
-import { useEffect, type RefObject } from "react";
-
-import { PHONE_QUERY } from "~/lib/ui/hooks/useMediaQuery";
+import type { RefObject } from "react";
 
 /** A page element, given as a CSS selector or a React ref. */
 export type RPhoneTarget = string | RefObject<HTMLElement | null>;
@@ -68,27 +66,4 @@ export function attachSwipeRow(row: HTMLElement): SwipeRowHandle {
       dots.remove();
     },
   };
-}
-
-/**
- * Apply the swipe-row behaviour to one element. RPhoneDock already does this
- * for every entry in the page's `phone.swipe` config; use the hook directly
- * only for rows that mount later (inside a dialog, after a tab switch...).
- */
-export function useSwipeRow(target: RPhoneTarget) {
-  useEffect(() => {
-    const row = resolvePhoneTarget(target);
-    if (!row) return;
-
-    const mq = window.matchMedia(PHONE_QUERY);
-    const handle = attachSwipeRow(row);
-    const apply = () => handle.setEnabled(mq.matches);
-
-    apply();
-    mq.addEventListener("change", apply);
-    return () => {
-      mq.removeEventListener("change", apply);
-      handle.destroy();
-    };
-  }, [target]);
 }

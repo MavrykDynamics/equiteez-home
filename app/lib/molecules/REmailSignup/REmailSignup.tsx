@@ -3,9 +3,10 @@ import { useRef, useState, type CSSProperties, type FormEvent } from "react";
 
 import { EARLY_ACCESS_ENDPOINT } from "~/consts/links";
 import { RTextControl } from "~/lib/molecules/RFormControls";
+import { useHydrated } from "~/lib/ui/hooks/useHydrated";
+import { EMAIL_PATTERN } from "~/lib/utils/email";
 import { rememberSignup } from "~/lib/utils/signupMemory";
 
-const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const ERROR_COLOR = "#ffb4a8";
 
 export const SIGNUP_MESSAGES = {
@@ -46,7 +47,8 @@ type Message = { isInvalid: boolean; text: string };
  * POSTs `{ email }` as JSON and shows success or failure. A success is
  * remembered (`eqz_signed`), which stops the exit popup and the dock's
  * sign-up button. `method="post"` and no `action`: without JavaScript the
- * address never ends up in a URL or goes to a third party.
+ * address never ends up in a URL or goes to a third party, and the button
+ * stays disabled until the page has hydrated.
  */
 export function REmailSignup({
   className,
@@ -61,6 +63,8 @@ export function REmailSignup({
   const formRef = useRef<HTMLFormElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const [message, setMessage] = useState<Message | null>(null);
+  const isHydrated = useHydrated();
+  const messageId = `${inputId}-msg`;
 
   const onSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -107,6 +111,8 @@ export function REmailSignup({
         style={style}
       >
         <RTextControl
+          aria-describedby={messageId}
+          aria-invalid={message?.isInvalid || undefined}
           autoComplete="email"
           id={inputId}
           label="Email"
@@ -117,13 +123,17 @@ export function REmailSignup({
           type="email"
           variant="plain"
         />
-        <button className={submitClassName} type="submit">
+        <button
+          className={submitClassName}
+          disabled={!isHydrated}
+          type="submit"
+        >
           {submitLabel}
         </button>
       </form>
       <p
         className="signup-msg"
-        hidden={!message}
+        id={messageId}
         role="status"
         style={message?.isInvalid ? { color: ERROR_COLOR } : undefined}
       >

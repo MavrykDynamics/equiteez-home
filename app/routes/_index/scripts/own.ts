@@ -32,7 +32,8 @@ type Bounds = { left: number; right: number };
  * cards as an exploded view, then flattens it into the function diagram,
  * while the four numbered steps open in turn. On phones the steps are a
  * swipe row that drives the same drawing. Ported from the design's page
- * script: same poses, easing and smoothing.
+ * script: same poses, easing and smoothing. The loop runs only while the
+ * section is on screen and still moving.
  */
 export const initOwn: ImperativeInit<undefined> = (root) => {
   const q = <T extends HTMLElement = HTMLElement>(selector: string) =>
@@ -81,18 +82,39 @@ export const initOwn: ImperativeInit<undefined> = (root) => {
   let cx = 0;
   let cy = 0;
   let frame = 0;
+  /* until the observer first reports, so the first frame always draws */
+  let visible = true;
+  let jump = false;
   /** Phones: the swipe row's progress and step, or null on desktop. */
   let phoneTarget: number | null = null;
   let phoneStep: number | null = null;
+  /* sizes read once per change, not every frame */
+  let sh = 0;
+  let sw = 0;
+  let u = 1;
+  let wide = false;
+
+  const measure = () => {
+    sh = scene.clientHeight;
+    sw = scene.clientWidth;
+    /* card size is set in CSS; u converts diagram units to this card's scale */
+    u = stack.clientWidth / 320;
+    wide = window.innerWidth >= 900;
+  };
+
+  const kick = () => {
+    if (visible && !frame) frame = requestAnimationFrame(draw);
+  };
 
   /* the diagram is complete at 80% of the scroll; the last 20% holds it on screen before the page moves on */
   const read = () => {
     if (phoneTarget != null) {
       target = phoneTarget;
-      return;
+    } else {
+      const r = pin.getBoundingClientRect();
+      target = clamp(-r.top / (r.height - window.innerHeight) / 0.8);
     }
-    const r = pin.getBoundingClientRect();
-    target = clamp(-r.top / (r.height - window.innerHeight) / 0.8);
+    kick();
   };
 
   const syncPhone = () => {
@@ -131,10 +153,12 @@ export const initOwn: ImperativeInit<undefined> = (root) => {
     const r = scene.getBoundingClientRect();
     mx = (event.clientX - r.left) / r.width - 0.5;
     my = (event.clientY - r.top) / r.height - 0.5;
+    kick();
   };
   const onPointerLeave = () => {
     mx = 0;
     my = 0;
+    kick();
   };
 
   const place = (
@@ -171,17 +195,20 @@ export const initOwn: ImperativeInit<undefined> = (root) => {
     }
   };
 
+  /* each value eases toward its target; the last step snaps, then the loop rests until the next scroll, swipe or pointer move */
+  const near = (a: number, b: number, eps: number) => Math.abs(a - b) < eps;
   const draw = () => {
-    p = reduced.matches ? target : p + (target - p) * 0.07;
-    cx += (mx - cx) * 0.05;
-    cy += (my - cy) * 0.05;
-    const sh = scene.clientHeight;
-    const sw = scene.clientWidth;
+    frame = 0;
+    p =
+      reduced.matches || jump || near(p, target, 5e-5)
+        ? target
+        : p + (target - p) * 0.07;
+    cx = jump || near(cx, mx, 1e-4) ? mx : cx + (mx - cx) * 0.05;
+    cy = jump || near(cy, my, 1e-4) ? my : cy + (my - cy) * 0.05;
+    jump = false;
     const m = Math.min(1.15, sh / 640, sw / 450);
     const flat = ease((p - 0.8) / 0.2);
     const live = 1 - flat;
-    /* card size is set in CSS; u converts diagram units to this card's scale */
-    const u = stack.clientWidth / 320;
     const d = m / u;
     stack.style.transform = `translate(-50%,-50%) translateY(${-0.125 * sh * flat}px) rotateX(${pose(p, [61, 61, 47, 0]) - cy * 3 * live}deg) rotateZ(${pose(p, [-38, -33, -25, 0]) + cx * 4 * live}deg) scale(${pose(p, [1, 0.95, 1, 1])})`;
     pT.style.transform = `translate3d(${pose(p, [0, 12 * u, 40 * u, -90 * m])}px,${pose(p, [0, -16 * u, -58 * u, -250 * m])}px,${pose(p, [15, 300, 330, 0]) * u}px) rotateZ(${pose(p, [0, 5, 8, 0])}deg) rotateX(${pose(p, [0, -3, -1, 0])}deg) scale(${pose(p, [1, 1, 1, 0.5 * d])})`;
@@ -203,7 +230,6 @@ export const initOwn: ImperativeInit<undefined> = (root) => {
             : p < 0.8
               ? 2
               : 3;
-    const wide = window.innerWidth >= 900;
     items.forEach((item, i) => {
       item.classList.toggle("on", (wide && p > 0.8) || i === step);
       item.classList.toggle("open", i === step);
@@ -221,24 +247,55 @@ export const initOwn: ImperativeInit<undefined> = (root) => {
     place(tC, pC, showTags && p > 0.24, -1, U, S);
     place(tP, pP, showTags && p > 0.38, 1, U, S);
     place(tA, pA, showTags && p > 0.52, -1, U, S);
-    frame = requestAnimationFrame(draw);
+    if (p !== target || cx !== mx || cy !== my) kick();
   };
 
+  const onResize = () => {
+    measure();
+    read();
+  };
+  const sized = new ResizeObserver(() => {
+    measure();
+    kick();
+  });
+  /* off screen the loop sleeps; it would have caught up there, so it starts from the target */
+  const seen = new IntersectionObserver(
+    (entries) => {
+      const isIn = entries[entries.length - 1].isIntersecting;
+      if (isIn && !visible) {
+        jump = true;
+        measure();
+      }
+      visible = isIn;
+      if (visible) read();
+      else if (frame) {
+        cancelAnimationFrame(frame);
+        frame = 0;
+      }
+    },
+    { rootMargin: "60px" }
+  );
+
   window.addEventListener("scroll", read, { passive: true });
-  window.addEventListener("resize", read);
+  window.addEventListener("resize", onResize);
   list.addEventListener("scroll", syncPhone, { passive: true });
   dotsBox.addEventListener("click", onDot);
   scene.addEventListener("pointermove", onPointerMove);
   scene.addEventListener("pointerleave", onPointerLeave);
   phone.addEventListener("change", syncPhone);
+  measure();
   syncPhone();
-  frame = requestAnimationFrame(draw);
+  seen.observe(root);
+  sized.observe(scene);
+  sized.observe(stack);
 
   return {
     cleanup() {
       cancelAnimationFrame(frame);
+      seen.disconnect();
+      sized.disconnect();
       window.removeEventListener("scroll", read);
-      window.removeEventListener("resize", read);
+      window.removeEventListener("resize", onResize);
       list.removeEventListener("scroll", syncPhone);
       dotsBox.removeEventListener("click", onDot);
       scene.removeEventListener("pointermove", onPointerMove);

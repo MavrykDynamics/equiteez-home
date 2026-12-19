@@ -14,6 +14,7 @@ import { RSwitch } from "~/lib/atoms/RSwitch";
 import { RSlider } from "~/lib/organisms/RSlider";
 import { RTabSwitcher } from "~/lib/organisms/RTabSwitcher/RTabSwitcher";
 import { useIsPhone } from "~/lib/ui/hooks/useMediaQuery";
+import { isBackdropClick, markBackdropPress } from "~/lib/utils/dialogBackdrop";
 
 import {
   CALC_ASSETS,
@@ -92,6 +93,9 @@ type Readout = {
   sub: { earned: string; growth: string | null; paid: string; scrub: boolean };
   tot: string;
 };
+
+/** The settled total for screen readers, in the section or in the dialog. */
+type Announcement = { inDialog: boolean; text: string };
 
 const subText = (sub: Readout["sub"]) =>
   sub.scrub
@@ -212,6 +216,7 @@ export const CalcSection = memo(function CalcSection() {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [phoneStep, setPhoneStep] = useState(0);
   const [countUp, setCountUp] = useState<number | null>(null);
+  const [announcement, setAnnouncement] = useState<Announcement | null>(null);
 
   const result = useMemo(() => simulate(input), [input]);
   const onScrub = useCallback((index: number | null) => setScrub(index), []);
@@ -269,6 +274,21 @@ export const CalcSection = memo(function CalcSection() {
     },
     tot: money(result.total),
   };
+
+  /* screen readers hear the new total once, when a change settles (a slider drag fires many) */
+  const announcedResult = useRef(result);
+  useEffect(() => {
+    if (result === announcedResult.current) return;
+    const timer = window.setTimeout(() => {
+      announcedResult.current = result;
+      setAnnouncement({
+        inDialog: !!dialogRef.current?.open,
+        text: `${base.lead} ${money(result.total)}`,
+      });
+    }, 700);
+    return () => window.clearTimeout(timer);
+  }, [base.lead, result]);
+
   let shown = base;
   if (point && scrub != null) {
     const value = point.paid + point.inc + point.gr;
@@ -512,7 +532,7 @@ export const CalcSection = memo(function CalcSection() {
                   </div>
                 </div>
               </div>
-              <div aria-live="polite" className="res">
+              <div className="res">
                 <div>
                   <p className="kk">{shown.lead}</p>
                   <p className="tot num" id="rTot">
@@ -613,6 +633,9 @@ export const CalcSection = memo(function CalcSection() {
             </div>
           </div>
         </div>
+        <p className="sr" role="status">
+          {announcement && !announcement.inDialog ? announcement.text : null}
+        </p>
       </section>
       {/* Clicks on the backdrop land on the dialog itself; Escape closes it too. */}
       {/* eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-noninteractive-element-interactions */}
@@ -625,12 +648,13 @@ export const CalcSection = memo(function CalcSection() {
           closeCalc();
         }}
         onClick={(event) => {
-          if (event.target === event.currentTarget) closeCalc();
+          if (isBackdropClick(event)) closeCalc();
         }}
         onClose={() => {
           setIsDialogOpen(false);
           setScrub(null);
         }}
+        onPointerDown={markBackdropPress}
         ref={dialogRef}
       >
         <div className="kin">
@@ -723,7 +747,7 @@ export const CalcSection = memo(function CalcSection() {
             </div>
           ) : null}
         </div>
-        <div aria-live="polite" className="kout">
+        <div className="kout">
           <button
             aria-label="Close"
             className="kx"
@@ -784,6 +808,9 @@ export const CalcSection = memo(function CalcSection() {
             </a>
           </div>
         </div>
+        <p className="sr" role="status">
+          {announcement?.inDialog ? announcement.text : null}
+        </p>
       </dialog>
     </>
   );

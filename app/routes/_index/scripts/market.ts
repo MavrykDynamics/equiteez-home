@@ -93,9 +93,11 @@ export const initMarket: ImperativeInit<MarketState> = (root, initial) => {
   };
   const onPrev = () => step(-1);
   const onNext = () => step(1);
+  /* the rail would also scroll itself on the arrow keys: one move per press */
   const onKey = (event: KeyboardEvent) => {
-    if (event.key === "ArrowRight") step(1);
-    if (event.key === "ArrowLeft") step(-1);
+    if (event.key !== "ArrowRight" && event.key !== "ArrowLeft") return;
+    event.preventDefault();
+    step(event.key === "ArrowRight" ? 1 : -1);
   };
 
   rail.addEventListener("scroll", onScroll, { passive: true });

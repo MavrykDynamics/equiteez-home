@@ -100,7 +100,9 @@ function drawChart(
  * scrolls, then the answer; "Skip to the result" jumps there. Everything
  * follows the scroll position, smoothed. On phones the questions are
  * tap-through (Back, Skip, Next) and the stop comes from React. Ported from
- * the design's page script.
+ * the design's page script. The smoothing loop runs only while the section
+ * is on screen and still moving; questions and the answer that are faded
+ * out are `inert`, so keyboards and screen readers skip them.
  */
 export const initCalc: ImperativeInit<CalcScriptState> = (root, initial) => {
   const qs = Array.from(root.querySelectorAll<HTMLElement>(".q"));
@@ -122,22 +124,44 @@ export const initCalc: ImperativeInit<CalcScriptState> = (root, initial) => {
   let jump = true;
   let wasFin = false;
   let frame = 0;
+  /* until the observer first reports, so the first frame always draws */
+  let visible = true;
+  /* sizes read once per change, not every frame: the question box (fonts, longer amounts and the settled answer on phones resize it) and the sentence's font size */
+  let T = 0;
+  let s0 = 1;
+
+  const measure = () => {
+    T = qsBox.clientHeight * 0.62;
+    s0 = Math.max(0.5, 15 / parseFloat(getComputedStyle(said).fontSize));
+  };
+  const setInert = (el: HTMLElement, inert: boolean) => {
+    if (el.inert !== inert) el.inert = inert;
+  };
+
+  const kick = () => {
+    if (visible && !frame) frame = requestAnimationFrame(tick);
+  };
 
   const read = () => {
     if (phoneStop != null) {
       target = phoneStop;
-      return;
+    } else {
+      const r = root.getBoundingClientRect();
+      target = clamp(-r.top / (r.height - window.innerHeight));
     }
-    const r = root.getBoundingClientRect();
-    target = clamp(-r.top / (r.height - window.innerHeight));
+    kick();
   };
 
   const tick = () => {
-    p = reduced.matches || jump ? target : p + (target - p) * 0.1;
+    frame = 0;
+    /* the last step snaps to the target, then the loop rests until the next scroll */
+    p =
+      reduced.matches || jump || Math.abs(target - p) < 5e-5
+        ? target
+        : p + (target - p) * 0.1;
     jump = false;
     const f = p * 4.7;
     /* like scrolling a page: each line comes up from below, holds, then leaves through the top as the next one arrives */
-    const T = qsBox.clientHeight * 0.62;
     qs.forEach((q, i) => {
       const d = f - i;
       const a = i === 0 ? 1 : clamp((d + 0.5) / 0.5);
@@ -148,24 +172,54 @@ export const initCalc: ImperativeInit<CalcScriptState> = (root, initial) => {
       q.style.opacity = String(o);
       q.style.transform = `translate3d(0,${y.toFixed(1)}px,0)`;
       q.classList.toggle("on", o > 0.6);
+      setInert(q, o <= 0.6);
     });
     const fin = f >= 3.95;
     const ra = clamp((f - 3.5) / 0.5);
     res.style.opacity = String(smooth((ra - 0.3) / 0.6));
     res.style.transform = `translate3d(0,${((1 - smooth(ra)) * T).toFixed(1)}px,0)`;
     const grow = smooth(ra);
-    const s0 = Math.max(0.5, 15 / parseFloat(getComputedStyle(said).fontSize));
     said.style.transform = `scale(${(s0 + (1 - s0) * grow).toFixed(4)})`;
     phs.forEach((ph, i) => {
       ph.style.opacity = String(Math.max(grow, smooth((f - i - 0.62) / 0.3)));
     });
     dots.forEach((dot, i) => dot.classList.toggle("on", f >= i - 0.3));
+    setInert(res, !fin);
     if (fin !== wasFin) {
       wasFin = fin;
       root.classList.toggle("fin", fin);
+      setInert(skip, fin);
     }
-    frame = requestAnimationFrame(tick);
+    if (p !== target) kick();
   };
+
+  const onResize = () => {
+    measure();
+    read();
+  };
+
+  const sized = new ResizeObserver(() => {
+    measure();
+    kick();
+  });
+
+  /* off screen the loop sleeps; it would have caught up with the scroll there, so it starts from the target */
+  const seen = new IntersectionObserver(
+    (entries) => {
+      const isIn = entries[entries.length - 1].isIntersecting;
+      if (isIn && !visible) {
+        jump = true;
+        measure();
+      }
+      visible = isIn;
+      if (visible) read();
+      else if (frame) {
+        cancelAnimationFrame(frame);
+        frame = 0;
+      }
+    },
+    { rootMargin: "60px" }
+  );
 
   /* skip jumps straight to the answer, without passing through the questions */
   const onSkip = () => {
@@ -179,10 +233,12 @@ export const initCalc: ImperativeInit<CalcScriptState> = (root, initial) => {
   };
 
   window.addEventListener("scroll", read, { passive: true });
-  window.addEventListener("resize", read);
+  window.addEventListener("resize", onResize);
   skip.addEventListener("click", onSkip);
+  measure();
   read();
-  frame = requestAnimationFrame(tick);
+  seen.observe(root);
+  sized.observe(qsBox);
 
   return {
     update(next) {
@@ -191,10 +247,13 @@ export const initCalc: ImperativeInit<CalcScriptState> = (root, initial) => {
     },
     cleanup() {
       cancelAnimationFrame(frame);
+      seen.disconnect();
+      sized.disconnect();
       window.removeEventListener("scroll", read);
-      window.removeEventListener("resize", read);
+      window.removeEventListener("resize", onResize);
       skip.removeEventListener("click", onSkip);
       root.classList.remove("fin");
+      [...qs, res, skip].forEach((el) => setInert(el, false));
     },
   };
 };

@@ -1,6 +1,8 @@
 import clsx from "clsx";
 import { useEffect, useRef, type ReactNode } from "react";
 
+import { isBackdropClick, markBackdropPress } from "~/lib/utils/dialogBackdrop";
+
 export type CustomPopupProps = {
   children: ReactNode;
   /** Classes on the `<dialog>`, e.g. "pop" (the design's popup) plus a variant. */
@@ -59,8 +61,9 @@ const CustomPopup = ({
         onClose();
       }}
       onClick={(event) => {
-        if (event.target === event.currentTarget) onClose();
+        if (isBackdropClick(event)) onClose();
       }}
+      onPointerDown={markBackdropPress}
       ref={dialogRef}
     >
       {isOpen ? (

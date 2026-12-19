@@ -7,7 +7,6 @@ export type {
 export {
   attachSwipeRow,
   resolvePhoneTarget,
-  useSwipeRow,
   type RPhoneTarget,
   type SwipeRowHandle,
 } from "./phoneLayer";

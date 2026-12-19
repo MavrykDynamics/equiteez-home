@@ -32,7 +32,7 @@ const itemValue = (groupIndex: number, questionIndex: number) =>
  * The FAQ section every page ends with (`section.faq`, styles in
  * app/styles/index.css and phone.css). Desktop: all groups, each with an
  * `h3` and an accordion where several answers can be open. Phones (760px and
- * below): one group at a time behind tabs, and opening an answer closes the
+ * below): one group at a time behind toggle buttons, and opening an answer closes the
  * others so the section keeps to one screen. Everything is closed in the
  * server render.
  */
@@ -74,14 +74,13 @@ export function FAQSection({
             </p>
           </div>
         </div>
-        <div className="qtabs" role="tablist">
+        <div className="qtabs">
           {groups.map(([group], groupIndex) => (
             <button
-              aria-selected={groupIndex === activeGroup}
+              aria-pressed={groupIndex === activeGroup}
               className={clsx(groupIndex === activeGroup && "on")}
               key={group}
               onClick={() => setActiveGroup(groupIndex)}
-              role="tab"
               type="button"
             >
               {group}

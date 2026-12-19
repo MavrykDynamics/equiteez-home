@@ -38,8 +38,6 @@ export function useMediaQuery(query: string): boolean {
 }
 
 export const useIsPhone = () => useMediaQuery(PHONE_QUERY);
-export const usePrefersReducedMotion = () =>
-  useMediaQuery(REDUCED_MOTION_QUERY);
 
 /** Non-hook check for event handlers and effects. */
 export const prefersReducedMotion = () =>

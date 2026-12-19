@@ -8,6 +8,7 @@ import {
   EQUITEEZ_X_URL,
 } from "~/consts/links";
 import CustomPopup from "~/lib/organisms/CustomPopup/CustomPopup";
+import { EMAIL_PATTERN } from "~/lib/utils/email";
 
 import type { ContactTopic } from "./popupStore";
 
@@ -18,9 +19,6 @@ const TOPICS: ReadonlyArray<readonly [ContactTopic, string]> = [
   ["press", "Press and partnerships"],
 ];
 
-/** The CEO's email check for lead forms. */
-const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
-
 const MESSAGES = {
   failed: "Something went wrong. Please try again.",
   missing: "Add your name, a valid email and a message.",
@@ -28,6 +26,7 @@ const MESSAGES = {
 } as const;
 
 type Status = { isError: boolean; text: string } | null;
+type Field = "email" | "message" | "name";
 
 export type RContactPopupProps = {
   onClose: () => void;
@@ -45,9 +44,11 @@ export function RContactPopup({
   topic: initialTopic = "investing",
 }: RContactPopupProps) {
   const headingId = useId();
+  const statusId = useId();
   const [topic, setTopic] = useState<ContactTopic>(initialTopic);
   const [status, setStatus] = useState<Status>(null);
   const [isSent, setIsSent] = useState(false);
+  const [invalid, setInvalid] = useState<Partial<Record<Field, boolean>>>({});
 
   const onSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -56,7 +57,13 @@ export function RContactPopup({
     const email = String(data.get("email") ?? "").trim();
     const message = String(data.get("message") ?? "").trim();
 
-    if (!name || !EMAIL_PATTERN.test(email) || !message) {
+    const bad = {
+      email: !EMAIL_PATTERN.test(email),
+      message: !message,
+      name: !name,
+    };
+    setInvalid(bad);
+    if (bad.name || bad.email || bad.message) {
       setStatus({ isError: true, text: MESSAGES.missing });
       return;
     }
@@ -138,6 +145,8 @@ export function RContactPopup({
                 <label>
                   <span>Your name</span>
                   <input
+                    aria-describedby={statusId}
+                    aria-invalid={invalid.name || undefined}
                     autoComplete="name"
                     data-slot="input"
                     name="name"
@@ -148,6 +157,8 @@ export function RContactPopup({
                 <label>
                   <span>Email</span>
                   <input
+                    aria-describedby={statusId}
+                    aria-invalid={invalid.email || undefined}
                     autoComplete="email"
                     data-slot="input"
                     name="email"
@@ -160,6 +171,8 @@ export function RContactPopup({
               <label>
                 <span>Message</span>
                 <textarea
+                  aria-describedby={statusId}
+                  aria-invalid={invalid.message || undefined}
                   data-slot="textarea"
                   name="message"
                   placeholder="How can we help?"
@@ -177,7 +190,7 @@ export function RContactPopup({
               </div>
               <p
                 className="signup-msg"
-                hidden={!status}
+                id={statusId}
                 role="status"
                 style={status?.isError ? { color: "#b3261e" } : undefined}
               >

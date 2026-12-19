@@ -10,6 +10,7 @@ import {
 } from "~/consts/links";
 import { useSiteMenu } from "~/layouts/PageLayout/siteMenu";
 import { Hamburger } from "~/lib/atoms/Hamburger/Hamburger";
+import { isBackdropClick, markBackdropPress } from "~/lib/utils/dialogBackdrop";
 import { RLogo } from "~/lib/atoms/RLogo";
 import {
   prefersReducedMotion,
@@ -184,8 +185,9 @@ function SideMenu({
       }}
       onClick={(event) => {
         const target = event.target as Element;
-        if (target === event.currentTarget || target.closest("a")) close();
+        if (isBackdropClick(event) || target.closest("a")) close();
       }}
+      onPointerDown={markBackdropPress}
       ref={dialogRef}
     >
       <div className={styles.mi}>

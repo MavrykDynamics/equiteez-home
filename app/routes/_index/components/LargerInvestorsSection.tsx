@@ -130,7 +130,6 @@ function InvestorPopup({ onClose }: { onClose: () => void }) {
               </div>
               <p
                 className="signup-msg"
-                hidden={!status}
                 role="status"
                 style={status?.isError ? { color: "#b3261e" } : undefined}
               >

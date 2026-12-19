@@ -523,6 +523,14 @@ section {
   font-weight: 500;
   color: var(--green-t);
 }
+/* an empty message stays in the accessibility tree (so a new one is announced) but takes no space */
+.signup-msg:empty {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
 .tcta .alt {
   margin-top: 16px;
   font-size: 15px;

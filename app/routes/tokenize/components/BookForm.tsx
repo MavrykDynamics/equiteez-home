@@ -2,8 +2,8 @@ import clsx from "clsx";
 import { useState, type FormEvent } from "react";
 
 import { BOOK_ENDPOINT } from "~/consts/links";
-
-const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+import { useHydrated } from "~/lib/ui/hooks/useHydrated";
+import { EMAIL_PATTERN } from "~/lib/utils/email";
 
 const ASSET_TYPES = [
   "Real estate",
@@ -47,12 +47,14 @@ type Note = { kind?: "err" | "ok"; text: string };
  * "Book a free call" (`#book`). Checks name and email in the browser. While
  * BOOK_ENDPOINT is empty it only shows the preview line; otherwise it POSTs
  * the fields as JSON. `method="post"` and no `action`: without JavaScript
- * nothing goes into a URL or to a third party. The hidden "Website" field
+ * nothing goes into a URL or to a third party, and the button stays disabled
+ * until the page has hydrated. The hidden "Website" field
  * catches bots (a filled one is ignored).
  */
 export function BookForm() {
   const [invalid, setInvalid] = useState<Partial<Record<Field, boolean>>>({});
   const [note, setNote] = useState<Note>({ text: MESSAGES.initial });
+  const isHydrated = useHydrated();
 
   const onSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -114,6 +116,7 @@ export function BookForm() {
         <label className="fl">
           <span>Your name</span>
           <input
+            aria-describedby="book-note"
             aria-invalid={invalid.name}
             autoComplete="name"
             name="name"
@@ -125,6 +128,7 @@ export function BookForm() {
         <label className="fl">
           <span>Work email</span>
           <input
+            aria-describedby="book-note"
             aria-invalid={invalid.email}
             autoComplete="email"
             name="email"
@@ -156,10 +160,10 @@ export function BookForm() {
           Website
           <input autoComplete="off" name="website" tabIndex={-1} />
         </label>
-        <button className="pill" type="submit">
+        <button className="pill" disabled={!isHydrated} type="submit">
           Book a free call
         </button>
-        <p className={clsx("bnote", note.kind)} role="status">
+        <p className={clsx("bnote", note.kind)} id="book-note" role="status">
           {note.text}
         </p>
       </div>

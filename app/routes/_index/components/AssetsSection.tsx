@@ -4,6 +4,7 @@ import { CustomLink } from "~/a11y/CustomLink";
 import { EQUITEEZ_APP_URL } from "~/consts/links";
 import { useImperativeSection } from "~/hooks/useImperativeSection";
 import { RTabSwitcher } from "~/lib/organisms/RTabSwitcher/RTabSwitcher";
+import { isBackdropClick, markBackdropPress } from "~/lib/utils/dialogBackdrop";
 
 import {
   ASSETS,
@@ -242,8 +243,9 @@ function ClassSheet({
         onClose();
       }}
       onClick={(event) => {
-        if (event.target === event.currentTarget) onClose();
+        if (isBackdropClick(event)) onClose();
       }}
+      onPointerDown={markBackdropPress}
       ref={ref}
     >
       <button aria-label="Close" className="sx" onClick={onClose} type="button">
@@ -359,7 +361,7 @@ export const AssetsSection = memo(function AssetsSection() {
           />
         </div>
         <div className="mbody">
-          <aside aria-live="polite" className="explain" id="explain">
+          <aside className="explain" id="explain">
             <Explainer cls={cls} />
             <button
               aria-label={`About ${CLASSES[cls].name.toLowerCase()}`}
