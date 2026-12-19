@@ -1,6 +1,8 @@
 import type { ImperativeInit } from "~/hooks/useImperativeSection";
-
-const PHONE = "(max-width:760px)";
+import {
+  PHONE_QUERY,
+  REDUCED_MOTION_QUERY,
+} from "~/lib/ui/hooks/useMediaQuery";
 
 const clamp = (t: number) => (t < 0 ? 0 : t > 1 ? 1 : t);
 /** Smootherstep. */
@@ -72,8 +74,8 @@ export const initOwn: ImperativeInit<undefined> = (root) => {
   const items = Array.from(list.children) as HTMLElement[];
   const dots = Array.from(dotsBox.children) as HTMLElement[];
   const cards = [pT, pC, pP, pA];
-  const phone = window.matchMedia(PHONE);
-  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const phone = window.matchMedia(PHONE_QUERY);
+  const reduced = window.matchMedia(REDUCED_MOTION_QUERY);
 
   let target = 0;
   let p = 0;

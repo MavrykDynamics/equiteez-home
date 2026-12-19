@@ -1,4 +1,5 @@
 import type { ImperativeInit } from "~/hooks/useImperativeSection";
+import { REDUCED_MOTION_QUERY } from "~/lib/ui/hooks/useMediaQuery";
 
 /** The two pinned sections and their stops (fractions of their scroll length). */
 const SECTIONS: ReadonlyArray<readonly [string, readonly number[]]> = [
@@ -19,7 +20,7 @@ const KEYS_INSIDE =
  */
 export const initStops: ImperativeInit<undefined> = (root) => {
   const page = root.closest("main") ?? root.ownerDocument.body;
-  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const reduced = window.matchMedia(REDUCED_MOTION_QUERY);
   let zones: number[][] = [];
   let anim = 0;
   let busy = false;

@@ -1,4 +1,5 @@
 import { useEffect, useState, type RefObject } from "react";
+import { prefersReducedMotion } from "~/lib/ui/hooks/useMediaQuery";
 
 /**
  * True once the element has been `threshold` in view, then stays true
@@ -15,10 +16,7 @@ export function useInViewOnce(
   useEffect(() => {
     const element = ref.current;
     if (!element) return;
-    if (
-      stillOnReducedMotion &&
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches
-    ) {
+    if (stillOnReducedMotion && prefersReducedMotion()) {
       setIsIn(true);
       return;
     }

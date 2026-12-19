@@ -1,6 +1,7 @@
 import type { ImperativeInit } from "~/hooks/useImperativeSection";
 
 import { formatCents, formatDollars } from "./format";
+import { prefersReducedMotion } from "~/lib/ui/hooks/useMediaQuery";
 
 /**
  * The hero's sample affiliate dashboard, ported from the design
@@ -106,9 +107,7 @@ export const initDashboard: ImperativeInit<DashboardState> = (
   const list = root.querySelector<HTMLUListElement>("#feed");
   if (!earnedEl || !deltaEl || !svg || !list) return { cleanup: () => {} };
 
-  const reduceMotion = window.matchMedia(
-    "(prefers-reduced-motion: reduce)"
-  ).matches;
+  const reduceMotion = prefersReducedMotion();
 
   let mode = initialState.mode;
   let earned = START_EARNED;

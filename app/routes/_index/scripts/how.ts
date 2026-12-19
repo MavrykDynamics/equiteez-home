@@ -1,4 +1,8 @@
 import type { ImperativeInit } from "~/hooks/useImperativeSection";
+import {
+  PHONE_QUERY,
+  prefersReducedMotion,
+} from "~/lib/ui/hooks/useMediaQuery";
 
 export type HowState = {
   /** Steps in the explorer. */
@@ -10,7 +14,6 @@ export type HowState = {
   stopped: boolean;
 };
 
-const PHONE = "(max-width:760px)";
 const AUTO_MS = 5000;
 
 /**
@@ -39,7 +42,7 @@ export const initHow: ImperativeInit<HowState> = (root, initial) => {
     y0 = event.touches[0].clientY;
   };
   const onTouchEnd = (event: TouchEvent) => {
-    if (!window.matchMedia(PHONE).matches) return;
+    if (!window.matchMedia(PHONE_QUERY).matches) return;
     const dx = event.changedTouches[0].clientX - x0;
     const dy = event.changedTouches[0].clientY - y0;
     if (Math.abs(dx) > 44 && Math.abs(dx) > Math.abs(dy) * 1.5) {
@@ -51,7 +54,7 @@ export const initHow: ImperativeInit<HowState> = (root, initial) => {
     }
   };
 
-  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const reduced = prefersReducedMotion();
   const observer = reduced
     ? null
     : new IntersectionObserver(

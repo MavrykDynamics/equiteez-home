@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import type { MutableRefObject } from "react";
+import { REDUCED_MOTION_QUERY } from "~/lib/ui/hooks/useMediaQuery";
 
 type UseVisibleSlideshowOptions = {
   imageSources: string[];
@@ -26,7 +27,7 @@ export function useVisibleSlideshow<Element extends HTMLElement>({
   const slideCount = imageSources.length;
 
   useEffect(() => {
-    const mediaQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const mediaQuery = window.matchMedia(REDUCED_MOTION_QUERY);
     const handleMotionPreferenceChange = () => {
       setShouldReduceMotion(mediaQuery.matches);
     };

@@ -7,6 +7,8 @@
  * Nothing here runs at import time; every function works on what it is given.
  */
 
+import { prefersReducedMotion } from "~/lib/ui/hooks/useMediaQuery";
+
 export type Point = [number, number];
 /** One cubic segment: start, two control points, end. */
 export type Segment = [Point, Point, Point, Point];
@@ -22,9 +24,7 @@ export const ease = (k: number) => k * k * (3 - 2 * k);
 export const lerp = (a: number, b: number, k: number) => a + (b - a) * k;
 
 /** Whether the visitor asked for reduced motion (read when a diagram starts). */
-export const prefersReducedMotion = () =>
-  typeof window !== "undefined" &&
-  window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+export { prefersReducedMotion };
 
 /** Starts a rounded-rectangle path. */
 export const rr = (

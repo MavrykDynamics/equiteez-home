@@ -1,6 +1,7 @@
 import type { ImperativeInit } from "~/hooks/useImperativeSection";
 
 import type { AssetClass } from "../home.data";
+import { prefersReducedMotion } from "~/lib/ui/hooks/useMediaQuery";
 
 export type MarketState = {
   /** The selected asset class. */
@@ -26,10 +27,7 @@ export const initMarket: ImperativeInit<MarketState> = (root, initial) => {
   const next = root.querySelector<HTMLButtonElement>("#next");
   if (!rail || !prev || !next) return { cleanup: () => undefined };
 
-  const smooth = () =>
-    window.matchMedia("(prefers-reduced-motion: reduce)").matches
-      ? "auto"
-      : "smooth";
+  const smooth = () => (prefersReducedMotion() ? "auto" : "smooth");
   let { onFollow } = initial;
   let jump = initial.jump;
   let follow = true;

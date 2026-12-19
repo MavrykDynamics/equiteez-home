@@ -1,5 +1,8 @@
 import type { ImperativeInit } from "~/hooks/useImperativeSection";
-import { PHONE_QUERY } from "~/lib/ui/hooks/useMediaQuery";
+import {
+  PHONE_QUERY,
+  prefersReducedMotion,
+} from "~/lib/ui/hooks/useMediaQuery";
 
 /** Grid of the block: 40 x 20 squares. */
 const C = 40;
@@ -39,9 +42,7 @@ export const initSplit: ImperativeInit<undefined> = (root) => {
   if (!sp || !cv || !row || !lab || !ctx) return { cleanup: () => {} };
 
   const tx = Array.from(row.querySelectorAll<HTMLElement>(".stx"));
-  const reduceMotion = window.matchMedia(
-    "(prefers-reduced-motion: reduce)"
-  ).matches;
+  const reduceMotion = prefersReducedMotion();
   const phone = window.matchMedia(PHONE_QUERY);
 
   let W = 0;

@@ -1,6 +1,7 @@
 import type { ImperativeInit } from "~/hooks/useImperativeSection";
 
 import { money, type CalcPoint, type CalcResult } from "./calcMath";
+import { REDUCED_MOTION_QUERY } from "~/lib/ui/hooks/useMediaQuery";
 
 export type CalcScriptState = {
   /** Phones: the tap-through stop (0 to 1), or null to follow the page scroll. */
@@ -116,7 +117,7 @@ export const initCalc: ImperativeInit<CalcScriptState> = (root, initial) => {
   }
   const dots = Array.from(prog.children) as HTMLElement[];
   const qsBox = res.parentElement;
-  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const reduced = window.matchMedia(REDUCED_MOTION_QUERY);
 
   let phoneStop = initial.phoneStop;
   let target = 0;
@@ -267,7 +268,7 @@ export const initCalc: ImperativeInit<CalcScriptState> = (root, initial) => {
 export const initChart: ImperativeInit<ChartState> = (root, initial) => {
   const svg = root.querySelector<SVGSVGElement>("svg[data-chart]");
   if (!svg) return { cleanup: () => undefined };
-  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const reduced = window.matchMedia(REDUCED_MOTION_QUERY);
   const geometry = new WeakMap<SVGSVGElement, ChartGeometry>();
   let state = initial;
   let introTimer = 0;
