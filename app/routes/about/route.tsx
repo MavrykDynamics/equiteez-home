@@ -1,17 +1,21 @@
-import type { MetaFunction } from "@remix-run/node";
+import type { LinksFunction } from "@remix-run/cloudflare";
 
+import { pageMeta } from "~/lib/utils/pageMeta";
+
+import pageStyles from "./about.css?url";
 import { RAboutPage } from "./components/RAboutPage";
 
-export const meta: MetaFunction = () => {
-  return [
-    { title: "About | Equiteez" },
-    {
-      name: "description",
-      content:
-        "Learn about Equiteez, the institutional standard for tokenized real-world asset infrastructure, liquidity, and compliant global market access.",
-    },
-  ];
-};
+const page = pageMeta({
+  description:
+    "Equiteez is a tokenization platform for yield-bearing real-world assets, built and operated by Mavryk Dynamics on Mavryk Network.",
+  title: "About: real assets, open to everyone | Equiteez",
+});
+
+export const links: LinksFunction = () => [
+  { rel: "stylesheet", href: pageStyles },
+];
+export const meta = page.meta;
+export const handle = page.handle;
 
 export default function About() {
   return <RAboutPage />;

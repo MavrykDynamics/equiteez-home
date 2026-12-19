@@ -1,0 +1,261 @@
+/**
+ * About (/about): the CEO's About content in the zip's design (plan 5.5).
+ * Loaded only on this route. Scoped with zero specificity,
+ * `:where(.page-about) …`, so the shared phone layer (phone.css) wins; this
+ * page's own phone rules come last.
+ */
+
+/* hero + stats strip: one dark block, the strip in the zip's number style */
+:where(.page-about) .phero {
+  padding-bottom: 0;
+}
+:where(.page-about) .afacts {
+  background: var(--ink);
+  color: #fff;
+  padding: 64px 0 88px;
+}
+/* the dotted edge from dark to white, as above the closing section */
+:where(.page-about) .afacts::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(100% - 1px);
+  height: 144px;
+  background: var(--ink);
+  pointer-events: none;
+  -webkit-mask: var(--ht) 0 0/9px 144px repeat-x;
+  mask: var(--ht) 0 0/9px 144px repeat-x;
+}
+:where(.page-about) .afacts dl {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.16);
+}
+:where(.page-about) .afacts dl > div {
+  display: flex;
+  flex-direction: column-reverse;
+  justify-content: flex-end;
+  padding: 26px 24px 0 0;
+}
+:where(.page-about) .afacts dl > div + div {
+  padding-left: 28px;
+  border-left: 1px solid rgba(255, 255, 255, 0.16);
+}
+:where(.page-about) .afacts dd {
+  margin: 0;
+  color: #fff;
+  font-size: clamp(48px, 5.4vw, 76px);
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.045em;
+}
+:where(.page-about) .afacts dt {
+  margin-top: 14px;
+  font-size: 15px;
+  line-height: 1.4;
+  color: rgba(255, 255, 255, 0.66);
+}
+
+/* built by Mavryk Dynamics */
+:where(.page-about) .abuilt {
+  padding: clamp(170px, 16vw, 220px) 0 clamp(72px, 8vw, 112px);
+}
+:where(.page-about) .abuilt .in {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 28px 64px;
+  align-items: start;
+}
+:where(.page-about) .abuilt h2 {
+  margin-top: 20px;
+  max-width: 9em;
+}
+:where(.page-about) .abuilt .lede {
+  margin-top: 0;
+  color: var(--text);
+}
+:where(.page-about) .abuilt .co {
+  color: var(--ink);
+  font-weight: 500;
+  text-decoration: underline;
+  text-decoration-color: var(--green-t);
+  text-underline-offset: 4px;
+}
+:where(.page-about) .abuilt .co:hover {
+  text-decoration-color: currentColor;
+}
+:where(.page-about) .settled {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 28px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+  font-size: 15px;
+  color: var(--mute);
+}
+:where(.page-about) .settled a {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--ink);
+  transition: color 0.2s;
+}
+:where(.page-about) .settled a:hover {
+  color: var(--green);
+}
+:where(.page-about) .mvk-badge {
+  width: 22px;
+  height: 22px;
+}
+:where(.page-about) .mvk-word {
+  width: 74px;
+  height: auto;
+}
+
+/* backers */
+:where(.page-about) .abackers .box {
+  padding: clamp(40px, 5vw, 64px) clamp(20px, 4vw, 48px);
+  border-radius: 28px;
+  background: var(--panel);
+  text-align: center;
+}
+:where(.page-about) .abackers h2 {
+  margin-top: 18px;
+  font-size: clamp(28px, 3vw, 40px);
+}
+:where(.page-about) .abackers .logos {
+  margin-top: 36px;
+}
+
+/* own, earn, trade */
+:where(.page-about) .apillars {
+  padding-top: clamp(16px, 3vw, 40px);
+}
+:where(.page-about) .apillars ul {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+:where(.page-about) .apillars li {
+  padding: 28px 28px 32px;
+  border-radius: 22px;
+  background: var(--panel);
+}
+:where(.page-about) .apillars .ico {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--green-l);
+  color: var(--green);
+}
+:where(.page-about) .apillars .gold .ico {
+  background: var(--gold-l);
+  color: #8a6a00;
+}
+:where(.page-about) .apillars .ink .ico {
+  background: var(--ink);
+  color: #fff;
+}
+:where(.page-about) .apillars h2 {
+  margin-top: 48px;
+  font-size: clamp(32px, 3.2vw, 44px);
+}
+:where(.page-about) .apillars p {
+  margin-top: 10px;
+  font-size: 17px;
+  line-height: 1.55;
+  color: var(--mute);
+  max-width: 22em;
+}
+
+/* tablets */
+@media (max-width: 900px) {
+  :where(.page-about) .abuilt .in {
+    grid-template-columns: 1fr;
+  }
+  :where(.page-about) .apillars ul {
+    grid-template-columns: 1fr;
+  }
+  :where(.page-about) .apillars li {
+    display: grid;
+    grid-template-columns: 44px minmax(0, 1fr);
+    gap: 4px 20px;
+  }
+  :where(.page-about) .apillars .ico {
+    grid-row: span 2;
+  }
+  :where(.page-about) .apillars h2 {
+    margin-top: 4px;
+  }
+  :where(.page-about) .apillars p {
+    margin-top: 0;
+  }
+}
+
+/* phones */
+@media (max-width: 760px) {
+  :where(.page-about) .afacts {
+    padding: 0 0 48px;
+  }
+  :where(.page-about) .afacts::after {
+    height: 96px;
+    -webkit-mask-size: 6px 96px;
+    mask-size: 6px 96px;
+  }
+  :where(.page-about) .afacts dl > div {
+    padding: 18px 10px 0 0;
+  }
+  :where(.page-about) .afacts dl > div + div {
+    padding-left: 14px;
+  }
+  :where(.page-about) .afacts dd {
+    font-size: 34px;
+  }
+  :where(.page-about) .afacts dt {
+    margin-top: 8px;
+    font-size: 12.5px;
+  }
+  :where(.page-about) .abuilt {
+    padding: 128px 0 48px;
+  }
+  :where(.page-about) .abuilt h2 {
+    margin-top: 14px;
+  }
+  :where(.page-about) .abuilt .lede {
+    font-size: 16px;
+    line-height: 1.55;
+  }
+  :where(.page-about) .settled {
+    margin-top: 20px;
+    padding-top: 16px;
+    font-size: 14px;
+  }
+  :where(.page-about) .abackers .box {
+    border-radius: 22px;
+  }
+  :where(.page-about) .abackers h2 {
+    margin-top: 14px;
+  }
+  :where(.page-about) .abackers .logos {
+    gap: 20px 32px;
+    margin-top: 24px;
+  }
+  :where(.page-about) .apillars li {
+    padding: 20px;
+    border-radius: 18px;
+  }
+  :where(.page-about) .apillars h2 {
+    font-size: 24px;
+  }
+  :where(.page-about) .apillars p {
+    font-size: 15px;
+  }
+}
