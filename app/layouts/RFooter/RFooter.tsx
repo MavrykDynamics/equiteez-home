@@ -76,7 +76,7 @@ export function RFooter({ groups = defaultFooterGroups }: RFooterProps) {
   const { openSettings } = useConsent();
 
   return (
-    <footer className={styles.footer}>
+    <footer className={`foot ${styles.footer}`}>
       <div className="w">
         <div className={styles.top}>
           <div>
