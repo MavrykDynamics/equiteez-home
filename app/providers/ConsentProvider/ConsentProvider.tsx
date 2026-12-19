@@ -12,7 +12,7 @@ import {
 
 import { serializeConsentCookie, type Consent } from "~/lib/utils/consent";
 import { loadGtm, pushPageView, withdrawAnalytics } from "~/lib/utils/gtm";
-import { captureVisit, persistVisit } from "~/lib/utils/referral";
+import { captureVisit, clearVisit, persistVisit } from "~/lib/utils/referral";
 
 type ConsentContextValue = {
   /** The visitor's choice, or `null` before they made one. */
@@ -81,6 +81,7 @@ export function ConsentProvider({
 
       if (consent === "all" && next === "essential") {
         withdrawAnalytics();
+        clearVisit();
         location.reload();
         return;
       }

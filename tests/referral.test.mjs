@@ -4,6 +4,7 @@ import { describe, it } from "node:test";
 import {
   buildLanding,
   isValidReferral,
+  pageLocationForAnalytics,
   parseReferral,
   readReferralCookie,
   REF_MAX_AGE_SECONDS,
@@ -89,6 +90,14 @@ describe("buildLanding", () => {
     );
   });
 
+  it("keeps only the five standard UTM keys", () => {
+    assert.equal(
+      buildLanding("?utm_x=1&utm_source=a&utm_%3Cb%3E=2", "", "equiteez.com")
+        .utm,
+      "utm_source=a"
+    );
+  });
+
   it("ignores our own host and unreadable referrers", () => {
     assert.equal(
       buildLanding("", "https://equiteez.com/tokenize", "equiteez.com")
@@ -100,5 +109,25 @@ describe("buildLanding", () => {
       referrer: "",
       utm: "",
     });
+  });
+});
+
+describe("pageLocationForAnalytics", () => {
+  it("keeps the path, safe UTM tags and a valid referral code", () => {
+    assert.equal(
+      pageLocationForAnalytics(
+        "https://equiteez.com/tokenize?utm_source=x&ref=sam_1&page=2#book"
+      ),
+      "https://equiteez.com/tokenize?utm_source=x&ref=sam_1"
+    );
+  });
+
+  it("drops emails and unknown parameters", () => {
+    assert.equal(
+      pageLocationForAnalytics(
+        "https://equiteez.com/?email=jane%40x.com&utm_content=jane%40x.com"
+      ),
+      "https://equiteez.com/"
+    );
   });
 });

@@ -19,6 +19,16 @@ export const LANDING_KEY = "eqz_land";
 
 const REF_PATTERN = /^[A-Za-z0-9_-]{1,64}$/;
 const UTM_VALUE_MAX = 100;
+const UTM_KEYS = new Set([
+  "utm_source",
+  "utm_medium",
+  "utm_campaign",
+  "utm_term",
+  "utm_content",
+]);
+
+const isSafeUtm = (key: string, value: string) =>
+  UTM_KEYS.has(key) && value.length <= UTM_VALUE_MAX && !value.includes("@");
 
 export type Landing = { referrer: string; utm: string };
 
@@ -48,8 +58,9 @@ export function serializeReferralCookie(ref: string, secure: boolean) {
 }
 
 /**
- * UTM tags (`utm_source=x; utm_medium=y`) and the referring host, if it is
- * another site. Long values and anything with an `@` (an email) are dropped.
+ * The five standard UTM tags (`utm_source=x; utm_medium=y`) and the referring
+ * host, if it is another site. Other keys, long values and anything with an
+ * `@` (an email) are dropped.
  */
 export function buildLanding(
   search: string,
@@ -57,12 +68,7 @@ export function buildLanding(
   host: string
 ): Landing {
   const utm = [...new URLSearchParams(search)]
-    .filter(
-      ([key, value]) =>
-        key.startsWith("utm_") &&
-        value.length <= UTM_VALUE_MAX &&
-        !value.includes("@")
-    )
+    .filter(([key, value]) => isSafeUtm(key, value))
     .map(([key, value]) => `${key}=${value}`)
     .join("; ");
 
@@ -75,6 +81,23 @@ export function buildLanding(
   }
 
   return { referrer: referrerHost, utm };
+}
+
+/**
+ * The page address as sent to analytics: origin and path, plus only the safe
+ * UTM tags and a valid referral code, so an email in the query string never
+ * reaches Google.
+ */
+export function pageLocationForAnalytics(href: string) {
+  const url = new URL(href);
+  const kept = new URLSearchParams();
+  for (const [key, value] of url.searchParams) {
+    if (isSafeUtm(key, value)) kept.append(key, value);
+    else if ((key === "ref" || key === "code") && isValidReferral(value))
+      kept.append(key, value);
+  }
+  const query = kept.toString();
+  return `${url.origin}${url.pathname}${query ? `?${query}` : ""}`;
 }
 
 /* ---------- browser side: hold in memory, write after "Accept all" ---------- */
@@ -109,5 +132,16 @@ export function persistVisit() {
     }
   } catch {
     // Storage blocked: the forms send empty landing data.
+  }
+}
+
+/** "Essential only" after "Accept all": delete what `persistVisit` wrote. */
+export function clearVisit() {
+  pendingVisit = null;
+  document.cookie = `${REF_COOKIE}=; Max-Age=0; Path=/`;
+  try {
+    sessionStorage.removeItem(LANDING_KEY);
+  } catch {
+    // Storage blocked: nothing was written.
   }
 }

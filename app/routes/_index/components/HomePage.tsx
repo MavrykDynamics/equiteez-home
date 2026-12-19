@@ -49,7 +49,12 @@ const phone: RPhoneConfig = {
  */
 function useHashLanding() {
   useEffect(() => {
-    const id = decodeURIComponent(window.location.hash.slice(1));
+    let id = "";
+    try {
+      id = decodeURIComponent(window.location.hash.slice(1));
+    } catch {
+      return; // a malformed link anchor: stay at the top
+    }
     const target = id ? document.getElementById(id) : null;
     if (!target) return;
 

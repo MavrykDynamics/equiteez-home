@@ -8,7 +8,7 @@
  * The Content Security Policy is report-only for now (plan 4.4): it logs what
  * it would block without blocking it. Scripts need the per-request nonce or
  * come from our own origin, Google Tag Manager (after consent) or Cloudflare
- * Web Analytics.
+ * Web Analytics. The Google hosts follow Google's CSP guide for Analytics 4.
  */
 
 export const SECURITY_HEADERS: Readonly<Record<string, string>> = {
@@ -17,6 +17,7 @@ export const SECURITY_HEADERS: Readonly<Record<string, string>> = {
   "Referrer-Policy": "strict-origin-when-cross-origin",
   "Strict-Transport-Security": "max-age=31536000; includeSubDomains",
   "X-Content-Type-Options": "nosniff",
+  "X-Frame-Options": "DENY",
 };
 
 const GOOGLE_HOSTS =
@@ -25,7 +26,7 @@ const GOOGLE_HOSTS =
 export function contentSecurityPolicy(nonce: string) {
   return [
     "default-src 'self'",
-    `script-src 'self' 'nonce-${nonce}' https://www.googletagmanager.com https://static.cloudflareinsights.com`,
+    `script-src 'self' 'nonce-${nonce}' https://*.googletagmanager.com https://static.cloudflareinsights.com`,
     "style-src 'self' 'unsafe-inline'",
     "font-src 'self'",
     `img-src 'self' data: ${GOOGLE_HOSTS}`,

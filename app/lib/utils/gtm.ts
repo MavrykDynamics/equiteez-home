@@ -1,4 +1,5 @@
 import { analyticsCookieNames } from "~/lib/utils/consent";
+import { pageLocationForAnalytics } from "~/lib/utils/referral";
 
 /**
  * Google Tag Manager, loaded only after the visitor chooses "Accept all"
@@ -59,7 +60,7 @@ export function pushPageView() {
   if (!isGtmLoaded()) return;
   window.dataLayer?.push({
     event: "page_view",
-    page_location: location.href,
+    page_location: pageLocationForAnalytics(location.href),
     page_path: location.pathname,
     page_title: document.title,
   });
