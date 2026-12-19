@@ -87,8 +87,8 @@
   --r-border-secondary-button-hover: var(--r-color-neutral-300);
   --r-border-secondary-button-disabled: var(--r-color-neutral-300);
 
-  --r-font-heading: "General Sans", Poppins, system-ui, sans-serif;
-  --r-font-body: Inter, Poppins, system-ui, sans-serif;
+  --r-font-heading: "General Sans", system-ui, sans-serif;
+  --r-font-body: Inter, system-ui, sans-serif;
   --r-font-weight-regular: 400;
   --r-font-weight-medium: 500;
 

@@ -1,12 +1,35 @@
+/**
+ * Global styles for the Equiteez marketing site.
+ *
+ * Order matters and mirrors the approved design:
+ *   1. control base look (ui-controls.css, in the low-priority `ui-sdk` layer)
+ *   2. brand tokens and base element rules
+ *   3. shared sections and helpers (FAQ, closing CTA, sign-up, dark hero)
+ * The site chrome (header, side menu, footer) keeps its styles in its own
+ * component's module CSS (RHeader, RFooter).
+ * The phone layer (phone.css) is linked separately in root.tsx, after every
+ * route stylesheet, so phone overrides always come last in the cascade.
+ *
+ * Tailwind's preflight reset is disabled (tailwind.config.ts): the design was
+ * built on browser defaults. Older pages that were built on preflight wrap
+ * their content in `.r-legacy`, which re-applies that reset to them only.
+ */
 @import "tippy.js/dist/tippy.css";
 @import "tippy.js/animations/shift-away-subtle.css";
-@import "flag-icons/css/flag-icons.min.css";
+@import "./ui-controls.css";
 @import "./redesign.css";
 
-/**
- * Equiteez 2.0 redesign fonts
- */
+/* Instrument Sans, self-hosted (variable, 400 to 700). Preloaded in root.tsx. */
+@font-face {
+  font-family: "Instrument Sans";
+  src: url("/fonts/InstrumentSans/InstrumentSans-variable.woff2")
+    format("woff2");
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+}
 
+/* General Sans and Inter: only the legacy home page still uses them (via --r-font-*). */
 @font-face {
   font-family: "General Sans";
   src: url("/fonts/GeneralSans/GeneralSans-Regular.woff") format("woff");
@@ -71,524 +94,633 @@
   font-display: swap;
 }
 
-/**
- * Poppins UI font
- */
-
-@font-face {
-  font-family: "Poppins";
-  src: url("/fonts/Poppins/Poppins-Thin.woff2") format("woff2");
-  font-weight: 100;
-  font-style: normal;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: "Poppins";
-  src: url("/fonts/Poppins/Poppins-ExtraLight.woff2") format("woff2");
-  font-weight: 200;
-  font-style: normal;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: "Poppins";
-  src: url("/fonts/Poppins/Poppins-Light.woff2") format("woff2");
-  font-weight: 300;
-  font-style: normal;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: "Poppins";
-  src: url("/fonts/Poppins/Poppins-Regular.woff2") format("woff2");
-  font-weight: 400;
-  font-style: normal;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: "Poppins";
-  src: url("/fonts/Poppins/Poppins-Medium.woff2") format("woff2");
-  font-weight: 500;
-  font-style: normal;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: "Poppins";
-  src: url("/fonts/Poppins/Poppins-SemiBold.woff2") format("woff2");
-  font-weight: 600;
-  font-style: normal;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: "Poppins";
-  src: url("/fonts/Poppins/Poppins-Bold.woff2") format("woff2");
-  font-weight: 700;
-  font-style: normal;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: "Poppins";
-  src: url("/fonts/Poppins/Poppins-ExtraBold.woff2") format("woff2");
-  font-weight: 800;
-  font-style: normal;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: "Poppins";
-  src: url("/fonts/Poppins/Poppins-Black.woff2") format("woff2");
-  font-weight: 900;
-  font-style: normal;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: "Poppins";
-  src: url("/fonts/Poppins/Poppins-ThinItalic.woff2") format("woff2");
-  font-weight: 100;
-  font-style: italic;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: "Poppins";
-  src: url("/fonts/Poppins/Poppins-ExtraLightItalic.woff2") format("woff2");
-  font-weight: 200;
-  font-style: italic;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: "Poppins";
-  src: url("/fonts/Poppins/Poppins-LightItalic.woff2") format("woff2");
-  font-weight: 300;
-  font-style: italic;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: "Poppins";
-  src: url("/fonts/Poppins/Poppins-Italic.woff2") format("woff2");
-  font-weight: 400;
-  font-style: italic;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: "Poppins";
-  src: url("/fonts/Poppins/Poppins-MediumItalic.woff2") format("woff2");
-  font-weight: 500;
-  font-style: italic;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: "Poppins";
-  src: url("/fonts/Poppins/Poppins-SemiBoldItalic.woff2") format("woff2");
-  font-weight: 600;
-  font-style: italic;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: "Poppins";
-  src: url("/fonts/Poppins/Poppins-BoldItalic.woff2") format("woff2");
-  font-weight: 700;
-  font-style: italic;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: "Poppins";
-  src: url("/fonts/Poppins/Poppins-ExtraBoldItalic.woff2") format("woff2");
-  font-weight: 800;
-  font-style: italic;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: "Poppins";
-  src: url("/fonts/Poppins/Poppins-BlackItalic.woff2") format("woff2");
-  font-weight: 900;
-  font-style: italic;
-  font-display: swap;
-}
-
-/* tailwind */
+/* tailwind (preflight disabled) */
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
+/* ---------- brand tokens and base ---------- */
+/* Equiteez brand: black, white, Equiteez green, gold. Instrument Sans. Pills and rounded panels.
+   Signature: every asset is drawn from ownership dots. One dot, one share. */
+:root {
+  color-scheme: light;
+  --ink: #0a0a0a;
+  --text: #1a1a1a;
+  --mute: #666b70;
+  --line: #e8e8e8;
+  --panel: #f6f6f6;
+  --green: #1b6252;
+  --green-d: #123f35;
+  --green-m: #3f796a;
+  --green-l: #e8f1ee;
+  --green-t: #8fbcae;
+  --gold: #e9b308;
+  --gold-l: #fcf3d4;
+  --off: #d7dddb;
+  --r: 24px;
+  --r2: 16px;
+  --metal: linear-gradient(
+    115deg,
+    #1b6252 0%,
+    #3f796a 20%,
+    #a9cfc3 34%,
+    #f3f7f5 44%,
+    #c9d2ce 50%,
+    #7fb3a3 60%,
+    #2a7563 76%,
+    #1b6252 100%
+  );
+  --ui-background: #fff;
+  --ui-foreground: var(--ink);
+  --ui-muted: var(--panel);
+  --ui-muted-foreground: var(--mute);
+  --ui-border: var(--line);
+  --ui-input: #d4d4d4;
+  --ui-primary: var(--green);
+  --ui-primary-foreground: #fff;
+  --ui-ring: var(--green);
+  --ui-ring-border: var(--green);
+  --ui-radius: 12px;
+  --ui-font-size: 1rem;
+  --ui-font-sans: "Instrument Sans", system-ui, sans-serif;
+}
+* {
+  box-sizing: border-box;
+  min-width: 0;
+}
 html {
-  /* Colors */
-  --color-neutral-light: #ffffff;
-  --color-neutral-dark: #010101;
-
-  --color-sand-50: #fcfaf5;
-  --color-sand-100: #e3e1dd;
-  --color-sand-200: #cac8c4;
-  --color-sand-300: #b0afac;
-  --color-sand-400: #979693;
-  --color-sand-500: #7e7d7b;
-  --color-sand-600: #656462;
-  --color-sand-700: #4c4b49;
-  --color-sand-800: #323231;
-  --color-sand-900: #191918;
-  --color-sand-950: #010101;
-
-  --color-br-green-50: #a4c0ba;
-  --color-br-green-100: #77a197;
-  --color-br-green-200: #609186;
-  --color-br-green-300: #498175;
-  --color-br-green-400: #337263;
-  --color-br-green-500: #1c6252;
-  --color-br-green-600: #19584a;
-  --color-br-green-700: #164e42;
-  --color-br-green-800: #144539;
-  --color-br-green-900: #113b31;
-  --color-br-green-950: #0b2721;
-
-  --color-grey-50: #f2f2f2;
-  --color-grey-100: #e6e6e6;
-  --color-grey-200: #cccccc;
-  --color-grey-300: #b3b3b3;
-  --color-grey-400: #999999;
-  --color-grey-500: #808080;
-  --color-grey-600: #666666;
-  --color-grey-700: #4c4c4c;
-  --color-grey-800: #333333;
-  --color-grey-900: #191919;
-  --color-grey-950: #0d0d0d;
-
-  --color-blue-50: #a8abd8;
-  --color-blue-100: #7c81c5;
-  --color-blue-200: #666cbb;
-  --color-blue-300: #5157b1;
-  --color-blue-400: #3b42a8;
-  --color-blue-500: #252d9e;
-  --color-blue-600: #21298e;
-  --color-blue-700: #1e247e;
-  --color-blue-800: #1a1f6f;
-  --color-blue-900: #161b5f;
-  --color-blue-950: #0f123f;
-
-  --color-green-50: #a8d8b5;
-  --color-green-100: #7cc591;
-  --color-green-200: #66bb7e;
-  --color-green-300: #51b16c;
-  --color-green-400: #3ba859;
-  --color-green-500: #459761;
-  --color-green-600: #218e40;
-  --color-green-700: #1e7e39;
-  --color-green-800: #1a6f32;
-  --color-green-900: #165f2b;
-  --color-green-950: #0f3f1c;
-
-  --color-red-50: #f6afaf;
-  --color-red-100: #f18786;
-  --color-red-200: #ef7372;
-  --color-red-300: #ed5f5e;
-  --color-red-400: #ea4b4a;
-  --color-red-500: #e83736;
-  --color-red-600: #d13231;
-  --color-red-700: #ba2c2b;
-  --color-red-800: #a22726;
-  --color-red-900: #8b2120;
-  --color-red-950: #5d1616;
-
-  --color-yellow-50: #ffe1b5;
-  --color-yellow-100: #ffd38f;
-  --color-yellow-200: #ffcb7d;
-  --color-yellow-300: #ffc46a;
-  --color-yellow-400: #ffbc58;
-  --color-yellow-500: #ffb545;
-  --color-yellow-600: #e6a33e;
-  --color-yellow-700: #cc9137;
-  --color-yellow-800: #b37f30;
-  --color-yellow-900: #996d29;
-  --color-yellow-950: #66481c;
-
-  --color-orange: #ed6c18;
-
-  --color-gold-gradient: linear-gradient(90deg, #fcc678 0%, #bb9040 100%);
-
-  --color-dark-blue-200: #313b51;
-  --color-dark-blue-300: #1d273c;
-  --color-dark-blue-400: #101828;
-  --color-dark-blue-500: #0b1120;
-
-  --color-light-blue-100: #797e89;
-  --color-light-blue-200: #636976;
-  --color-light-blue-300: #4d5362;
-  --color-light-blue-400: #363e4f;
-  --color-light-blue-500: #20283b;
-
-  --color-purple-500: #7757cf;
-
-  /* Font sizes */
-  --large-body-size: 20px;
-  --body-size: 16px;
-  --small-body-size: 14px;
-  --tiny-body-size: 12px;
-  --extra-tiny-body-size: 10px;
-
-  --hero-size: 64px;
-  --h1-size: 56px;
-  --h2-size: 44px;
-  --h3-size: 32px;
-  --h4-size: 24px;
-  --h5-size: 20px;
-
-  /* Font weights */
-  --regular-weight: 400;
-  --medium-weight: 500;
-  --semibold-weight: 600;
-  --bold-weight: 700;
-  --extra-bold-weight: 800;
-
-  --space-1: 4px;
-  --space-2: 8px;
-  --space-4: 16px;
-  --space-3: 12px;
-  --space-5: 20px;
-  --space-6: 24px;
-  --space-8: 32px;
-  --space-10: 40px;
-  --space-11: 44px;
-  --space-12: 48px;
-  --space-16: 64px;
-  --space-17: 68px;
-  --space-18: 72px;
-  --space-20: 80px;
-  --space-24: 96px;
-  --space-32: 128px;
-
-  --size-1: 4px;
-  --size-2: 8px;
-  --size-3: 12px;
-  --size-4: 16px;
-  --size-5: 20px;
-  --size-6: 24px;
-  --size-7: 28px;
-  --size-8: 32px;
-  --size-9: 36px;
-  --size-10: 40px;
-  --size-11: 44px;
-  --size-12: 48px;
-  --size-14: 56px;
-  --size-16: 64px;
-
-  --small-width: 480px;
-  --medium-width: 768px;
-  --large-width: 1024px;
-  --extra-large-width: 1140px;
-  --container-width: 1440px;
+  scroll-padding-top: 84px;
+  -webkit-text-size-adjust: 100%;
+}
+body {
+  margin: 0;
+  background: #fff;
+  color: var(--text);
+  font:
+    400 17px/1.6 "Instrument Sans",
+    system-ui,
+    sans-serif;
+  overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
+}
+h1,
+h2,
+h3,
+h4 {
+  margin: 0;
+  font-weight: 500;
+  letter-spacing: -0.025em;
+  line-height: 1.06;
+  color: var(--ink);
+  text-wrap: balance;
+}
+h2 {
+  font-size: clamp(34px, 4.4vw, 56px);
+}
+p {
+  margin: 0;
+}
+a {
+  color: inherit;
+}
+.w {
+  max-width: 1240px;
+  margin-inline: auto;
+  padding-inline: clamp(18px, 4vw, 40px);
+}
+.num {
+  font-variant-numeric: tabular-nums;
+}
+.lede {
+  margin-top: 16px;
+  font-size: 19px;
+  line-height: 1.55;
+  color: var(--mute);
+  max-width: 34em;
+}
+.fine {
+  font-size: 14px;
+  color: var(--mute);
+}
+.pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 0 24px;
+  border-radius: 999px;
+  border: 0;
+  background: var(--ink);
+  color: #fff;
+  font:
+    500 16px/1 "Instrument Sans",
+    sans-serif;
+  text-decoration: none;
+  cursor: pointer;
+  white-space: nowrap;
+  transition:
+    background 0.2s,
+    transform 0.2s;
+}
+.pill:hover {
+  background: #262626;
+}
+.pill.out {
+  background: transparent;
+  color: inherit;
+  box-shadow: inset 0 0 0 1px currentColor;
+}
+.pill.out:hover {
+  background: rgba(127, 127, 127, 0.08);
+}
+.pill.light {
+  background: #fff;
+  color: var(--ink);
+}
+.pill.light:hover {
+  background: #eee;
+}
+.pill .arr {
+  width: 16px;
+  height: 16px;
+}
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 500;
+  background: var(--green-l);
+  color: var(--green);
+}
+.tag::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.term {
+  display: inline;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-decoration: underline dotted 1.5px;
+  text-underline-offset: 4px;
+  cursor: help;
+}
+[data-slot="popover-content"] {
+  max-width: 300px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: var(--ink);
+  color: #fff;
+  font-size: 15px;
+  line-height: 1.45;
+  border: 0;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.18);
+}
+:focus-visible {
+  outline: 2px solid var(--green);
+  outline-offset: 3px;
+}
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+@keyframes sheen {
+  from {
+    background-position: 0 0;
+  }
+  to {
+    background-position: 100% 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+:root {
+  --ht: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='9' height='144'%3E%3Crect width='9' height='9'/%3E%3Ccircle cx='-4.5' cy='13.5' r='5.6'/%3E%3Ccircle cx='4.5' cy='13.5' r='5.6'/%3E%3Ccircle cx='13.5' cy='13.5' r='5.6'/%3E%3Ccircle cx='-4.5' cy='22.5' r='5'/%3E%3Ccircle cx='4.5' cy='22.5' r='5'/%3E%3Ccircle cx='13.5' cy='22.5' r='5'/%3E%3Ccircle cx='4.5' cy='31.5' r='4.5'/%3E%3Ccircle cx='4.5' cy='40.5' r='4.1'/%3E%3Ccircle cx='4.5' cy='49.5' r='3.8'/%3E%3Ccircle cx='4.5' cy='58.5' r='3.5'/%3E%3Ccircle cx='4.5' cy='67.5' r='3.2'/%3E%3Ccircle cx='4.5' cy='76.5' r='2.9'/%3E%3Ccircle cx='4.5' cy='85.5' r='2.6'/%3E%3Ccircle cx='4.5' cy='94.5' r='2.3'/%3E%3Ccircle cx='4.5' cy='103.5' r='2'/%3E%3Ccircle cx='4.5' cy='112.5' r='1.7'/%3E%3Ccircle cx='4.5' cy='121.5' r='1.4'/%3E%3Ccircle cx='4.5' cy='130.5' r='1.1'/%3E%3Ccircle cx='4.5' cy='139.5' r='.8'/%3E%3C/svg%3E");
 }
 
-/**
- * Popper JS
- */
+/* ---------- shared sections ---------- */
+section {
+  position: relative;
+}
+.shead {
+  max-width: 820px;
+}
+.shead.split {
+  max-width: none;
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+  gap: 24px 64px;
+  align-items: end;
+}
+.shead.split .lede {
+  margin: 0;
+}
+.subh {
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: 0;
+  color: var(--mute);
+  margin: 0;
+}
+.tag.dark {
+  background: rgba(255, 255, 255, 0.1);
+  color: #cfe6dd;
+}
 
+/* faq */
+.faq {
+  padding: 120px 0 40px;
+}
+.faq .grid {
+  display: grid;
+  grid-template-columns: minmax(0, 340px) minmax(0, 1fr);
+  gap: 56px;
+}
+.faq .ask {
+  margin-top: 24px;
+  padding: 22px;
+  border-radius: 20px;
+  background: var(--panel);
+}
+.faq .ask p {
+  color: var(--mute);
+  margin-bottom: 12px;
+}
+.faq [data-slot="accordion"] {
+  max-width: none;
+  border-top: 1px solid var(--line);
+}
+.faq [data-slot="accordion-trigger"] {
+  width: 100%;
+  min-height: 62px;
+  padding: 16px 0;
+  font:
+    500 18px/1.35 "Instrument Sans",
+    sans-serif;
+  color: var(--ink);
+  text-align: left;
+  letter-spacing: -0.01em;
+}
+.faq [data-slot="accordion-panel"] > div {
+  padding: 0 0 20px;
+  max-width: 46em;
+  color: var(--mute);
+  font-size: 16px;
+}
+.qgroup + .qgroup {
+  margin-top: 36px;
+}
+.qgroup > h3 {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--mute);
+  letter-spacing: 0;
+  margin-bottom: 8px;
+}
+
+/* closing */
+.tcta {
+  margin-top: clamp(150px, 15vw, 210px);
+  background: var(--ink);
+  color: #fff;
+  isolation: isolate;
+}
+.tcta::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(100% - 1px);
+  height: 144px;
+  background: var(--ink);
+  transform: scaleY(-1);
+  pointer-events: none;
+  -webkit-mask: var(--ht) 0 0/9px 144px repeat-x;
+  mask: var(--ht) 0 0/9px 144px repeat-x;
+}
+.tcta .bg {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+}
+.tcta .bg img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 40%;
+  filter: grayscale(1) brightness(1.45) contrast(1.1) sepia(0.55)
+    hue-rotate(105deg) saturate(0.7);
+  opacity: 0;
+  transition: opacity 1.2s ease;
+  -webkit-mask: radial-gradient(circle, #000 2.4px, transparent 3px) 0 0/9px 9px;
+  mask: radial-gradient(circle, #000 2.4px, transparent 3px) 0 0/9px 9px;
+}
+.tcta .bg img.in {
+  opacity: 0.7;
+}
+.tcta .bg::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    var(--ink) 0,
+    rgba(10, 10, 10, 0.93) 52%,
+    rgba(10, 10, 10, 0.15) 100%
+  );
+}
+.tcta .in {
+  padding-block: clamp(40px, 5vw, 72px) clamp(170px, 21vw, 300px);
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
+  gap: 28px clamp(32px, 6vw, 96px);
+  align-items: end;
+}
+.tcta h2 {
+  color: #fff;
+  font-size: clamp(42px, 6.2vw, 88px);
+  line-height: 0.98;
+  letter-spacing: -0.045em;
+  max-width: 8em;
+}
+.tcta .lede {
+  margin: 0;
+  color: rgba(255, 255, 255, 0.74);
+}
+.tcta .acts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 22px;
+}
+.tcta .pill.out {
+  color: #fff;
+}
+
+/* early access sign-up, same as the homepage */
+.signup {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 500px;
+  margin: 0;
+  padding: 5px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.1);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.28);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+.signup [data-slot="input"] {
+  flex: 1;
+}
+.signup input {
+  width: 100%;
+  height: 46px;
+  padding: 0 18px;
+  border: 0;
+  background: transparent;
+  color: #fff;
+  font:
+    400 17px "Instrument Sans",
+    sans-serif;
+  outline: 0;
+}
+.signup input::placeholder {
+  color: rgba(255, 255, 255, 0.6);
+}
+.signup .pill {
+  min-height: 46px;
+}
+.signup:focus-within {
+  box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.7);
+}
+.signup-msg {
+  margin-top: 12px;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--green-t);
+}
+.tcta .alt {
+  margin-top: 16px;
+  font-size: 15px;
+  color: rgba(255, 255, 255, 0.66);
+}
+.tcta .alt a {
+  color: #fff;
+  font-weight: 500;
+  text-decoration: none;
+}
+.tcta .alt a:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+/* dark hero shared by the inner pages */
+.phero {
+  background: var(--ink);
+  color: #fff;
+  padding: 136px 0 96px;
+  overflow: hidden;
+  isolation: isolate;
+}
+.phero h1 {
+  margin-top: 22px;
+  color: #fff;
+  font-size: clamp(44px, 5.6vw, 84px);
+  line-height: 0.98;
+  letter-spacing: -0.045em;
+  max-width: 10em;
+}
+.phero .sub {
+  margin-top: 24px;
+  max-width: 33em;
+  font-size: clamp(17px, 1.35vw, 19px);
+  line-height: 1.55;
+  color: rgba(255, 255, 255, 0.74);
+}
+.phero .acts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 32px;
+}
+.phero .pill.out {
+  color: #fff;
+}
+.sec {
+  padding: 120px 0 40px;
+}
+@media (max-width: 780px) {
+  .tcta .in {
+    grid-template-columns: 1fr;
+  }
+  .faq .grid {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+  .phero {
+    padding: 108px 0 72px;
+  }
+  .shead.split {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ---------- legacy pages ----------
+ * Pages built before the redesign (the old home content, /about) relied on
+ * Tailwind's preflight reset. `.r-legacy` re-applies that reset to their
+ * content only. Every selector is wrapped in :where() so it has zero
+ * specificity and the pages' own module styles always win.
+ */
+:where(.r-legacy) {
+  font-size: 1rem;
+  line-height: 1.5;
+  font-weight: 400;
+  color: #000;
+  text-wrap: wrap;
+  /* The old pages were built under html/body overflow-x:hidden and some of
+     their art (hero slides) runs past the edge. Clip it here; clip, unlike
+     hidden, keeps position:sticky working. */
+  overflow-x: clip;
+}
+:where(.r-legacy *, .r-legacy *::before, .r-legacy *::after) {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  min-width: auto;
+  border-width: 0;
+  border-style: solid;
+  border-color: #e5e7eb;
+}
+:where(.r-legacy) :where(h1, h2, h3, h4, h5, h6) {
+  font-size: inherit;
+  font-weight: inherit;
+  letter-spacing: normal;
+  line-height: inherit;
+  color: inherit;
+  text-wrap: inherit;
+}
+:where(.r-legacy) :where(p) {
+  letter-spacing: normal;
+}
+:where(.r-legacy) :where(a) {
+  color: inherit;
+  text-decoration: inherit;
+}
+:where(.r-legacy) :where(ol, ul, menu) {
+  list-style: none;
+}
+:where(.r-legacy)
+  :where(img, svg, video, canvas, audio, iframe, embed, object) {
+  display: block;
+  vertical-align: middle;
+}
+:where(.r-legacy) :where(img, video) {
+  max-width: 100%;
+  height: auto;
+}
+:where(.r-legacy) :where(b, strong) {
+  font-weight: bolder;
+}
+:where(.r-legacy) :where(button, input, optgroup, select, textarea) {
+  font-family: inherit;
+  font-feature-settings: inherit;
+  font-variation-settings: inherit;
+  font-size: 100%;
+  font-weight: inherit;
+  line-height: inherit;
+  letter-spacing: inherit;
+  color: inherit;
+  background-color: transparent;
+  background-image: none;
+}
+:where(.r-legacy) :where(button, [role="button"]) {
+  cursor: pointer;
+}
+:where(.r-legacy) :where(table) {
+  text-indent: 0;
+  border-color: inherit;
+  border-collapse: collapse;
+}
+:where(.r-legacy) :where(textarea) {
+  resize: vertical;
+}
+:where(.r-legacy) :where(input::placeholder, textarea::placeholder) {
+  opacity: 1;
+  color: #9ca3af;
+}
+
+/* ---------- third-party widgets ---------- */
 [data-popper-reference-hidden] {
   visibility: hidden;
   pointer-events: none;
 }
-
-/**
- * Tippy JS
- */
-
 .tippy-content {
   white-space: pre-line;
 }
-
 .tippy-box[data-theme~="equiteez"] {
   background-color: #28ad80;
   font-size: 12px;
   font-weight: 400;
   color: #fff;
 }
-
-/* Right placement tooltip arrow (arrow will be on left side of tooltip) */
 .tippy-box[data-theme~="equiteez"][data-placement^="right"]
   > .tippy-arrow::before {
   border-right-color: #28ad80;
 }
-
-/* Left placement tooltip arrow (arrow will be on right side of tooltip) */
 .tippy-box[data-theme~="equiteez"][data-placement^="left"]
   > .tippy-arrow::before {
   border-left-color: #28ad80;
 }
-
-/* Top placement tooltip arrow (arrow will be on bottom side of tooltip) */
 .tippy-box[data-theme~="equiteez"][data-placement^="top"]
   > .tippy-arrow::before {
   border-top-color: #28ad80;
 }
-
-/* Bottom placement tooltip arrow (arrow will be on top side of tooltip) */
 .tippy-box[data-theme~="equiteez"][data-placement^="bottom"]
   > .tippy-arrow::before {
   border-bottom-color: #28ad80;
 }
 
-/* Styles reset */
-
-/* Hide default scrollbar */
-::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
-}
-
-/* Style the scrollbar track (the background of the scrollbar) */
-::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-/* Style the scrollbar thumb (the draggable part of the scrollbar) */
-::-webkit-scrollbar-thumb {
-  background-color: #cccccc;
-  border-radius: 6px;
-}
-
-/* Optionally, style the scrollbar when hovered */
-::-webkit-scrollbar-thumb:hover {
-  background-color: #bbbbbb; /* A slightly darker shade */
-}
-
-@supports not selector(::-webkit-scrollbar) {
-  * {
-    scrollbar-width: thin;
-    scrollbar-color: #cccccc none;
-  }
-}
-
-*,
-*::after,
-*::before {
-  margin: 0;
-  padding: 0;
-  box-sizing: inherit;
-}
-
-html {
-  scrollbar-width: thin;
-  scrollbar-color: #cccccc transparent;
-  scroll-behavior: smooth;
-}
-
-body {
-  font-family: Poppins, system-ui, sans-serif;
-  box-sizing: border-box;
-  overflow-x: hidden;
-}
-
-html,
-body {
-  width: 100%;
-  height: 100%;
-  box-sizing: border-box;
-  overflow-x: hidden;
-}
-
-::selection {
-  background-color: #194c98;
-  color: #ffffff;
-}
-
-h1,
-h2,
-h3,
-h4,
-h5,
-h6,
-p {
-  letter-spacing: normal;
-}
-
+/* ---------- legacy utility classes still used by older components ---------- */
 .overflowYHidden {
   overflow-y: hidden;
 }
-
-button {
-  outline: none;
-}
-
-button:focus {
-  outline: none;
-}
-
-input {
-  outline: none;
-  background-color: transparent;
-}
-input:focus {
-  outline: none;
-}
-
-input:disabled {
-  background: transparent;
-  pointer-events: none;
-  cursor: none;
-}
-
-/* EXTEND  */
-/* Chrome, Safari, Edge, Opera */
 input::-webkit-outer-spin-button,
 input::-webkit-inner-spin-button {
   -webkit-appearance: none;
   margin: 0;
 }
-
-/* Firefox */
 input[type="number"] {
   -moz-appearance: textfield;
 }
-
 .eq-input {
   @apply items-center border border-gray-100 rounded-lg;
 }
-
 .eq-slider {
   font-size: 10px;
   font-weight: 400;
   line-height: normal;
   text-align: left;
-}
-
-.eq-table-cell {
-  @apply whitespace-nowrap pr-2 py-3 text-caption-regular;
-}
-
-.eq-table-cell-small {
-  @apply whitespace-nowrap py-1 text-caption-regular;
-}
-
-.banner-rounded {
-  border-radius: 32px;
-  margin-inline: 8px;
-}
-
-.remove-scrollbar {
-  -ms-overflow-style: none; /* Internet Explorer 10+ */
-  scrollbar-width: none; /* Firefox, Safari 18.2+, Chromium 121+ */
-}
-.remove-scrollbar::-webkit-scrollbar {
-  display: none; /* Older Safari and Chromium */
-}
-
-.no-scroll {
-  overflow: hidden;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
-  }
 }

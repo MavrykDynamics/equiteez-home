@@ -13,8 +13,7 @@ import { RCard } from "~/lib/atoms/RCard";
 import { Reveal } from "~/lib/atoms/Reveal";
 import { RSectionHeader } from "~/lib/molecules/RSectionHeader";
 import { RFeatureCard } from "~/lib/organisms/RFeatureCard";
-import { RFooter } from "~/layouts/RFooter";
-import { RHeader, type RHeaderNavItem } from "~/layouts/RHeader";
+import PageLayout from "~/layouts/PageLayout/Pagelayout";
 import {
   RMarketingCtaSection,
   type RMarketingCtaAction,
@@ -53,22 +52,9 @@ type StatementCard = {
   tone: "black" | "green";
 };
 
-const aboutNavItems: RHeaderNavItem[] = [
-  { href: "/solutions", label: "Solutions" },
-  { href: "/about", label: "About" },
-  {
-    href: EQUITEEZ_CONTACT_PATH,
-    label: "Contact",
-    rel: EXTERNAL_LINK_REL,
-    target: NEW_TAB_TARGET,
-  },
-];
-
 const aboutCtaPrimaryAction = {
   href: EQUITEEZ_CONTACT_PATH,
   label: "Get In Touch",
-  rel: EXTERNAL_LINK_REL,
-  target: NEW_TAB_TARGET,
 } satisfies RMarketingCtaAction;
 
 const aboutCtaSecondaryAction = {
@@ -381,9 +367,8 @@ function RVisionMissionSection() {
 
 export function RAboutPage() {
   return (
-    <div className={styles.page}>
-      <RHeader navItems={aboutNavItems} variant="solutions" />
-      <main>
+    <PageLayout headerSolid>
+      <div className={clsx("r-legacy", styles.page)}>
         <Container className={styles.pageFrame} maxWidth={1440}>
           <RAboutHeroSection />
           <RFrameworkSection />
@@ -400,8 +385,7 @@ export function RAboutPage() {
             secondaryAction={aboutCtaSecondaryAction}
           />
         </Container>
-      </main>
-      <RFooter />
-    </div>
+      </div>
+    </PageLayout>
   );
 }

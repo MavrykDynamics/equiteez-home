@@ -1,18 +1,4 @@
-import type { MetaFunction } from "@remix-run/node";
+import { redirect } from "@remix-run/cloudflare";
 
-import { RSolutionsPage } from "./components/RSolutionsPage";
-
-export const meta: MetaFunction = () => {
-  return [
-    { title: "Solutions | Equiteez" },
-    {
-      name: "description",
-      content:
-        "Deploy Equiteez tokenization, trading, lending, and settlement infrastructure for real-world asset issuers and investors.",
-    },
-  ];
-};
-
-export default function Solutions() {
-  return <RSolutionsPage />;
-}
+// /solutions was retired with the v3 site; keep old links working.
+export const loader = () => redirect("/tokenize", 301);

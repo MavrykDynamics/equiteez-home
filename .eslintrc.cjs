@@ -19,7 +19,8 @@ module.exports = {
     commonjs: true,
     es6: true,
   },
-  ignorePatterns: ["!**/.server", "!**/.client"],
+  // handoff/ is the local, uncommitted design reference (see .git/info/exclude).
+  ignorePatterns: ["!**/.server", "!**/.client", "handoff/"],
 
   // Base config
   extends: ["eslint:recommended"],

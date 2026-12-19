@@ -1,8 +1,12 @@
 @import "../../../../styles/breakpoints.css";
 
 .page {
+  /* The about content keeps its own styles but uses the site font. */
+  --r-font-heading: "Instrument Sans", system-ui, sans-serif;
+  --r-font-body: "Instrument Sans", system-ui, sans-serif;
+
   min-height: 100vh;
-  padding-top: 73px;
+  padding-top: 56px;
   color: var(--r-color-neutral-black);
   background: var(--r-color-neutral-white);
   font-family: var(--r-font-body);

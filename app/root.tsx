@@ -5,16 +5,13 @@ import {
   Outlet,
   Scripts,
   ScrollRestoration,
-  useLocation,
-  useNavigationType,
   useRouteError,
+  useRouteLoaderData,
 } from "@remix-run/react";
-import {
-  json,
-  type LinksFunction,
-} from "@remix-run/cloudflare";
-import { useEffect, useLayoutEffect, useRef } from "react";
+import { json, type LinksFunction } from "@remix-run/cloudflare";
+import { useEffect } from "react";
 import stylesheet from "~/styles/index.css?url";
+import phoneStylesheet from "~/styles/phone.css?url";
 import ToasterProvider from "./providers/ToasterProvider/toaster.provider";
 import { ToasterMessages } from "./providers/ToasterProvider/components/ToasterMessages";
 import { ErrorPageTemp } from "./templates/ErrorPageTemp/ErrorPageTemp";
@@ -24,77 +21,20 @@ import {
   errorHeaderDefaultText,
   errorHeaderDefaultTextWhenError,
 } from "./providers/ToasterProvider/toaster.provider.const";
-import { useDataFromLoader } from "~/hooks/useDataFromLoader";
+
+const FONT_URL = "/fonts/InstrumentSans/InstrumentSans-variable.woff2";
 
 export const links: LinksFunction = () => [
+  {
+    rel: "preload",
+    as: "font",
+    href: FONT_URL,
+    type: "font/woff2",
+    crossOrigin: "anonymous",
+  },
   { rel: "preload", as: "style", href: stylesheet },
   { rel: "stylesheet", href: stylesheet },
 ];
-
-const useIsomorphicLayoutEffect =
-  typeof document === "undefined" ? useEffect : useLayoutEffect;
-
-function RouteScrollReset() {
-  const location = useLocation();
-  const navigationType = useNavigationType();
-  const routeKey = `${location.pathname}${location.search}`;
-  const previousRouteKeyRef = useRef(routeKey);
-
-  const resetDocumentScroll = () => {
-    const previousHtmlScrollBehavior =
-      document.documentElement.style.scrollBehavior;
-    const previousBodyScrollBehavior = document.body.style.scrollBehavior;
-
-    document.documentElement.style.scrollBehavior = "auto";
-    document.body.style.scrollBehavior = "auto";
-
-    try {
-      window.scrollTo(0, 0);
-
-      const scrollTargets = [
-        document.scrollingElement,
-        document.documentElement,
-        document.body,
-        document.getElementById("root"),
-      ];
-
-      scrollTargets.forEach((scrollTarget) => {
-        if (!scrollTarget) {
-          return;
-        }
-
-        scrollTarget.scrollTop = 0;
-        scrollTarget.scrollLeft = 0;
-      });
-    } finally {
-      document.documentElement.style.scrollBehavior =
-        previousHtmlScrollBehavior;
-      document.body.style.scrollBehavior = previousBodyScrollBehavior;
-    }
-  };
-
-  useIsomorphicLayoutEffect(() => {
-    const previousRouteKey = previousRouteKeyRef.current;
-    previousRouteKeyRef.current = routeKey;
-
-    if (
-      previousRouteKey === routeKey ||
-      location.hash ||
-      navigationType === "POP"
-    ) {
-      return;
-    }
-
-    resetDocumentScroll();
-    const animationFrameId = window.requestAnimationFrame(resetDocumentScroll);
-
-    return () => {
-      window.cancelAnimationFrame(animationFrameId);
-    };
-  }, [location.hash, navigationType, routeKey]);
-
-  return null;
-}
 
 export const loader = async () => {
   return json({
@@ -103,7 +43,10 @@ export const loader = async () => {
 };
 
 export function Layout({ children }: { children: React.ReactNode }) {
-  const { googleTagManagerId } = useDataFromLoader<typeof loader>() ?? {};
+  // useRouteLoaderData (not useLoaderData): Layout also wraps the error
+  // boundary, where useLoaderData throws.
+  const { googleTagManagerId } =
+    useRouteLoaderData<typeof loader>("root") ?? {};
 
   // The stock GTM snippet inserts a <script> before the first <script> in the
   // document. Running it before hydration shifts the DOM React is hydrating, so
@@ -128,6 +71,9 @@ export function Layout({ children }: { children: React.ReactNode }) {
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <Meta />
         <Links />
+        {/* The shared phone layer goes after every route stylesheet so phone
+            overrides always win over page styles, as in the design. */}
+        <link rel="stylesheet" href={phoneStylesheet} />
       </head>
 
       <body>
@@ -178,13 +124,11 @@ export function Layout({ children }: { children: React.ReactNode }) {
   );
 }
 
+// Scroll on navigation is left to Remix's <ScrollRestoration />: new pages
+// start at the top, back/forward restores the position, and `/#id` links
+// scroll the target into view below the fixed header (`scroll-padding-top`).
 export default function App() {
-  return (
-    <>
-      <RouteScrollReset />
-      <Outlet />
-    </>
-  );
+  return <Outlet />;
 }
 
 /** catch server errors ************************** */

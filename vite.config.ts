@@ -18,8 +18,8 @@ export default defineConfig(({ mode, command, isSsrBuild }) => {
   const fileEnv = loadEnv(mode, process.cwd(), "");
   const fullEnv = { ...process.env, ...fileEnv };
 
-  // Vars that are safe to inline into the CLIENT bundle. SECRETS (e.g.
-  // MONDAY_API_TOKEN) must NEVER appear here — they belong only to the server.
+  // Vars that are safe to inline into the CLIENT bundle. Server-only
+  // secrets must NEVER appear here — they belong only to the server.
   // `process.env` is replaced wholesale by `define`, so a broad value would bake
   // every secret into any client chunk that references process.env.
   const PUBLIC_ENV_KEYS = [
@@ -44,34 +44,34 @@ export default defineConfig(({ mode, command, isSsrBuild }) => {
   const isClientBuild = command === "build" && !isSsrBuild;
 
   return {
-  resolve: {
-    alias: {
-      styles: path.resolve(__dirname, "app/styles"),
+    resolve: {
+      alias: {
+        styles: path.resolve(__dirname, "app/styles"),
+      },
     },
-  },
-  plugins: [
-    remixCloudflareDevProxy(),
-    remix({ ssr: true }),
-    tsconfigPaths(),
-    svgr(),
-    nodePolyfills({ exclude: ["fs", "util"] }),
-    // visualizer({ open: false }),
-  ],
-  define: {
-    "process.env": isClientBuild ? publicEnv : fullEnv,
-  },
-  build: {
-    minify: "esbuild",
-    cssMinify: true,
-    ssr: true,
-    rollupOptions: {
-      plugins: [
-        // visualizer({
-        //   filename: 'stats.html',
-        //   template: 'treemap', // or 'sunburst', 'network'
-        // }),
-      ],
+    plugins: [
+      remixCloudflareDevProxy(),
+      remix({ ssr: true }),
+      tsconfigPaths(),
+      svgr(),
+      nodePolyfills({ exclude: ["fs", "util"] }),
+      // visualizer({ open: false }),
+    ],
+    define: {
+      "process.env": isClientBuild ? publicEnv : fullEnv,
     },
-  },
+    build: {
+      minify: "esbuild",
+      cssMinify: true,
+      ssr: true,
+      rollupOptions: {
+        plugins: [
+          // visualizer({
+          //   filename: 'stats.html',
+          //   template: 'treemap', // or 'sunburst', 'network'
+          // }),
+        ],
+      },
+    },
   };
 });

@@ -1,27 +1,21 @@
-import { Link } from "@remix-run/react";
-import clsx from "clsx";
-import type { AnchorHTMLAttributes } from "react";
-
+import { CustomLink } from "~/a11y/CustomLink";
 import {
   EQUITEEZ_APP_URL,
   EQUITEEZ_CONTACT_PATH,
   EQUITEEZ_DOCS_URL,
-  EXTERNAL_LINK_REL,
-  IS_EQUITEEZ_APP_LAUNCH_DISABLED,
-  NEW_TAB_TARGET,
+  EQUITEEZ_LINKEDIN_URL,
+  EQUITEEZ_PRIVACY_URL,
+  EQUITEEZ_TERMS_URL,
+  EQUITEEZ_X_URL,
+  MAVRYK_NETWORK_URL,
 } from "~/consts/links";
 import { RLogo } from "~/lib/atoms/RLogo";
-
-import mavrykLogoSrc from "app/icons/maven-logo.svg";
 
 import styles from "./RFooter.module.css";
 
 export type RFooterLink = {
-  disabled?: boolean;
   href: string;
   label: string;
-  rel?: string;
-  target?: AnchorHTMLAttributes<HTMLAnchorElement>["target"];
 };
 
 export type RFooterGroup = {
@@ -35,171 +29,85 @@ export type RFooterProps = {
 
 const defaultFooterGroups: RFooterGroup[] = [
   {
+    title: "Invest",
+    links: [
+      { href: EQUITEEZ_APP_URL, label: "Explore assets" },
+      { href: EQUITEEZ_APP_URL, label: "Launchpad" },
+      { href: EQUITEEZ_APP_URL, label: "Stake MVRK" },
+      { href: "/#home-calc", label: "ROI calculator" },
+      { href: "/#home-investors", label: "Larger investors" },
+    ],
+  },
+  {
     title: "Platform",
     links: [
-      { href: "/solutions", label: "Solutions" },
-      {
-        disabled: IS_EQUITEEZ_APP_LAUNCH_DISABLED,
-        href: EQUITEEZ_APP_URL,
-        label: "Launch App",
-        rel: EXTERNAL_LINK_REL,
-        target: NEW_TAB_TARGET,
-      },
+      { href: "/tokenize", label: "Tokenize" },
+      { href: "/affiliates", label: "Affiliates" },
+      { href: EQUITEEZ_DOCS_URL, label: "Docs" },
     ],
   },
   {
     title: "Company",
     links: [
+      { href: "/security", label: "Security" },
       { href: "/about", label: "About" },
-      {
-        href: EQUITEEZ_CONTACT_PATH,
-        label: "Contact",
-        rel: EXTERNAL_LINK_REL,
-        target: NEW_TAB_TARGET,
-      },
-    ],
-  },
-  {
-    title: "Legal",
-    links: [
-      {
-        href: EQUITEEZ_DOCS_URL,
-        label: "Terms & Conditions",
-        rel: EXTERNAL_LINK_REL,
-        target: NEW_TAB_TARGET,
-      },
-      {
-        href: EQUITEEZ_DOCS_URL,
-        label: "Privacy Policy",
-        rel: EXTERNAL_LINK_REL,
-        target: NEW_TAB_TARGET,
-      },
+      { href: EQUITEEZ_CONTACT_PATH, label: "Contact" },
     ],
   },
   {
     title: "Socials",
     links: [
-      {
-        href: "https://www.linkedin.com/company/equiteez/",
-        label: "LinkedIn",
-        rel: EXTERNAL_LINK_REL,
-        target: NEW_TAB_TARGET,
-      },
-      {
-        href: "https://x.com/equiteezdotcom",
-        label: "X",
-        rel: EXTERNAL_LINK_REL,
-        target: NEW_TAB_TARGET,
-      },
+      { href: EQUITEEZ_X_URL, label: "X" },
+      { href: EQUITEEZ_LINKEDIN_URL, label: "LinkedIn" },
     ],
   },
 ];
 
-function isInternalRoute(href: string) {
-  return href.startsWith("/") && !href.startsWith("//");
-}
-
-function isExternalHref(href: string) {
-  return /^https?:\/\//u.test(href);
-}
-
-function RFooterLinkItem({ disabled, href, label, rel, target }: RFooterLink) {
-  if (disabled) {
-    return (
-      <span
-        aria-disabled="true"
-        className={clsx(styles.link, styles.disabledLink)}
-      >
-        {label}
-      </span>
-    );
-  }
-
-  const isExternalLink = isExternalHref(href);
-  const resolvedTarget =
-    target ?? (isExternalLink ? NEW_TAB_TARGET : undefined);
-  const resolvedRel =
-    rel ?? (resolvedTarget === NEW_TAB_TARGET ? EXTERNAL_LINK_REL : undefined);
-
-  if (isInternalRoute(href) && resolvedTarget !== NEW_TAB_TARGET) {
-    return (
-      <Link
-        className={styles.link}
-        rel={resolvedRel}
-        target={resolvedTarget}
-        to={href}
-      >
-        {label}
-      </Link>
-    );
-  }
-
-  return (
-    <a
-      className={styles.link}
-      href={href}
-      rel={resolvedRel}
-      target={resolvedTarget}
-    >
-      {label}
-    </a>
-  );
-}
-
+/**
+ * Site footer: the lockup and tagline, the link columns (Invest, Platform,
+ * Company, Socials by default), then the base row and the risk line.
+ * "Cookie settings" is a button with no handler yet (no consent tool chosen).
+ */
 export function RFooter({ groups = defaultFooterGroups }: RFooterProps) {
-  const currentYear = new Date().getFullYear();
-
   return (
     <footer className={styles.footer}>
-      <div className={styles.inner}>
+      <div className="w">
         <div className={styles.top}>
-          <div className={styles.brand}>
-            <RLogo className={styles.logo} tone="black" />
-            <p className={styles.description}>
-              Institutional-grade real-world asset tokenization infrastructure,
-              powered by Mavryk Network.
+          <div>
+            <RLogo className={styles.logo} />
+            <p className={styles.tag2}>
+              Real-world assets you can own and trade, any hour. Settled on
+              Mavryk Network.
             </p>
           </div>
-
-          <nav aria-label="Footer navigation" className={styles.groups}>
-            {groups.map((group) => (
-              <div className={styles.group} key={group.title}>
-                <p className={styles.groupTitle}>{group.title}</p>
-                <div className={styles.groupLinks}>
-                  {group.links.map((link) => (
-                    <RFooterLinkItem
-                      disabled={link.disabled}
-                      href={link.href}
-                      key={`${group.title}-${link.label}`}
-                      label={link.label}
-                      rel={link.rel}
-                      target={link.target}
-                    />
-                  ))}
-                </div>
-              </div>
-            ))}
+          {groups.map((group) => (
+            <div key={group.title}>
+              <h2>{group.title}</h2>
+              <ul>
+                {group.links.map((link) => (
+                  <li key={link.label}>
+                    <CustomLink to={link.href}>{link.label}</CustomLink>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+        <div className={styles.base}>
+          <span>&copy; 2026 Equiteez. All rights reserved.</span>
+          <nav aria-label="Legal">
+            <a href={EQUITEEZ_TERMS_URL}>Terms &amp; conditions</a>
+            <a href={EQUITEEZ_PRIVACY_URL}>Privacy policy</a>
+            <CustomLink to="/risk">Risk disclosure</CustomLink>
+            <button type="button">Cookie settings</button>
           </nav>
+          <a href={MAVRYK_NETWORK_URL}>Built on Mavryk Network</a>
         </div>
-
-        <div className={styles.bottom}>
-          <p className={styles.copyright}>
-            © {currentYear} Equiteez. All rights reserved.
-          </p>
-          <a
-            className={styles.builtOn}
-            href="https://mavryk.org"
-            rel={EXTERNAL_LINK_REL}
-            target={NEW_TAB_TARGET}
-          >
-            <span>Built on&nbsp;</span>
-            <img
-              alt="MAVRYK"
-              className={styles.mavrykLogo}
-              src={mavrykLogoSrc}
-            />
-          </a>
-        </div>
+        <p className={styles.risk}>
+          Investing in tokenized assets involves risk, including loss of
+          capital. Yields are estimates and are not guaranteed. The assets and
+          figures shown are examples.
+        </p>
       </div>
     </footer>
   );

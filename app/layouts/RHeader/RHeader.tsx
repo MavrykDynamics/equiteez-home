@@ -1,379 +1,244 @@
-import { Link } from "@remix-run/react";
 import clsx from "clsx";
-import type { AnchorHTMLAttributes } from "react";
 import { useEffect, useRef, useState } from "react";
 
+import { CustomLink } from "~/a11y/CustomLink";
 import {
-  EQUITEEZ_APP_URL,
   EQUITEEZ_CONTACT_PATH,
   EQUITEEZ_DOCS_URL,
-  EXTERNAL_LINK_REL,
-  IS_EQUITEEZ_APP_LAUNCH_DISABLED,
-  NEW_TAB_TARGET,
+  EQUITEEZ_LINKEDIN_URL,
+  EQUITEEZ_X_URL,
 } from "~/consts/links";
-import { RButton } from "~/lib/atoms/RButton";
-import { RIcon } from "~/lib/atoms/RIcon";
+import { useSiteMenu } from "~/layouts/PageLayout/siteMenu";
+import { Hamburger } from "~/lib/atoms/Hamburger/Hamburger";
 import { RLogo } from "~/lib/atoms/RLogo";
+import {
+  prefersReducedMotion,
+  useIsomorphicLayoutEffect,
+} from "~/lib/ui/hooks/useMediaQuery";
 
 import styles from "./RHeader.module.css";
 
 export type RHeaderNavItem = {
   href: string;
   label: string;
-  rel?: string;
-  target?: AnchorHTMLAttributes<HTMLAnchorElement>["target"];
 };
 
 export type RHeaderProps = {
-  docsHref?: string;
-  isLaunchAppDisabled?: boolean;
-  launchAppTo?: string;
+  /** Page links, in order, shown in the header and the side menu. */
   navItems?: RHeaderNavItem[];
-  scrollBoundarySelector?: string;
-  variant?: "landing" | "light" | "solutions" | "transparent";
+  /**
+   * Keep the header solid from the first paint. For pages whose top is light
+   * (/about, error pages). Pages with a dark hero leave it off: the header is
+   * transparent over the hero and turns solid after 55% of the viewport.
+   */
+  solid?: boolean;
+  /** Target of the "Join waitlist" pills (header and side menu). */
+  waitlistHref: string;
 };
 
 const defaultNavItems: RHeaderNavItem[] = [
-  { href: "/solutions", label: "Solutions" },
-  { href: "/about", label: "About" },
-  {
-    href: EQUITEEZ_CONTACT_PATH,
-    label: "Contact",
-    rel: EXTERNAL_LINK_REL,
-    target: NEW_TAB_TARGET,
-  },
+  { href: "/", label: "Invest" },
+  { href: "/tokenize", label: "Tokenize" },
+  { href: "/affiliates", label: "Affiliates" },
+  { href: "/security", label: "Security" },
+  { href: EQUITEEZ_DOCS_URL, label: "Docs" },
 ];
 
-const defaultLandingScrollBoundarySelector =
-  '[data-r-header-theme-boundary="landing-hero"]';
+/** The small links under the page links in the side menu. */
+const menuLinks: RHeaderNavItem[] = [
+  { href: "/#home-calc", label: "ROI calculator" },
+  { href: "/#home-investors", label: "Larger investors" },
+  { href: "/about", label: "About" },
+  { href: EQUITEEZ_CONTACT_PATH, label: "Contact" },
+];
 
-function getDefaultScrolledState(header: HTMLElement | null) {
-  return window.scrollY > (header?.offsetHeight ?? 0);
-}
+/** Matches the side menu's slide-out transition (.38s). */
+const MENU_CLOSE_MS = 380;
+/** Above this width the side menu closes (the header shows the links). */
+const MENU_BREAKPOINT = 880;
 
-function getLandingScrolledState(
-  boundarySelector: string,
-  header: HTMLElement | null
-) {
-  const boundary = document.querySelector<HTMLElement>(boundarySelector);
-
-  if (!boundary) {
-    return getDefaultScrolledState(header);
-  }
-
-  return boundary.getBoundingClientRect().bottom <= (header?.offsetHeight ?? 0);
-}
-
-function isExternalHref(href: string) {
-  return /^https?:\/\//u.test(href);
-}
-
-function RHeaderNavLink({
-  className,
-  href,
-  label,
-  onClick,
-  rel,
-  target,
-}: RHeaderNavItem & {
-  className: string;
-  onClick?: AnchorHTMLAttributes<HTMLAnchorElement>["onClick"];
-}) {
-  const isExternalLink = isExternalHref(href);
-  const resolvedTarget =
-    target ?? (isExternalLink ? NEW_TAB_TARGET : undefined);
-  const resolvedRel =
-    rel ?? (resolvedTarget === NEW_TAB_TARGET ? EXTERNAL_LINK_REL : undefined);
-
-  if (isExternalLink || resolvedTarget === NEW_TAB_TARGET) {
-    return (
-      <a
-        className={className}
-        href={href}
-        onClick={onClick}
-        rel={resolvedRel}
-        target={resolvedTarget}
-      >
-        {label}
-      </a>
-    );
-  }
-
-  return (
-    <Link
-      className={className}
-      onClick={onClick}
-      rel={resolvedRel}
-      target={resolvedTarget}
-      to={href}
-    >
-      {label}
-    </Link>
-  );
-}
-
-function RHeaderLaunchButton({
-  className,
-  disabled,
-  launchAppTo,
-  size,
-  tone,
-  variant,
-}: {
-  className?: string;
-  disabled: boolean;
-  launchAppTo: string;
-  size: "medium" | "small";
-  tone: "white" | "black";
-  variant: "primary" | "secondary";
-}) {
-  if (disabled) {
-    return (
-      <RButton className={className} size={size} tone={tone} variant={variant}>
-        Launch App
-      </RButton>
-    );
-  }
-
-  if (isExternalHref(launchAppTo)) {
-    return (
-      <RButton
-        as="a"
-        className={className}
-        href={launchAppTo}
-        rel={EXTERNAL_LINK_REL}
-        size={size}
-        target={NEW_TAB_TARGET}
-        tone={tone}
-        variant={variant}
-      >
-        Launch App
-      </RButton>
-    );
-  }
-
-  return (
-    <RButton
-      as="link"
-      className={className}
-      size={size}
-      to={launchAppTo}
-      tone={tone}
-      variant={variant}
-    >
-      Launch App
-    </RButton>
-  );
-}
-
-function RHeaderLaunchMobileLink({
-  disabled,
-  launchAppTo,
-  onClick,
-}: {
-  disabled: boolean;
-  launchAppTo: string;
-  onClick: () => void;
-}) {
-  if (disabled) {
-    return (
-      <span className={clsx(styles.mobileLink, styles.disabledMobileLink)}>
-        Launch App
-      </span>
-    );
-  }
-
-  if (isExternalHref(launchAppTo)) {
-    return (
-      <a
-        className={styles.mobileLink}
-        href={launchAppTo}
-        onClick={onClick}
-        rel={EXTERNAL_LINK_REL}
-        target={NEW_TAB_TARGET}
-      >
-        Launch App
-      </a>
-    );
-  }
-
-  return (
-    <Link className={styles.mobileLink} onClick={onClick} to={launchAppTo}>
-      Launch App
-    </Link>
-  );
-}
-
+/**
+ * Fixed 56px site header plus the side menu it opens. The current page link
+ * gets `aria-current="page"` from the route. Below 880px the links give way
+ * to the burger; at 760px and below the header scrolls away and its pill
+ * hides (the phone dock carries it).
+ *
+ * The side menu is a native modal `<dialog>`, so focus is trapped and the page
+ * behind is inert while it is open. Opened by the burger or the phone dock
+ * (shared state in PageLayout); closed by the X, Escape, a backdrop click, any
+ * link click, or the window growing past 880px.
+ */
 export function RHeader({
-  docsHref = EQUITEEZ_DOCS_URL,
-  isLaunchAppDisabled = IS_EQUITEEZ_APP_LAUNCH_DISABLED,
-  launchAppTo = EQUITEEZ_APP_URL,
   navItems = defaultNavItems,
-  scrollBoundarySelector = defaultLandingScrollBoundarySelector,
-  variant = "landing",
+  solid = false,
+  waitlistHref,
 }: RHeaderProps) {
-  const [isMenuOpen, setIsMenuOpen] = useState(false);
-  const [isScrolledPastSurface, setIsScrolledPastSurface] = useState(false);
-  const headerRef = useRef<HTMLElement | null>(null);
-  const resolvedVariant =
-    variant === "transparent"
-      ? "landing"
-      : variant === "light"
-        ? "solutions"
-        : variant;
-  const hasLandingSurface = resolvedVariant === "landing";
-  const hasSolutionsSurface = resolvedVariant === "solutions";
-  const hasDarkSurface = hasLandingSurface;
-  const hasScrolledSurface = isScrolledPastSurface;
-  const hasMenuSurface = hasLandingSurface && isMenuOpen;
-  const launchButtonTone = hasLandingSurface ? "white" : "black";
-  const launchButtonVariant = hasSolutionsSurface ? "primary" : "secondary";
-  const logoTone =
-    hasDarkSurface && !hasScrolledSurface && !hasMenuSurface
-      ? "white"
-      : "black";
+  const menu = useSiteMenu();
+  const [isScrolled, setIsScrolled] = useState(false);
+
+  useIsomorphicLayoutEffect(() => {
+    if (solid) return;
+
+    const onScroll = () =>
+      setIsScrolled(window.scrollY > window.innerHeight * 0.55);
+
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, [solid]);
+
+  return (
+    <>
+      <header
+        className={clsx(styles.header, (solid || isScrolled) && styles.solid)}
+        id="nav"
+      >
+        <div className={clsx("w", styles.inner)}>
+          <RLogo className={styles.logo} />
+          <nav aria-label="Site">
+            {navItems.map((item) => (
+              <CustomLink key={item.label} nav to={item.href}>
+                {item.label}
+              </CustomLink>
+            ))}
+          </nav>
+          <CustomLink className={clsx("pill", styles.pill)} to={waitlistHref}>
+            Join waitlist
+          </CustomLink>
+          <Hamburger
+            aria-controls="menu"
+            aria-haspopup="dialog"
+            checked={menu.isOpen}
+            className={styles.burger}
+            id="burger"
+            setChecked={menu.setIsOpen}
+          />
+        </div>
+      </header>
+      <SideMenu navItems={navItems} waitlistHref={waitlistHref} />
+    </>
+  );
+}
+
+function SideMenu({
+  navItems,
+  waitlistHref,
+}: Required<Pick<RHeaderProps, "navItems" | "waitlistHref">>) {
+  const { isOpen, setIsOpen } = useSiteMenu();
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  const [isIn, setIsIn] = useState(false);
+  const close = () => setIsOpen(false);
+
+  // Open: show the modal, then add the "in" class on the next frame so it
+  // slides in. Close: drop it, then close the dialog once the slide-out ran.
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (!dialog) return;
+
+    if (isOpen) {
+      if (!dialog.open) dialog.showModal();
+      const frame = requestAnimationFrame(() => setIsIn(true));
+      return () => cancelAnimationFrame(frame);
+    }
+
+    setIsIn(false);
+    if (!dialog.open) return;
+    const timer = window.setTimeout(
+      () => dialog.open && dialog.close(),
+      prefersReducedMotion() ? 0 : MENU_CLOSE_MS
+    );
+    return () => window.clearTimeout(timer);
+  }, [isOpen]);
 
   useEffect(() => {
-    const syncScrolledState = () => {
-      const nextIsScrolledPastSurface = hasLandingSurface
-        ? getLandingScrolledState(scrollBoundarySelector, headerRef.current)
-        : getDefaultScrolledState(headerRef.current);
+    if (!isOpen) return;
 
-      setIsScrolledPastSurface((currentIsScrolledPastSurface) =>
-        currentIsScrolledPastSurface === nextIsScrolledPastSurface
-          ? currentIsScrolledPastSurface
-          : nextIsScrolledPastSurface
-      );
+    const onResize = () => {
+      if (window.innerWidth > MENU_BREAKPOINT) setIsOpen(false);
     };
-
-    const scrollListenerOptions: AddEventListenerOptions = {
-      capture: true,
-      passive: true,
-    };
-
-    window.addEventListener("scroll", syncScrolledState, scrollListenerOptions);
-    window.addEventListener("resize", syncScrolledState);
-    document.addEventListener(
-      "scroll",
-      syncScrolledState,
-      scrollListenerOptions
-    );
-    syncScrolledState();
-
-    return () => {
-      window.removeEventListener(
-        "scroll",
-        syncScrolledState,
-        scrollListenerOptions
-      );
-      window.removeEventListener("resize", syncScrolledState);
-      document.removeEventListener(
-        "scroll",
-        syncScrolledState,
-        scrollListenerOptions
-      );
-    };
-  }, [hasLandingSurface, scrollBoundarySelector]);
-
-  const closeMenu = () => {
-    setIsMenuOpen(false);
-  };
+    window.addEventListener("resize", onResize);
+    return () => window.removeEventListener("resize", onResize);
+  }, [isOpen, setIsOpen]);
 
   return (
-    <header
-      className={clsx(
-        styles.header,
-        styles[resolvedVariant],
-        hasScrolledSurface && styles.scrolled,
-        hasScrolledSurface && "r-header--scrolled",
-        hasMenuSurface && styles.menuOpen
-      )}
-      data-scrolled={hasScrolledSurface ? "true" : "false"}
-      data-variant={resolvedVariant}
-      ref={headerRef}
+    // Clicks on the backdrop land on the dialog itself; link clicks close too.
+    // Keyboard users close it with Escape (onCancel) or the X button.
+    // eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-noninteractive-element-interactions
+    <dialog
+      aria-label="Menu"
+      className={clsx(styles.menu, isIn && styles.in)}
+      id="menu"
+      onCancel={(event) => {
+        // Escape: run the animated close instead of the instant native one.
+        event.preventDefault();
+        close();
+      }}
+      onClick={(event) => {
+        const target = event.target as Element;
+        if (target === event.currentTarget || target.closest("a")) close();
+      }}
+      ref={dialogRef}
     >
-      <div className={styles.inner}>
-        <RLogo className={styles.logo} tone={logoTone} />
-
-        <nav aria-label="Primary navigation" className={styles.nav}>
-          {navItems.map((item) => (
-            <RHeaderNavLink
-              {...item}
-              className={styles.navLink}
-              key={item.href}
-            />
-          ))}
-        </nav>
-
-        <div className={styles.actions}>
-          <a
-            className={styles.docsLink}
-            href={docsHref}
-            rel={EXTERNAL_LINK_REL}
-            target={NEW_TAB_TARGET}
-          >
-            Docs
-          </a>
-          <RHeaderLaunchButton
-            className={styles.launchButton}
-            disabled={isLaunchAppDisabled}
-            launchAppTo={launchAppTo}
-            size="medium"
-            tone={launchButtonTone}
-            variant={launchButtonVariant}
-          />
-        </div>
-
-        <div className={styles.mobileActions}>
-          <RHeaderLaunchButton
-            className={styles.launchButton}
-            disabled={isLaunchAppDisabled}
-            launchAppTo={launchAppTo}
-            size="small"
-            tone={launchButtonTone}
-            variant={launchButtonVariant}
-          />
+      <div className={styles.mi}>
+        <div className={styles.mt}>
+          <RLogo className={styles.lg} isLink={false} />
           <button
-            aria-controls="r-header-mobile-menu"
-            aria-expanded={isMenuOpen}
-            aria-label="Toggle navigation"
-            className={styles.menuButton}
-            onClick={() => setIsMenuOpen((current) => !current)}
+            aria-label="Close menu"
+            className={styles.mx}
+            id="menuX"
+            onClick={close}
             type="button"
           >
-            <RIcon aria-hidden name="burger-menu" size="medium" />
+            <svg aria-hidden="true" viewBox="0 0 14 14">
+              <path
+                d="M2 2l10 10M12 2L2 12"
+                stroke="currentColor"
+                strokeLinecap="round"
+                strokeWidth="1.8"
+              />
+            </svg>
           </button>
         </div>
+        <nav aria-label="Pages" className={styles.mp}>
+          {navItems.map((item, index) => (
+            <CustomLink
+              key={item.label}
+              nav
+              style={{ transitionDelay: `${0.06 + index * 0.04}s` }}
+              to={item.href}
+            >
+              {item.label}
+            </CustomLink>
+          ))}
+        </nav>
+        <div className={styles.ml}>
+          {menuLinks.map((link) => (
+            <CustomLink key={link.label} to={link.href}>
+              {link.label}
+            </CustomLink>
+          ))}
+        </div>
+        <div className={styles.mb}>
+          <CustomLink className={clsx("pill", styles.pill)} to={waitlistHref}>
+            Join waitlist
+          </CustomLink>
+          <div className={styles.ms}>
+            <span>Follow Equiteez</span>
+            <div>
+              <a aria-label="Equiteez on X" href={EQUITEEZ_X_URL}>
+                <svg aria-hidden="true" fill="currentColor" viewBox="0 0 24 24">
+                  <path d="M18.2 2.5h3.3l-7.3 8.3 8.6 10.7h-6.7l-5.3-6.5-6 6.5H1.5l7.8-8.9L1 2.5h6.9l4.8 6zm-1.2 17h1.9L7.1 4.4H5.1z" />
+                </svg>
+              </a>
+              <a aria-label="Equiteez on LinkedIn" href={EQUITEEZ_LINKEDIN_URL}>
+                <svg aria-hidden="true" fill="currentColor" viewBox="0 0 24 24">
+                  <path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM3 9.75h4V21H3zM9.75 9.75h3.8v1.6h.06c.53-1 1.85-1.9 3.79-1.9 4.05 0 4.6 2.5 4.6 5.8V21h-4v-5.1c0-1.3-.03-2.9-1.8-2.9s-2.1 1.4-2.1 2.8V21h-4z" />
+                </svg>
+              </a>
+            </div>
+          </div>
+        </div>
       </div>
-
-      <div
-        className={styles.mobileMenu}
-        hidden={!isMenuOpen}
-        id="r-header-mobile-menu"
-      >
-        {navItems.map((item) => (
-          <RHeaderNavLink
-            {...item}
-            className={styles.mobileLink}
-            key={item.href}
-            onClick={closeMenu}
-          />
-        ))}
-        <a
-          className={styles.mobileLink}
-          href={docsHref}
-          onClick={closeMenu}
-          rel={EXTERNAL_LINK_REL}
-          target={NEW_TAB_TARGET}
-        >
-          Docs
-        </a>
-        <RHeaderLaunchMobileLink
-          disabled={isLaunchAppDisabled}
-          launchAppTo={launchAppTo}
-          onClick={closeMenu}
-        />
-      </div>
-    </header>
+    </dialog>
   );
 }

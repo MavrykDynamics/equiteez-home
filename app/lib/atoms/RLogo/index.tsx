@@ -1,2 +1,2 @@
 export { RLogo } from "./RLogo";
-export type { RLogoProps, RLogoSize, RLogoTone } from "./RLogo";
+export type { RLogoProps } from "./RLogo";

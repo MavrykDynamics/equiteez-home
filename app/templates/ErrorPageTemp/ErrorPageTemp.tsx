@@ -1,51 +1,48 @@
+import type { ReactNode } from "react";
+
+import Error404Img from "app/assets/error/404.png";
+import { CustomLink } from "~/a11y/CustomLink";
 import { ERROR_TYPE_FATAL, ERROR_TYPE_ROUTER } from "~/errors/error.const";
 import { InternalErrorType } from "~/errors/error.type";
-import { Button } from "~/lib/atoms/Button";
+import PageLayout from "~/layouts/PageLayout/Pagelayout";
 import {
   errorDescDefaultText,
   errorHeaderDefaultText,
 } from "~/providers/ToasterProvider/toaster.provider.const";
 
-import Error404Img from "app/assets/error/404.png";
-import { RHeader } from "~/layouts/RHeader";
-import { RFooter } from "~/layouts/RFooter";
+import styles from "./ErrorPageTemp.module.css";
 
 type ErrorPageProps = {
-  headerText?: string;
-  descText?: string | JSX.Element;
+  headerText?: ReactNode;
+  descText?: ReactNode;
+  /** "router" adds a link back to the home page. */
   type?: InternalErrorType;
+  /** Decorative illustration above the heading; `null` for none. */
+  image?: string | null;
 };
 
+/**
+ * A plain message page on the site shell (header, side menu, footer): the
+ * error page, and the maintenance page (MaintancePageTemp).
+ */
 export const ErrorPageTemp = ({
   headerText = errorHeaderDefaultText,
   descText = errorDescDefaultText,
   type = ERROR_TYPE_FATAL,
-}: ErrorPageProps) => {
-  return (
-    <>
-      <div className="h-screen overflow-hidden  bg-mvrk font-aeonik text-mvrk-main gap-3 flex items-center justify-between flex-col w-screen bg-sand-50">
-        <RHeader variant="solutions" />
-        <div className="flex flex-col items-center h-full justify-center">
-          <img
-            className="w-[689px] h-auto object-cover mb-[72px]"
-            src={Error404Img}
-            alt="404"
-          />
-          <div className="flex flex-col gap-4 items-center text-sand-900">
-            <h3 className="text-section-headline font-semibold">
-              {headerText || "Unknown error"}
-            </h3>
-            <p className="text-base text-center">{descText}</p>
-          </div>
-          {type === ERROR_TYPE_ROUTER && (
-            <a href="/" className="mvrk-btn mx-auto block w-fit mt-6">
-              <Button> Go To Main Page</Button>
-            </a>
-          )}
-        </div>
-
-        <RFooter />
-      </div>
-    </>
-  );
-};
+  image = Error404Img,
+}: ErrorPageProps) => (
+  <PageLayout headerSolid mainClassName={styles.main}>
+    <section aria-labelledby="status-h" className={`w ${styles.section}`}>
+      {image ? <img alt="" className={styles.image} src={image} /> : null}
+      <h1 className={styles.heading} id="status-h">
+        {headerText || "Unknown error"}
+      </h1>
+      <p className={`lede ${styles.text}`}>{descText}</p>
+      {type === ERROR_TYPE_ROUTER ? (
+        <CustomLink className="pill" to="/">
+          Go to main page
+        </CustomLink>
+      ) : null}
+    </section>
+  </PageLayout>
+);

@@ -4,11 +4,11 @@ import { RLandingPage } from "./components/RLandingPage";
 
 export const meta: MetaFunction = () => {
   return [
-    { title: "Equiteez | Institutional Tokenized Asset Infrastructure" },
+    { title: "Equiteez | Invest in real-world assets, no minimum" },
     {
       name: "description",
       content:
-        "Equiteez delivers end-to-end real-world asset tokenization, trading, lending, and settlement infrastructure on the Mavryk Network.",
+        "Invest in real estate, private credit, gold and more. No minimum. Earn monthly in USDT and sell any hour on a 24/7 orderbook.",
     },
   ];
 };

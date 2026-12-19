@@ -1,28 +1,31 @@
-import { FC } from "react";
+import type { ButtonHTMLAttributes } from "react";
 
-import styles from "./hamburger.module.css";
-import clsx from "clsx";
-
-type HamburgerProps = {
+type HamburgerProps = Omit<
+  ButtonHTMLAttributes<HTMLButtonElement>,
+  "aria-expanded" | "children" | "onClick" | "type"
+> & {
+  /** Whether the menu it controls is open. */
   checked: boolean;
   setChecked: (checked: boolean) => void;
 };
 
-export const Hamburger: FC<HamburgerProps> = ({ checked, setChecked }) => {
-  const handleClick = () => {
-    setChecked(!checked);
-  };
-
-  return (
-    <div
-      role="presentation"
-      aria-label="Burger Menu"
-      onClick={handleClick}
-      className={clsx(styles["menu-icon"], checked && styles.active)}
-    >
-      <span></span>
-      <span></span>
-      <span></span>
-    </div>
-  );
-};
+/**
+ * Menu button: a `<button>` holding one `<i>` that the caller's CSS draws as
+ * the two burger lines (header burger, phone dock menu button).
+ */
+export const Hamburger = ({
+  "aria-label": ariaLabel = "Open menu",
+  checked,
+  setChecked,
+  ...rest
+}: HamburgerProps) => (
+  <button
+    aria-expanded={checked}
+    aria-label={ariaLabel}
+    onClick={() => setChecked(!checked)}
+    type="button"
+    {...rest}
+  >
+    <i />
+  </button>
+);

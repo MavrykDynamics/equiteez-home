@@ -15,8 +15,7 @@ import { RButton } from "~/lib/atoms/RButton";
 import { RIcon } from "~/lib/atoms/RIcon";
 import { Reveal } from "~/lib/atoms/Reveal";
 import { RSectionHeader } from "~/lib/molecules/RSectionHeader";
-import { RFooter } from "~/layouts/RFooter";
-import { RHeader } from "~/layouts/RHeader";
+import PageLayout from "~/layouts/PageLayout/Pagelayout";
 
 import heroDubaiDesktopImage from "app/assets/redesign/landing/banner/desktop/hero-dubai.webp";
 import heroDubaiMobileImage from "app/assets/redesign/landing/banner/mobile/hero-dubai.webp";
@@ -837,9 +836,8 @@ function RGetInTouchSection() {
 
 export function RLandingPage() {
   return (
-    <div className={styles.page}>
-      <RHeader />
-      <main>
+    <PageLayout waitlistHref="#early-access">
+      <div className={clsx("r-legacy", styles.page)}>
         <RLandingHero />
         <RPartnersSection />
         <RPlatformSection />
@@ -849,8 +847,7 @@ export function RLandingPage() {
         <RAnalogSystemsSection />
         <RReviewsSection />
         <RGetInTouchSection />
-      </main>
-      <RFooter />
-    </div>
+      </div>
+    </PageLayout>
   );
 }

@@ -1,0 +1,391 @@
+/**
+ * Base look for the site's own controls: RSlider, RTabSwitcher (segmented
+ * control), CustomExpander (accordion), RTextControl's plain input, Tooltip
+ * (popover) and RSwitch.
+ *
+ * These rules are the subset of the approved design's control stylesheet that
+ * covers the six controls the site uses. Components render the same
+ * `data-slot` names, so page CSS written against `[data-slot=...]` and the
+ * `--ui-*` tokens applies unchanged. Everything sits in the `ui-sdk` cascade
+ * layer, so any unlayered site or page rule wins over it, exactly as in the
+ * design. Colours are the light-scheme values (the site is light only).
+ */
+@layer ui-sdk {
+  :where(:root) {
+    --ui-background: #fff;
+    --ui-foreground: oklch(0.145 0 0);
+    --ui-muted: oklch(0.967 0 0);
+    --ui-muted-foreground: oklch(0.528 0 0);
+    --ui-border: oklch(0.919 0 0);
+    --ui-input: oklch(0.64 0 0);
+    --ui-primary: var(--ui-foreground);
+    --ui-primary-foreground: var(--ui-background);
+    --ui-destructive: oklch(0.552 0.224 25.5);
+    --ui-ring: oklch(0.55 0 0);
+    --ui-ring-border: oklch(0.55 0 0);
+    --ui-shadow: 0 1px 2px oklch(0 0 0 / 0.06),
+      0 8px 24px -8px oklch(0 0 0 / 0.16);
+    --ui-radius: 0;
+    --ui-spacing: 0.25rem;
+    --ui-font-size: 0.8125rem;
+    --ui-line-height: 1.5;
+    --ui-font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto,
+      sans-serif;
+    --ui-font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    --ui-icon-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='square'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  }
+
+  /* Display rules below would otherwise show a part its component hid. */
+  [data-slot][hidden]:not([hidden="until-found"]) {
+    display: none;
+  }
+
+  [data-slot] {
+    box-sizing: border-box;
+  }
+
+  :is([data-slot="accordion-panel"], [data-slot="popover-content"]) {
+    line-height: var(--ui-line-height);
+  }
+
+  a {
+    color: var(--ui-foreground);
+    text-decoration: underline;
+    text-decoration-color: var(--ui-input);
+    text-underline-offset: 0.1875rem;
+  }
+
+  a:hover {
+    text-decoration-color: currentColor;
+  }
+
+  :where(a, button, input, select, textarea, label, summary, [data-slot]) {
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  :is(a, summary):focus-visible {
+    outline: 4px solid var(--ui-ring);
+    outline-offset: 0;
+  }
+
+  :where([data-slot]):focus-visible {
+    outline: 4px solid var(--ui-ring);
+    outline-offset: 0;
+  }
+
+  [data-slot] > svg {
+    flex-shrink: 0;
+    width: 1rem;
+    height: 1rem;
+  }
+
+  /* Accordion chevron, drawn only when the trigger has no icon of its own. */
+  [data-slot="accordion-trigger"]:not(:has(> svg))::after {
+    content: "";
+    flex-shrink: 0;
+    width: var(--ui-icon-size, 1rem);
+    height: var(--ui-icon-size, 1rem);
+    background: currentColor;
+    mask: var(--ui-icon) center / contain no-repeat;
+  }
+
+  [data-slot="accordion-trigger"] {
+    --ui-icon: var(--ui-icon-chevron);
+  }
+
+  [data-slot="accordion-trigger"]::after {
+    color: var(--ui-muted-foreground);
+  }
+
+  [data-slot="accordion-trigger"][data-open]::after {
+    rotate: 180deg;
+  }
+
+  /* input */
+  [data-slot="input"] {
+    width: 100%;
+    min-width: 0;
+    height: calc(var(--ui-spacing) * 8);
+    padding-inline: calc(var(--ui-spacing) * 2.5);
+    border: 1px solid var(--ui-input);
+    border-radius: var(--ui-radius);
+    background: var(--ui-background);
+    color: var(--ui-foreground);
+    font: inherit;
+    font-size: var(--ui-font-size);
+  }
+
+  [data-slot="input"]::placeholder {
+    color: var(--ui-muted-foreground);
+  }
+
+  [data-slot="input"]:focus-visible {
+    border-color: var(--ui-ring-border);
+  }
+
+  [data-slot="input"][data-invalid] {
+    border-color: var(--ui-destructive);
+  }
+
+  [data-slot="input"][data-disabled] {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  /* switch. Any radius above zero turns the switch and slider thumb fully round. */
+  :is(label, [data-slot="label"]):has(> [data-slot="switch"]) {
+    display: inline-flex;
+    align-items: flex-start;
+    gap: calc(var(--ui-spacing) * 1.5);
+    font-size: var(--ui-font-size);
+    line-height: var(--ui-line-height);
+  }
+
+  :is(label, [data-slot="label"]):has(> [data-slot="switch"])
+    > [data-slot="switch"] {
+    margin-block-start: calc((1lh - 1.125rem) / 2);
+  }
+
+  [data-slot="switch"] {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    width: 2rem;
+    height: 1.125rem;
+    padding: 2px;
+    border: 1px solid var(--ui-input);
+    border-radius: calc(var(--ui-radius) * 999);
+    background: var(--ui-muted);
+    font: inherit;
+    cursor: pointer;
+  }
+
+  [data-slot="switch"][data-checked] {
+    border-color: var(--ui-primary);
+    background: var(--ui-primary);
+  }
+
+  [data-slot="switch"][data-disabled] {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  [data-slot="switch-thumb"] {
+    width: 0.75rem;
+    height: 0.75rem;
+    border-radius: calc(var(--ui-radius) * 999);
+    background: var(--ui-muted-foreground);
+  }
+
+  [data-slot="switch-thumb"][data-checked] {
+    margin-inline-start: auto;
+    background: var(--ui-primary-foreground);
+  }
+
+  /* slider */
+  [data-slot="slider"] {
+    display: flex;
+    flex-direction: column;
+    gap: calc(var(--ui-spacing) * 2);
+    width: 100%;
+    min-width: 12rem;
+  }
+
+  [data-slot="slider-control"] {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    height: 1.25rem;
+    touch-action: none;
+  }
+
+  [data-slot="slider-track"] {
+    width: 100%;
+    height: 0.25rem;
+    border-radius: calc(var(--ui-radius) / 2);
+    background: var(--ui-muted);
+  }
+
+  [data-slot="slider-indicator"] {
+    border-radius: inherit;
+    background: var(--ui-primary);
+  }
+
+  [data-slot="slider-thumb"] {
+    width: 1rem;
+    height: 1rem;
+    border: 1px solid var(--ui-primary);
+    border-radius: calc(var(--ui-radius) * 999);
+    background: var(--ui-background);
+  }
+
+  [data-slot="slider-thumb"]:has(:focus-visible) {
+    outline: 4px solid var(--ui-ring);
+  }
+
+  [data-slot="slider-thumb"][data-disabled] {
+    opacity: 0.5;
+  }
+
+  /* accordion */
+  [data-slot="accordion"] {
+    width: 100%;
+    max-width: 28rem;
+    border-top: 1px solid var(--ui-border);
+  }
+
+  [data-slot="accordion-item"] {
+    border-bottom: 1px solid var(--ui-border);
+  }
+
+  [data-slot="accordion-header"] {
+    margin: 0;
+    font: inherit;
+  }
+
+  [data-slot="accordion-trigger"] {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: calc(var(--ui-spacing) * 2);
+    width: 100%;
+    min-height: calc(var(--ui-spacing) * 10);
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--ui-foreground);
+    font: inherit;
+    font-size: var(--ui-font-size);
+    font-weight: 500;
+    text-align: start;
+    cursor: pointer;
+  }
+
+  [data-slot="accordion-trigger"][data-disabled] {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  [data-slot="accordion-panel"] {
+    color: var(--ui-muted-foreground);
+    font-size: var(--ui-font-size);
+    padding-bottom: calc(var(--ui-spacing) * 4);
+  }
+
+  /* popover */
+  [data-slot="popover-content"] {
+    min-width: 10rem;
+    max-height: var(--available-height);
+    margin: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    border: 1px solid var(--ui-border);
+    border-radius: calc(var(--ui-radius) * 1.5);
+    background: var(--ui-background);
+    box-shadow: var(--ui-shadow);
+    color: var(--ui-foreground);
+    font-size: var(--ui-font-size);
+    outline: none;
+    display: flex;
+    flex-direction: column;
+    gap: calc(var(--ui-spacing) * 2);
+    max-width: 20rem;
+    padding: calc(var(--ui-spacing) * 4);
+  }
+
+  /* segmented control */
+  [data-slot="segmented-control"] {
+    position: relative;
+    display: inline-flex;
+    gap: 2px;
+    padding: 2px;
+    border: 1px solid var(--ui-border);
+    border-radius: var(--ui-radius);
+    background: var(--ui-muted);
+    isolation: isolate;
+  }
+
+  [data-slot="segmented-control"][data-disabled] {
+    opacity: 0.5;
+  }
+
+  [data-slot="segmented-control-item"] {
+    position: relative;
+    z-index: 1;
+    display: inline-flex;
+    flex: 1;
+    align-items: center;
+    justify-content: center;
+    height: calc(var(--ui-spacing) * 7);
+    padding-inline: calc(var(--ui-spacing) * 3);
+    border: 0;
+    border-radius: max(0px, calc(var(--ui-radius) - 3px));
+    background: transparent;
+    color: var(--ui-muted-foreground);
+    font: inherit;
+    font-size: var(--ui-font-size);
+    font-weight: 500;
+    white-space: nowrap;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  [data-slot="segmented-control-item"]:is(:hover, [data-checked]) {
+    color: var(--ui-foreground);
+  }
+
+  [data-slot="segmented-control-item"][data-disabled] {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  [data-slot="segmented-control-indicator"] {
+    position: absolute;
+    top: var(--segmented-control-indicator-top);
+    left: var(--segmented-control-indicator-left);
+    width: var(--segmented-control-indicator-width);
+    height: var(--segmented-control-indicator-height);
+    border: 1px solid var(--ui-input);
+    border-radius: max(0px, calc(var(--ui-radius) - 3px));
+    background: var(--ui-background);
+  }
+
+  /* touch: 16px minimum text in fields (stops iOS zooming) and 44px hit areas */
+  @media (pointer: coarse) {
+    :is(
+        input:not([type="checkbox"], [type="radio"], [type="range"]),
+        textarea
+      ):is([data-slot], [data-slot] *) {
+      font-size: max(1rem, var(--ui-font-size));
+    }
+
+    :where(
+        button[data-slot],
+        [data-slot="segmented-control-item"],
+        label:has(> [data-slot="switch"]),
+        :not(label) > [data-slot="switch"]
+      ) {
+      position: relative;
+    }
+
+    :is(button[data-slot], [data-slot="segmented-control-item"]):not(
+        [data-slot="accordion-trigger"],
+        [data-slot="slider-thumb"],
+        :not(label) > [data-slot="switch"]
+      )::after,
+    label:has(> [data-slot="switch"])::after,
+    [data-slot="accordion-trigger"]::before {
+      position: absolute;
+      inset-block: min(0px, calc((100% - 2.75rem) / 2));
+      inset-inline: 0;
+      content: "";
+    }
+
+    :is([data-slot="slider-thumb"], :not(label) > [data-slot="switch"])::after {
+      position: absolute;
+      inset: min(0px, calc((100% - 2.75rem) / 2));
+      content: "";
+    }
+  }
+}

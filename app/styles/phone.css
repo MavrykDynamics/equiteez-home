@@ -1,0 +1,275 @@
+/**
+ * Shared phone layer (760px and below): the dock, swipe rows, FAQ tabs, and
+ * the phone size of the closing section (the header and footer carry their
+ * own phone rules in their module CSS). Every section
+ * fits one phone screen (about 402 x 681 visible on an iPhone 16 Pro, less the
+ * 64px dock).
+ *
+ * Linked from root.tsx AFTER all route stylesheets, so these overrides win
+ * over page styles of equal specificity, as in the approved design. A page's
+ * own phone stylesheet (its m.css) goes in that route's `links`.
+ */
+/* phones: every section fits one screen (about 402 x 681 visible on a 16 Pro, less a 64px dock) */
+.mbar,
+.qtabs,
+.mdots {
+  display: none;
+}
+@media (max-width: 760px) {
+  :root {
+    --dock: 64px;
+  }
+  html {
+    scroll-padding-top: 0 !important;
+    scroll-snap-type: y proximity;
+  }
+  main > section,
+  .mp {
+    scroll-snap-align: start;
+  }
+  .msw {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: stretch !important;
+    gap: 10px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+  .msw::-webkit-scrollbar {
+    display: none;
+  }
+  .msw > * {
+    flex: 0 0 86%;
+    scroll-snap-align: start;
+    min-width: 0;
+  }
+  .sec,
+  .deal,
+  .why,
+  .what,
+  .plat,
+  .proc,
+  .ways {
+    padding: 18px 0 12px !important;
+  }
+  main h2 {
+    font-size: 25px;
+    line-height: 1.08;
+  }
+  main .shead .lede,
+  main .lede {
+    font-size: 14px;
+    line-height: 1.42;
+    margin-top: 8px;
+  }
+  .shead.split {
+    gap: 0;
+  }
+  .ln {
+    margin-bottom: 6px;
+    font-size: 13.5px;
+  }
+  .phero {
+    padding: 0 !important;
+  }
+  /* dock */
+  .mbar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 60;
+    height: var(--dock);
+    padding: 0 10px env(safe-area-inset-bottom) 16px;
+    background: rgba(255, 255, 255, 0.94);
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
+    box-shadow: 0 -1px 0 var(--line);
+    transform: translateY(110%);
+    transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  .mbar.show {
+    transform: none;
+  }
+  .mbar p {
+    flex: 1;
+    min-width: 0;
+    font-size: 12.5px;
+    color: var(--mute);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .mbar p b {
+    display: block;
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--ink);
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .mbar .pill {
+    min-height: 44px;
+    padding: 0 18px;
+    font-size: 15px;
+    flex: none;
+  }
+  .mbar button {
+    flex: none;
+    width: 44px;
+    height: 44px;
+    border: 0;
+    border-radius: 50%;
+    background: var(--panel);
+    color: var(--ink);
+    cursor: pointer;
+    display: grid;
+    place-items: center;
+  }
+  .mbar button i {
+    display: block;
+    width: 18px;
+    height: 1.5px;
+    background: currentColor;
+    box-shadow: 0 6px 0 currentColor;
+    transform: translateY(-3px);
+  }
+  .mbar .mprog {
+    position: absolute;
+    left: 0;
+    top: 0;
+    height: 2px;
+    background: var(--ink);
+    width: 0;
+    transition: width 0.3s;
+  }
+  .mdots {
+    display: flex;
+    justify-content: center;
+    gap: 6px;
+    margin-top: 8px;
+  }
+  .mdots i {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #d0d4d3;
+    transition:
+      background 0.25s,
+      width 0.25s;
+  }
+  .mdots i.on {
+    background: var(--ink);
+    width: 20px;
+    border-radius: 99px;
+  }
+  .dk .mdots i {
+    background: rgba(255, 255, 255, 0.25);
+  }
+  .dk .mdots i.on {
+    background: #fff;
+  }
+  /* questions */
+  .faq {
+    padding: 16px 0 12px !important;
+  }
+  .faq .grid {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .faq .grid > div:first-child {
+    display: contents;
+  }
+  .faq .ask {
+    order: 3;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-top: 6px;
+    padding: 6px 6px 6px 14px;
+    border-radius: 999px;
+  }
+  .faq .ask p {
+    margin: 0;
+    font-size: 14.5px;
+  }
+  .faq .ask .fine {
+    display: none;
+  }
+  .faq .ask .pill {
+    min-height: 40px;
+    padding: 0 16px;
+    font-size: 14.5px;
+  }
+  .qtabs {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    margin-bottom: 2px;
+  }
+  .qtabs button {
+    flex: none;
+    min-height: 40px;
+    padding: 0 16px;
+    border: 0;
+    border-radius: 999px;
+    background: #fff;
+    box-shadow: inset 0 0 0 1px var(--line);
+    font:
+      500 14.5px "Instrument Sans",
+      sans-serif;
+    color: var(--ink);
+    cursor: pointer;
+  }
+  .qtabs button.on {
+    background: var(--ink);
+    color: #fff;
+    box-shadow: none;
+  }
+  .faq .qgroup {
+    display: none;
+    margin-top: 0 !important;
+  }
+  .faq .qgroup.on {
+    display: block;
+  }
+  .faq .qgroup > h3 {
+    display: none;
+  }
+  .faq [data-slot="accordion-trigger"] {
+    min-height: 46px;
+    padding: 9px 0;
+    font-size: 15px;
+    line-height: 1.25;
+  }
+  .faq [data-slot="accordion-panel"] > div {
+    max-height: 22svh;
+    overflow-y: auto;
+    font-size: 14px;
+    line-height: 1.45;
+    padding-bottom: 10px;
+  }
+  /* closing */
+  .tcta {
+    margin-top: 150px;
+  }
+  .tcta .in {
+    padding-block: 20px calc(var(--dock) + 56px);
+  }
+  .tcta h2 {
+    font-size: 40px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mbar {
+    transition: none;
+  }
+}

@@ -1,44 +1,48 @@
-import { FC } from "react";
+import type { ReactNode } from "react";
 
-import clsx from "clsx";
+import { RFooter } from "~/layouts/RFooter";
+import { RHeader } from "~/layouts/RHeader";
+import { RPhoneDock, type RPhoneConfig } from "~/layouts/RPhoneDock";
 
-import DocBg from "app/a11y/DocBg";
+import { SiteMenuProvider } from "./siteMenu";
 
-// layout components
-import { Header } from "./Header/Header";
-import { Footer } from "./Footer/Footer";
-import { Container } from "~/lib/atoms/Container/Container";
+/** Default target of the "Join waitlist" pills: the home page's sign-up. */
+const DEFAULT_WAITLIST_HREF = "/#early-access";
 
-type PageLayoutProps = {
-  bg?: string;
-  includeContainer?: boolean;
-  includeFooter?: boolean;
-} & PropsWithChildren;
+export type PageLayoutProps = {
+  /** The page's sections, rendered inside `<main>`. */
+  children?: ReactNode;
+  /** Header solid from first paint, for pages with a light top (see RHeader). */
+  headerSolid?: boolean;
+  /** Optional class on `<main>`. */
+  mainClassName?: string;
+  /** The page's phone layer: dock button, section names, swipe rows. */
+  phone?: RPhoneConfig;
+  /**
+   * Target of every "Join waitlist" pill (header, side menu, default dock
+   * button): `#early-access` on Home, `/#early-access` on Tokenize, `#join` on
+   * Affiliates and Security. Defaults to the home page's sign-up.
+   */
+  waitlistHref?: string;
+};
 
 /**
- *
- * @param bg - background color in tailwind syntax to give general background for page
- * @param  includeContainer - boolean value, true when use Container width and false if not
- * be default it's true to have centered container, u may use false if u need some section be wider than usual
- * @returns
+ * Page shell used by every page: header (with its side menu), `<main>`,
+ * footer and the phone dock.
  */
-const PageLayout: FC<PageLayoutProps> = ({
+const PageLayout = ({
   children,
-  bg = "bg-background",
-  includeContainer = true,
-  includeFooter = true,
-}) => {
-  return (
-    <div className={clsx("min-h-screen")}>
-      <DocBg bgClassName={clsx(bg)} />
-
-      <div className={clsx("relative overflow-x-hidden")}>
-        <Header />
-        {includeContainer ? <Container>{children}</Container> : children}
-        {includeFooter && <Footer />}
-      </div>
-    </div>
-  );
-};
+  headerSolid = false,
+  mainClassName,
+  phone,
+  waitlistHref = DEFAULT_WAITLIST_HREF,
+}: PageLayoutProps) => (
+  <SiteMenuProvider>
+    <RHeader solid={headerSolid} waitlistHref={waitlistHref} />
+    <main className={mainClassName}>{children}</main>
+    <RFooter />
+    <RPhoneDock config={phone} waitlistHref={waitlistHref} />
+  </SiteMenuProvider>
+);
 
 export default PageLayout;

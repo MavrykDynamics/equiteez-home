@@ -1,150 +1,117 @@
-import { FC, useEffect, useRef, useState } from "react";
-import styles from "./faqSection.module.css";
 import clsx from "clsx";
+import { useState, type ReactNode } from "react";
 
-import ArrowDown from "app/icons/chevron-down.svg?react";
-import { useAppContext } from "~/providers/AppProvider/AppProvider";
-import { PaddingContainer } from "~/lib/atoms/Container";
-import greenGradientBg from "app/assets/home/green-gradient-bg.png";
-import orangeGradientBg from "app/assets/home/orange-gradient-bg.png";
+import { EQUITEEZ_CONTACT_EMAIL, EQUITEEZ_CONTACT_PATH } from "~/consts/links";
+import {
+  CustomExpander,
+  CustomExpanderItem,
+} from "~/lib/organisms/CustomExpander/CustomExpander";
+import { useIsPhone } from "~/lib/ui/hooks/useMediaQuery";
 
-export type FaqType = {
-  data: { title: string; description: string | JSX.Element }[];
+/** An answer: text or React content (links, lists, bold). */
+export type FaqAnswer = ReactNode;
+export type FaqQuestion = readonly [question: string, answer: FaqAnswer];
+export type FaqGroup = readonly [
+  group: string,
+  questions: readonly FaqQuestion[],
+];
+
+export type FAQSectionProps = {
+  /** `[[group, [[question, answer], ...]], ...]`, as in the design's page scripts. */
+  groups: readonly FaqGroup[];
+  /** Section heading, e.g. "Questions, answered" or "Tokenization FAQ". */
+  heading: string;
+  headingId?: string;
+  id?: string;
 };
 
-export const FAQSection: FC<FaqType> = ({ data }) => {
-  const [activeArticleIdx, setActiveArticleIdx] = useState(-1);
-  const [isScrollAllowed, setIsScrollAllowed] = useState(false);
-  const { IS_WEB } = useAppContext();
+const itemValue = (groupIndex: number, questionIndex: number) =>
+  `q${groupIndex}-${questionIndex}`;
 
-  const handleHeaderClick = (idx: number) => {
-    const idxToSet = idx === activeArticleIdx ? -1 : idx;
-    setActiveArticleIdx(idxToSet);
+/**
+ * The FAQ section every page ends with (`section.faq`, styles in
+ * app/styles/index.css and phone.css). Desktop: all groups, each with an
+ * `h3` and an accordion where several answers can be open. Phones (760px and
+ * below): one group at a time behind tabs, and opening an answer closes the
+ * others so the section keeps to one screen. Everything is closed in the
+ * server render.
+ */
+export function FAQSection({
+  groups,
+  heading,
+  headingId = "faq-h",
+  id = "faq",
+}: FAQSectionProps) {
+  const isPhone = useIsPhone();
+  const [activeGroup, setActiveGroup] = useState(0);
+  const [open, setOpen] = useState<string[]>([]);
 
-    if (IS_WEB) {
-      const newUrl = window.location.href
-        .split("#")
-        .shift()
-        ?.concat(`#faq-${idx}`);
-      window.history.pushState({}, "", newUrl);
-    }
+  const onGroupChange = (groupIndex: number, groupOpen: string[]) => {
+    const prefix = `q${groupIndex}-`;
+    const others = open.filter((value) => !value.startsWith(prefix));
+    const opened = groupOpen.filter((value) => !open.includes(value));
 
-    if (!isScrollAllowed) setIsScrollAllowed(true);
+    // Phones: the answer just opened becomes the only open one, in any group.
+    setOpen(isPhone && opened.length ? opened : [...others, ...groupOpen]);
   };
 
-  useEffect(() => {
-    return () => {
-      setIsScrollAllowed(false);
-    };
-  }, []);
-
-  // scroll to chosen article in init
-  useEffect(() => {
-    const hash = window.location.hash;
-
-    if (!hash) return;
-
-    const n = hash.split("#faq-").pop();
-
-    const element = document.querySelector(`[data-active-article="faq-${n}"]`);
-
-    if (!element) return;
-
-    element.scrollIntoView({
-      block: "start",
-      behavior: "instant",
-    });
-  }, []);
-
   return (
-    <PaddingContainer>
-      <section className={clsx(styles.faqWrapper, "relative")}>
-        <div className="max-w-[506px] w-full">
-          <h2 className="text-content text-section-headline">
-            Answers to our most frequently asked questions
-          </h2>
+    <section aria-labelledby={headingId} className="faq" id={id}>
+      <div className="w grid">
+        <div>
+          <h2 id={headingId}>{heading}</h2>
+          <div className="ask">
+            <p>Still have a question?</p>
+            <a className="pill" href={EQUITEEZ_CONTACT_PATH}>
+              Contact us
+            </a>
+            <p className="fine" style={{ margin: "10px 0 0" }}>
+              {EQUITEEZ_CONTACT_EMAIL}
+            </p>
+          </div>
         </div>
-        <div className="flex flex-col flex-1">
-          {data.map((item, idx) => (
-            <Question
-              key={item.title}
-              idx={idx}
-              activeArticleIdx={activeArticleIdx}
-              item={item}
-              handleClick={handleHeaderClick}
-            />
+        <div className="qtabs" role="tablist">
+          {groups.map(([group], groupIndex) => (
+            <button
+              aria-selected={groupIndex === activeGroup}
+              className={clsx(groupIndex === activeGroup && "on")}
+              key={group}
+              onClick={() => setActiveGroup(groupIndex)}
+              role="tab"
+              type="button"
+            >
+              {group}
+            </button>
           ))}
         </div>
-        <img
-          alt="gradient"
-          src={greenGradientBg}
-          className="absolute sm:left-[-700px] sm:w-[1000px] sm:bottom-[-400px] sm:h-[1000px] z-[-1] bottom-[-500px] left-[-500px] max-w-[1000px]"
-        />
-        <img
-          alt="gradient"
-          src={orangeGradientBg}
-          className="absolute sm:opacity-[0.8] sm:right-[-900px] sm:max-w-[2000px] sm:top-[-400px] max-w-[1000px] right-[-400px] top-[-1300px] z-[-1]"
-        />
-      </section>
-    </PaddingContainer>
-  );
-};
-
-type QuestionType = {
-  handleClick: (idx: number) => void;
-  activeArticleIdx: number;
-  idx: number;
-  item: FaqType["data"][0];
-};
-
-const Question: FC<QuestionType> = ({
-  idx,
-  activeArticleIdx,
-  item,
-  handleClick,
-}) => {
-  const answerRef = useRef<HTMLDivElement | null>(null);
-
-  return (
-    <div
-      role="presentation"
-      className="text-content text-card-headline py-8 border-b border-divider flex-1 cursor-pointer"
-      id={`faq-${idx + 1}`}
-      onClick={() => handleClick(idx + 1)}
-    >
-      <div
-        className={clsx(
-          styles.question,
-          activeArticleIdx === idx && styles.active
-        )}
-        data-active-article={`faq-${idx + 1}`}
-      >
-        <button className="flex items-center justify-between w-full capitalize text-left gap-4">
-          <div className={styles.faqSubHeader}>{item.title}</div>
-          <ArrowDown
-            className={clsx(
-              "size-6 min-w-6 text-content stroke-current",
-              activeArticleIdx === idx + 1 && "rotate-180"
-            )}
-          />
-        </button>
+        <div id="faqs">
+          {groups.map(([group, questions], groupIndex) => (
+            <div
+              className={clsx("qgroup", groupIndex === activeGroup && "on")}
+              key={group}
+            >
+              <h3>{group}</h3>
+              <CustomExpander
+                multiple
+                onChange={(groupOpen) => onGroupChange(groupIndex, groupOpen)}
+                value={open.filter((value) =>
+                  value.startsWith(`q${groupIndex}-`)
+                )}
+              >
+                {questions.map(([question, answer], questionIndex) => (
+                  <CustomExpanderItem
+                    key={question}
+                    trigger={question}
+                    value={itemValue(groupIndex, questionIndex)}
+                  >
+                    <div>{answer}</div>
+                  </CustomExpanderItem>
+                ))}
+              </CustomExpander>
+            </div>
+          ))}
+        </div>
       </div>
-      <div
-        ref={answerRef}
-        style={{
-          maxHeight:
-            activeArticleIdx === idx + 1
-              ? `${answerRef.current?.scrollHeight}px`
-              : "0",
-        }}
-        className={clsx(
-          "text-content text-body",
-          styles.answercont,
-          activeArticleIdx === idx + 1 && styles.active
-        )}
-      >
-        {item.description}
-      </div>
-    </div>
+    </section>
   );
-};
+}
