@@ -13,17 +13,42 @@
     box-shadow 0.3s;
 }
 .header.solid {
-  background: rgba(255, 255, 255, 0.9);
-  -webkit-backdrop-filter: blur(14px);
-  backdrop-filter: blur(14px);
   color: var(--ink);
-  box-shadow: 0 1px 0 var(--line);
 }
 .header .inner {
   display: flex;
   align-items: center;
   gap: 24px;
   height: 56px;
+  border: 1px solid transparent;
+  transition:
+    background-color 0.3s,
+    border-color 0.3s,
+    box-shadow 0.3s,
+    transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+/* Liquid glass: once scrolled (or on a page with no hero) the bar becomes a
+   floating, frosted capsule with a lit rim. The tint follows what is behind
+   it: light over light sections, dark over dark ones (.dark). */
+.header.solid .inner {
+  width: min(1200px, calc(100% - 24px));
+  max-width: none;
+  padding-inline: 20px 9px;
+  border-radius: 999px;
+  border-color: rgba(255, 255, 255, 0.6);
+  background-color: rgba(255, 255, 255, 0.68);
+  background-image: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.35),
+    rgba(255, 255, 255, 0) 60%
+  );
+  -webkit-backdrop-filter: blur(18px) saturate(180%);
+  backdrop-filter: blur(18px) saturate(180%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.8),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.04),
+    0 10px 30px -12px rgba(0, 0, 0, 0.22);
+  transform: translateY(10px);
 }
 .header .logo {
   display: block;
@@ -85,9 +110,19 @@
 }
 /* Dark glass while the bar sits over a dark section. */
 .header.solid.dark {
-  background: rgba(10, 10, 10, 0.72);
   color: #fff;
-  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+.header.solid.dark .inner {
+  border-color: rgba(255, 255, 255, 0.14);
+  background-color: rgba(18, 18, 18, 0.66);
+  background-image: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.1),
+    rgba(255, 255, 255, 0) 60%
+  );
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.18),
+    0 10px 30px -12px rgba(0, 0, 0, 0.6);
 }
 .header.solid.dark .pill {
   background: #fff;
@@ -121,6 +156,9 @@
 @media (max-width: 880px) {
   .header nav {
     display: none;
+  }
+  .header.solid .burger {
+    margin-right: 0;
   }
   .header .pill {
     margin-left: auto;
@@ -282,6 +320,7 @@ dialog.menu.in::backdrop {
   height: 16px;
 }
 @media (prefers-reduced-motion: reduce) {
+  .header .inner,
   dialog.menu,
   .menu nav.mp a {
     transition: none;
