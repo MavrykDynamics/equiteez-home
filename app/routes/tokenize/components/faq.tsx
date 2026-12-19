@@ -1,19 +1,10 @@
-import type { ReactNode } from "react";
-
 import { CustomLink } from "~/a11y/CustomLink";
 import { RTerm } from "~/lib/molecules/RTerm";
-import type { JsonLd } from "~/lib/utils/pageMeta";
-import type { FaqGroup } from "~/templates/FAQSection";
+import { buildFaq, type FaqSource } from "~/templates/FAQSection";
 
 const CERTIK_URL = "https://skynet.certik.com/projects/mavryk-network";
 
-/**
- * [question, answer as plain text, answer as rendered (when it has a link or
- * a glossary term)]. The plain text feeds the FAQ structured data.
- */
-type Entry = readonly [question: string, text: string, node?: ReactNode];
-
-const GROUPS: ReadonlyArray<readonly [string, readonly Entry[]]> = [
+const GROUPS: FaqSource = [
   [
     "How it works",
     [
@@ -91,26 +82,8 @@ const GROUPS: ReadonlyArray<readonly [string, readonly Entry[]]> = [
   ],
 ];
 
-/** "Tokenization FAQ": 12 questions in 3 groups, for FAQSection. */
-export const FAQ_GROUPS: readonly FaqGroup[] = GROUPS.map(
-  ([group, entries]) =>
-    [
-      group,
-      entries.map(
-        ([question, text, node]) => [question, node ?? text] as const
-      ),
-    ] as const
-);
-
-/** The same questions as schema.org FAQPage structured data. */
-export const FAQ_JSON_LD: JsonLd = {
-  "@context": "https://schema.org",
-  "@type": "FAQPage",
-  mainEntity: GROUPS.flatMap(([, entries]) =>
-    entries.map(([question, text]) => ({
-      "@type": "Question",
-      acceptedAnswer: { "@type": "Answer", text },
-      name: question,
-    }))
-  ),
-};
+/**
+ * "Tokenization FAQ": 12 questions in 3 groups, for FAQSection, and the same
+ * questions as schema.org FAQPage structured data.
+ */
+export const { groups: FAQ_GROUPS, jsonLd: FAQ_JSON_LD } = buildFaq(GROUPS);

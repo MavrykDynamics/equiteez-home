@@ -1,4 +1,4 @@
-import type { FaqGroup } from "~/templates/FAQSection";
+import { buildFaq, type FaqSource } from "~/templates/FAQSection";
 import { RTerm } from "~/lib/molecules/RTerm";
 
 /** The home page's data, ported from the design's page script. */
@@ -274,8 +274,6 @@ export const growthLabel = (g: number) =>
 
 /* ---------- FAQ ---------- */
 
-type FaqEntry = readonly [question: string, answer: string];
-
 const VERIFY_ITEMS = [
   "Browsing and depositing: no verification needed.",
   "Trading on the secondary market: no verification needed.",
@@ -283,8 +281,20 @@ const VERIFY_ITEMS = [
   "Receiving dividends: paid to verified wallets only.",
 ] as const;
 
-/** The FAQ as text: rendered below, and the page's FAQ structured data. */
-const FAQ_TEXT: ReadonlyArray<readonly [string, readonly FaqEntry[]]> = [
+const VERIFY_ANSWER = (
+  <ul>
+    <li>{VERIFY_ITEMS[0]}</li>
+    <li>{VERIFY_ITEMS[1]}</li>
+    <li>
+      Buying a new offering on the <RTerm term="Launchpad" />, where every buyer
+      pays one set price: one-time verification.
+    </li>
+    <li>{VERIFY_ITEMS[3]}</li>
+  </ul>
+);
+
+/** The FAQ: shown on the page and as its FAQ structured data. */
+const FAQ_SOURCE: FaqSource = [
   [
     "Owning",
     [
@@ -334,7 +344,11 @@ const FAQ_TEXT: ReadonlyArray<readonly [string, readonly FaqEntry[]]> = [
   [
     "Rules and risk",
     [
-      ["Do I need to verify my identity?", VERIFY_ITEMS.join(" ")],
+      [
+        "Do I need to verify my identity?",
+        VERIFY_ITEMS.join(" "),
+        VERIFY_ANSWER,
+      ],
       [
         "Who can invest?",
         "Equiteez will not be available in every country. New offerings on the Launchpad are open to verified investors in eligible countries. The list of eligible countries will be published before the first assets open, and each offering's documents say who can buy.",
@@ -359,40 +373,8 @@ const FAQ_TEXT: ReadonlyArray<readonly [string, readonly FaqEntry[]]> = [
   ],
 ];
 
-const VERIFY_ANSWER = (
-  <ul>
-    <li>{VERIFY_ITEMS[0]}</li>
-    <li>{VERIFY_ITEMS[1]}</li>
-    <li>
-      Buying a new offering on the <RTerm term="Launchpad" />, where every buyer
-      pays one set price: one-time verification.
-    </li>
-    <li>{VERIFY_ITEMS[3]}</li>
-  </ul>
-);
-
-/** The FAQ as rendered: plain text answers, the verification answer as a list. */
-export const FAQ: readonly FaqGroup[] = FAQ_TEXT.map(([group, items]) => [
-  group,
-  items.map(([question, answer]) =>
-    question === "Do I need to verify my identity?"
-      ? ([question, VERIFY_ANSWER] as const)
-      : ([question, answer] as const)
-  ),
-]);
-
-/** FAQ structured data, built from the same FAQ the page shows (plan 4.4). */
-export const FAQ_JSON_LD = {
-  "@context": "https://schema.org",
-  "@type": "FAQPage",
-  mainEntity: FAQ_TEXT.flatMap(([, items]) =>
-    items.map(([question, answer]) => ({
-      "@type": "Question",
-      acceptedAnswer: { "@type": "Answer", text: answer },
-      name: question,
-    }))
-  ),
-};
+/** The FAQ as rendered, and its structured data built from the same entries (plan 4.4). */
+export const { groups: FAQ, jsonLd: FAQ_JSON_LD } = buildFaq(FAQ_SOURCE);
 
 /** The CEO's site and organisation blocks (people come with the team section). */
 export const SITE_JSON_LD = [

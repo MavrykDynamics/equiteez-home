@@ -1,19 +1,12 @@
 import { CustomLink } from "~/a11y/CustomLink";
-import type { JsonLd } from "~/lib/utils/pageMeta";
-import type { FaqGroup } from "~/templates/FAQSection";
-
-type Answer = string | { node: JSX.Element; text: string };
-type Group = readonly [
-  group: string,
-  questions: readonly (readonly [string, Answer])[],
-];
+import { buildFaq, type FaqSource } from "~/templates/FAQSection";
 
 /**
  * The Affiliate FAQ, as in the design. Two answers carry links (the CEO's
  * site): "Share Kit" opens the affiliate sign-up popup, "Tokenize" goes to
- * /tokenize. `text` is the same answer as plain text, for structured data.
+ * /tokenize.
  */
-const GROUPS: readonly Group[] = [
+const GROUPS: FaqSource = [
   [
     "Joining",
     [
@@ -27,20 +20,15 @@ const GROUPS: readonly Group[] = [
       ],
       [
         "What can I say when I promote?",
-        {
-          node: (
-            <>
-              Promote Equiteez as a platform, not individual assets, and label
-              your posts as paid promotion. Use the approved posts and banners
-              in the{" "}
-              <a data-popup="affiliate" href="#join">
-                Share Kit
-              </a>{" "}
-              that comes with your link.
-            </>
-          ),
-          text: "Promote Equiteez as a platform, not individual assets, and label your posts as paid promotion. Use the approved posts and banners in the Share Kit that comes with your link.",
-        },
+        "Promote Equiteez as a platform, not individual assets, and label your posts as paid promotion. Use the approved posts and banners in the Share Kit that comes with your link.",
+        <>
+          Promote Equiteez as a platform, not individual assets, and label your
+          posts as paid promotion. Use the approved posts and banners in the{" "}
+          <a data-popup="affiliate" href="#join">
+            Share Kit
+          </a>{" "}
+          that comes with your link.
+        </>,
       ],
     ],
   ],
@@ -70,43 +58,17 @@ const GROUPS: readonly Group[] = [
       ],
       [
         "What if I run a brokerage or want my own platform?",
-        {
-          node: (
-            <>
-              Every affiliate is on the same five tiers, with no private rates.
-              To run Equiteez under your own brand, see{" "}
-              <CustomLink to="/tokenize">Tokenize</CustomLink>.
-            </>
-          ),
-          text: "Every affiliate is on the same five tiers, with no private rates. To run Equiteez under your own brand, see Tokenize.",
-        },
+        "Every affiliate is on the same five tiers, with no private rates. To run Equiteez under your own brand, see Tokenize.",
+        <>
+          Every affiliate is on the same five tiers, with no private rates. To
+          run Equiteez under your own brand, see{" "}
+          <CustomLink to="/tokenize">Tokenize</CustomLink>.
+        </>,
       ],
     ],
   ],
 ];
 
-export const AFFILIATE_FAQ: readonly FaqGroup[] = GROUPS.map(
-  ([group, questions]) => [
-    group,
-    questions.map(
-      ([question, answer]) =>
-        [question, typeof answer === "string" ? answer : answer.node] as const
-    ),
-  ]
-);
-
-/** FAQPage structured data, from the same questions the page shows. */
-export const AFFILIATE_FAQ_JSON_LD: JsonLd = {
-  "@context": "https://schema.org",
-  "@type": "FAQPage",
-  mainEntity: GROUPS.flatMap(([, questions]) =>
-    questions.map(([question, answer]) => ({
-      "@type": "Question",
-      acceptedAnswer: {
-        "@type": "Answer",
-        text: typeof answer === "string" ? answer : answer.text,
-      },
-      name: question,
-    }))
-  ),
-};
+/** The FAQ the page shows and its FAQPage structured data. */
+export const { groups: AFFILIATE_FAQ, jsonLd: AFFILIATE_FAQ_JSON_LD } =
+  buildFaq(GROUPS);
