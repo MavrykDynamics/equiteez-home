@@ -73,44 +73,39 @@ function RiskIndex() {
  */
 export function RRiskPage() {
   return (
-    <PageLayout phone={PHONE}>
-      <div className="page-risk">
-        <RPageHero
-          heading="Risk disclosure"
-          sub="Tokenized assets can lose value. Read these risks, and each offering's documents, before you invest."
-          tag="Legal"
-        />
-        <section aria-label="The risks" className="rbody ht-edge" id="risks">
-          <div className="w in">
-            <p className="rdraft">
-              First draft for legal review. Not final, and not yet approved by
-              counsel.
+    <PageLayout mainClassName="page-risk" phone={PHONE}>
+      <RPageHero
+        heading="Risk disclosure"
+        sub="Tokenized assets can lose value. Read these risks, and each offering's documents, before you invest."
+        tag="Legal"
+      />
+      <section aria-label="The risks" className="rbody ht-edge" id="risks">
+        <div className="w in">
+          <p className="rdraft">
+            First draft for legal review. Not final, and not yet approved by
+            counsel.
+          </p>
+          <RiskIndex />
+          <div className="rtext">
+            <ol className="rlist">
+              {RISKS.map((risk) => (
+                <li id={anchorId(risk.id)} key={risk.id}>
+                  <h2>{risk.title}</h2>
+                  <p>{risk.text}</p>
+                </li>
+              ))}
+            </ol>
+            <p className="rsee">
+              See also the{" "}
+              <CustomLink to={EQUITEEZ_TERMS_URL}>
+                Terms &amp; Conditions
+              </CustomLink>{" "}
+              and the{" "}
+              <CustomLink to={EQUITEEZ_PRIVACY_URL}>Privacy Policy</CustomLink>.
             </p>
-            <RiskIndex />
-            <div className="rtext">
-              <ol className="rlist">
-                {RISKS.map((risk) => (
-                  <li id={anchorId(risk.id)} key={risk.id}>
-                    <h2>{risk.title}</h2>
-                    <p>{risk.text}</p>
-                  </li>
-                ))}
-              </ol>
-              <p className="rsee">
-                See also the{" "}
-                <CustomLink to={EQUITEEZ_TERMS_URL}>
-                  Terms &amp; Conditions
-                </CustomLink>{" "}
-                and the{" "}
-                <CustomLink to={EQUITEEZ_PRIVACY_URL}>
-                  Privacy Policy
-                </CustomLink>
-                .
-              </p>
-            </div>
           </div>
-        </section>
-      </div>
+        </div>
+      </section>
     </PageLayout>
   );
 }

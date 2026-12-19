@@ -27,15 +27,13 @@ const PHONE: RPhoneConfig = {
  */
 export function RAboutPage() {
   return (
-    <PageLayout phone={PHONE}>
-      <div className="page-about">
-        <AboutHero />
-        <AboutBuiltBy />
-        <AboutTeam />
-        <AboutBackers />
-        <AboutPillars />
-        <AboutClosing />
-      </div>
+    <PageLayout mainClassName="page-about" phone={PHONE}>
+      <AboutHero />
+      <AboutBuiltBy />
+      <AboutTeam />
+      <AboutBackers />
+      <AboutPillars />
+      <AboutClosing />
     </PageLayout>
   );
 }

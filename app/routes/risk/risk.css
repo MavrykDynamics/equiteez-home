@@ -205,4 +205,9 @@
   :where(.page-risk) .rsee {
     font-size: 15px;
   }
+  /* long reading text: its sections never snap (phone.css snaps every
+     \`main > section\`; this selector is one class stronger) */
+  .page-risk > section {
+    scroll-snap-align: none;
+  }
 }
