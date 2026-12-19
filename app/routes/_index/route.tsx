@@ -1,18 +1,25 @@
-import type { MetaFunction } from "@remix-run/node";
+import type { LinksFunction } from "@remix-run/cloudflare";
 
-import { RLandingPage } from "./components/RLandingPage";
+import { pageMeta } from "~/lib/utils/pageMeta";
 
-export const meta: MetaFunction = () => {
-  return [
-    { title: "Equiteez | Invest in real-world assets, no minimum" },
-    {
-      name: "description",
-      content:
-        "Invest in real estate, private credit, gold and more. No minimum. Earn monthly in USDT and sell any hour on a 24/7 orderbook.",
-    },
-  ];
-};
+import { HomePage } from "./components/HomePage";
+import { FAQ_JSON_LD, SITE_JSON_LD } from "./home.data";
+import homeStylesheet from "./home.css?url";
+
+const page = pageMeta({
+  title: "Equiteez | Invest in real-world assets, no minimum",
+  description:
+    "Invest in real estate, private credit, gold and more. No minimum. Earn monthly in USDT and sell any hour on a 24/7 orderbook.",
+  jsonLd: [...SITE_JSON_LD, FAQ_JSON_LD],
+});
+
+export const meta = page.meta;
+export const handle = page.handle;
+
+export const links: LinksFunction = () => [
+  { rel: "stylesheet", href: homeStylesheet },
+];
 
 export default function Index() {
-  return <RLandingPage />;
+  return <HomePage />;
 }

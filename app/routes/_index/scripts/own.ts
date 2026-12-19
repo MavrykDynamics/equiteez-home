@@ -1,0 +1,249 @@
+import type { ImperativeInit } from "~/hooks/useImperativeSection";
+
+const PHONE = "(max-width:760px)";
+
+const clamp = (t: number) => (t < 0 ? 0 : t > 1 ? 1 : t);
+/** Smootherstep. */
+const ease = (input: number) => {
+  const t = clamp(input);
+  return t * t * t * (t * (t * 6 - 15) + 10);
+};
+/* poses: closed 0, fanned .3, presented .62, hold to .8, flat diagram 1 */
+const POSES = [0, 0.3, 0.62, 0.8, 1];
+const pose = (p: number, v: readonly number[]) => {
+  const w = [v[0], v[1], v[2], v[2], v[3]];
+  for (let i = 0; i < 4; i += 1) {
+    if (p <= POSES[i + 1]) {
+      return (
+        w[i] +
+        (w[i + 1] - w[i]) * ease((p - POSES[i]) / (POSES[i + 1] - POSES[i]))
+      );
+    }
+  }
+  return w[4];
+};
+/** Phones: where each of the four swipe cards puts the drawing. */
+const PHONE_POSES = [0.14, 0.4, 0.68, 1];
+
+type Bounds = { left: number; right: number };
+
+/**
+ * "A real asset behind every token" (`#own`): the scroll opens the stack of
+ * cards as an exploded view, then flattens it into the function diagram,
+ * while the four numbered steps open in turn. On phones the steps are a
+ * swipe row that drives the same drawing. Ported from the design's page
+ * script: same poses, easing and smoothing.
+ */
+export const initOwn: ImperativeInit<undefined> = (root) => {
+  const q = <T extends HTMLElement = HTMLElement>(selector: string) =>
+    root.querySelector<T>(selector);
+  const pin = q("#o_a");
+  const stack = q("#o_stack");
+  const list = q("#o_steps");
+  const dia = q("#o_dia");
+  const eq = q("#o_eq");
+  const hint = q("#o_hint");
+  const dotsBox = q("#o_dots");
+  const pT = q("#o_pT");
+  const pC = q("#o_pC");
+  const pP = q("#o_pP");
+  const pA = q("#o_pA");
+  const tags = [q("#o_tT"), q("#o_tC"), q("#o_tP"), q("#o_tA")];
+  const scene = stack?.parentElement;
+  if (
+    !pin ||
+    !stack ||
+    !list ||
+    !dia ||
+    !eq ||
+    !hint ||
+    !dotsBox ||
+    !pT ||
+    !pC ||
+    !pP ||
+    !pA ||
+    !scene ||
+    tags.some((tag) => !tag)
+  ) {
+    return { cleanup: () => undefined };
+  }
+  const [tT, tC, tP, tA] = tags as HTMLElement[];
+  const items = Array.from(list.children) as HTMLElement[];
+  const dots = Array.from(dotsBox.children) as HTMLElement[];
+  const cards = [pT, pC, pP, pA];
+  const phone = window.matchMedia(PHONE);
+  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+  let target = 0;
+  let p = 0;
+  let mx = 0;
+  let my = 0;
+  let cx = 0;
+  let cy = 0;
+  let frame = 0;
+  /** Phones: the swipe row's progress and step, or null on desktop. */
+  let phoneTarget: number | null = null;
+  let phoneStep: number | null = null;
+
+  /* the diagram is complete at 80% of the scroll; the last 20% holds it on screen before the page moves on */
+  const read = () => {
+    if (phoneTarget != null) {
+      target = phoneTarget;
+      return;
+    }
+    const r = pin.getBoundingClientRect();
+    target = clamp(-r.top / (r.height - window.innerHeight) / 0.8);
+  };
+
+  const syncPhone = () => {
+    if (!phone.matches) {
+      phoneTarget = null;
+      phoneStep = null;
+      read();
+      return;
+    }
+    const width = items[1].offsetLeft - items[0].offsetLeft || 1;
+    const max = list.scrollWidth - list.clientWidth;
+    const x =
+      max > 0 && list.scrollLeft >= max - 2
+        ? 3
+        : Math.min(3, list.scrollLeft / width);
+    const i = Math.floor(x);
+    const f = x - i;
+    phoneTarget =
+      i >= 3 ? 1 : PHONE_POSES[i] + (PHONE_POSES[i + 1] - PHONE_POSES[i]) * f;
+    phoneStep = Math.round(x);
+    dots.forEach((dot, k) => dot.classList.toggle("on", k === phoneStep));
+    read();
+  };
+
+  const onDot = (event: MouseEvent) => {
+    const dot = (event.target as Element).closest("button");
+    const i = dot ? dots.indexOf(dot) : -1;
+    if (i < 0) return;
+    list.scrollTo({
+      left:
+        i >= 3 ? list.scrollWidth : items[i].offsetLeft - items[0].offsetLeft,
+      behavior: "smooth",
+    });
+  };
+  const onPointerMove = (event: PointerEvent) => {
+    const r = scene.getBoundingClientRect();
+    mx = (event.clientX - r.left) / r.width - 0.5;
+    my = (event.clientY - r.top) / r.height - 0.5;
+  };
+  const onPointerLeave = () => {
+    mx = 0;
+    my = 0;
+  };
+
+  const place = (
+    tag: HTMLElement,
+    el: HTMLElement,
+    on: boolean,
+    side: number,
+    U: Bounds,
+    S: DOMRect
+  ) => {
+    tag.classList.toggle("on", on);
+    if (!on) return;
+    const anchor = el.querySelector(".oan");
+    const label = tag.firstElementChild as HTMLElement | null;
+    if (!anchor || !label) return;
+    const r = anchor.getBoundingClientRect();
+    const ax = r.left - S.left;
+    const ay = r.top - S.top;
+    const tw = label.offsetWidth + 10;
+    if (side > 0) {
+      const lw = Math.max(
+        16,
+        Math.min(U.right - S.left + 18 - ax, S.width - ax - tw - 4)
+      );
+      tag.style.setProperty("--lw", `${lw}px`);
+      tag.style.transform = `translate(${ax}px,${ay - 11}px)`;
+    } else {
+      const lw = Math.max(
+        16,
+        Math.min(ax - (U.left - S.left - 18), ax - tw - 4)
+      );
+      tag.style.setProperty("--lw", `${lw}px`);
+      tag.style.transform = `translate(${ax - lw - tw}px,${ay - 11}px)`;
+    }
+  };
+
+  const draw = () => {
+    p = reduced.matches ? target : p + (target - p) * 0.07;
+    cx += (mx - cx) * 0.05;
+    cy += (my - cy) * 0.05;
+    const sh = scene.clientHeight;
+    const sw = scene.clientWidth;
+    const m = Math.min(1.15, sh / 640, sw / 450);
+    const flat = ease((p - 0.8) / 0.2);
+    const live = 1 - flat;
+    /* card size is set in CSS; u converts diagram units to this card's scale */
+    const u = stack.clientWidth / 320;
+    const d = m / u;
+    stack.style.transform = `translate(-50%,-50%) translateY(${-0.125 * sh * flat}px) rotateX(${pose(p, [61, 61, 47, 0]) - cy * 3 * live}deg) rotateZ(${pose(p, [-38, -33, -25, 0]) + cx * 4 * live}deg) scale(${pose(p, [1, 0.95, 1, 1])})`;
+    pT.style.transform = `translate3d(${pose(p, [0, 12 * u, 40 * u, -90 * m])}px,${pose(p, [0, -16 * u, -58 * u, -250 * m])}px,${pose(p, [15, 300, 330, 0]) * u}px) rotateZ(${pose(p, [0, 5, 8, 0])}deg) rotateX(${pose(p, [0, -3, -1, 0])}deg) scale(${pose(p, [1, 1, 1, 0.5 * d])})`;
+    pC.style.transform = `translate3d(${pose(p, [0, 6 * u, 24 * u, 0])}px,${pose(p, [0, -8 * u, -34 * u, 60 * m])}px,${pose(p, [10, 196, 218, 0]) * u}px) rotateZ(${pose(p, [0, 2.5, 4, 0])}deg) scale(${pose(p, [1, 1, 1, 1.3 * d])},${pose(p, [1, 1, 1, 1.38 * d])})`;
+    pC.style.opacity = String(ease((p - 0.08) / 0.18));
+    pP.style.transform = `translate3d(${pose(p, [0, 2 * u, 8 * u, -90 * m])}px,${pose(p, [0, -2 * u, -12 * u, -20 * m])}px,${pose(p, [5, 96, 108, 1]) * u}px) rotateZ(${pose(p, [0, -1.5, -2.5, 0])}deg) scale(${pose(p, [1, 1, 1, 0.5 * d])})`;
+    pA.style.transform = `translate3d(${pose(p, [0, -6 * u, -14 * u, -90 * m])}px,${pose(p, [0, 8 * u, 24 * u, 130 * m])}px,${flat}px) rotateZ(${pose(p, [0, -3.5, -5.5, 0])}deg) scale(${pose(p, [1, 1.02, 1.12, 0.5 * d])})`;
+    stack.style.setProperty("--sb", `${16 + p * 26}px`);
+    stack.style.setProperty("--so", String((0.45 - p * 0.2) * live));
+    dia.style.opacity = String(ease((p - 0.93) / 0.07));
+    dia.style.transform = `scale(${m})`;
+    const step =
+      phoneStep != null
+        ? phoneStep
+        : p < 0.24
+          ? 0
+          : p < 0.52
+            ? 1
+            : p < 0.8
+              ? 2
+              : 3;
+    const wide = window.innerWidth >= 900;
+    items.forEach((item, i) => {
+      item.classList.toggle("on", (wide && p > 0.8) || i === step);
+      item.classList.toggle("open", i === step);
+    });
+    eq.classList.toggle("on", p > 0.8);
+    hint.style.opacity = p > 0.03 ? "0" : "1";
+    const showTags = p < 0.76;
+    const S = scene.getBoundingClientRect();
+    const rects = cards.map((card) => card.getBoundingClientRect());
+    const U = {
+      left: Math.min(...rects.map((r) => r.left)),
+      right: Math.max(...rects.map((r) => r.right)),
+    };
+    place(tT, pT, showTags && p > 0.06, 1, U, S);
+    place(tC, pC, showTags && p > 0.24, -1, U, S);
+    place(tP, pP, showTags && p > 0.38, 1, U, S);
+    place(tA, pA, showTags && p > 0.52, -1, U, S);
+    frame = requestAnimationFrame(draw);
+  };
+
+  window.addEventListener("scroll", read, { passive: true });
+  window.addEventListener("resize", read);
+  list.addEventListener("scroll", syncPhone, { passive: true });
+  dotsBox.addEventListener("click", onDot);
+  scene.addEventListener("pointermove", onPointerMove);
+  scene.addEventListener("pointerleave", onPointerLeave);
+  phone.addEventListener("change", syncPhone);
+  syncPhone();
+  frame = requestAnimationFrame(draw);
+
+  return {
+    cleanup() {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", read);
+      window.removeEventListener("resize", read);
+      list.removeEventListener("scroll", syncPhone);
+      dotsBox.removeEventListener("click", onDot);
+      scene.removeEventListener("pointermove", onPointerMove);
+      scene.removeEventListener("pointerleave", onPointerLeave);
+      phone.removeEventListener("change", syncPhone);
+    },
+  };
+};
