@@ -265,7 +265,7 @@
   .tcta {
     margin-top: 150px;
   }
-  .tcta .in {
+  .tcta .w.in {
     padding-block: 20px calc(var(--dock) + 56px);
   }
   .tcta h2 {

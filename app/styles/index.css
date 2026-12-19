@@ -451,7 +451,7 @@ section {
     rgba(10, 10, 10, 0.15) 100%
   );
 }
-.tcta .in {
+.tcta .w.in {
   padding-block: clamp(40px, 5vw, 72px) clamp(170px, 21vw, 300px);
   display: grid;
   grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
@@ -573,7 +573,7 @@ section {
   padding: 120px 0 40px;
 }
 @media (max-width: 780px) {
-  .tcta .in {
+  .tcta .w.in {
     grid-template-columns: 1fr;
   }
   .faq .grid {
