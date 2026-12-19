@@ -1,21 +1,47 @@
-import type { MetaFunction } from "@remix-run/cloudflare";
+import type { LinksFunction } from "@remix-run/cloudflare";
 
-import PageLayout from "~/layouts/PageLayout/Pagelayout";
-import type { RPhoneConfig } from "~/layouts/RPhoneDock";
+import { pageMeta } from "~/lib/utils/pageMeta";
 
-export const meta: MetaFunction = () => [
-  { title: "Tokenize real estate and other assets | Equiteez" },
-  {
-    name: "description",
-    content:
-      "Tokenize real estate, private credit, gold and more. Raise capital from investors worldwide and keep control. No upfront platform fee.",
+import { FAQ_JSON_LD } from "./components/faq";
+import { TokenizePage } from "./components/TokenizePage";
+import stylesheet from "./tokenize.css?url";
+
+const SERVICE_JSON_LD = {
+  "@context": "https://schema.org",
+  "@type": "Service",
+  name: "Real-world asset tokenization",
+  serviceType: "Asset tokenization",
+  url: "https://equiteez.com/tokenize",
+  description:
+    "Raise capital from investors worldwide and keep control of your asset. Your investors get monthly payouts and a market to trade on 24/7. No upfront platform fee: we earn when your asset sells and trades.",
+  provider: {
+    "@type": "Organization",
+    "@id": "https://equiteez.com/#organization",
+    name: "Equiteez",
   },
+  areaServed: "Worldwide",
+  audience: { "@type": "BusinessAudience", name: "Asset owners" },
+  offers: {
+    "@type": "Offer",
+    description:
+      "No Upfront Platform Fee. Equiteez earns when the asset sells and trades. Target time to launch: 8 to 12 weeks.",
+  },
+};
+
+const page = pageMeta({
+  title: "Tokenize real estate and other assets | Equiteez",
+  description:
+    "Tokenize real estate, private credit, gold and more. Raise capital from investors worldwide and keep control. No upfront platform fee.",
+  jsonLd: [SERVICE_JSON_LD, FAQ_JSON_LD],
+});
+
+export const meta = page.meta;
+export const handle = page.handle;
+
+export const links: LinksFunction = () => [
+  { rel: "stylesheet", href: stylesheet },
 ];
 
-// The page's sections, swipe rows and dock section names are added when the
-// page is built.
-const phone: RPhoneConfig = { cta: ["Book a call", "#book"] };
-
 export default function Tokenize() {
-  return <PageLayout phone={phone} waitlistHref="/#early-access" />;
+  return <TokenizePage />;
 }
