@@ -1,4 +1,6 @@
 import type { ImperativeInit } from "~/hooks/useImperativeSection";
+import { pinProgress } from "~/lib/utils/scroll";
+import { swipePosition } from "~/layouts/RPhoneDock/phoneLayer";
 import {
   PHONE_QUERY,
   prefersReducedMotion,
@@ -145,21 +147,14 @@ export const initSplit: ImperativeInit<undefined> = (root) => {
   const read = () => {
     if (manual) t = manual.progress;
     else {
-      const r = sp.getBoundingClientRect();
-      t = cl(-r.top / (r.height - window.innerHeight));
+      t = pinProgress(sp);
     }
     if (!raf) raf = requestAnimationFrame(tick);
   };
 
   // Phones: the swipe position across the three cards drives the canvas.
   const syncSwipe = () => {
-    const k = Array.from(row.children) as HTMLElement[];
-    const w = (k[1] ? k[1].offsetLeft - k[0].offsetLeft : 0) || 1;
-    const max = row.scrollWidth - row.clientWidth;
-    const x =
-      max > 0 && row.scrollLeft >= max - 2
-        ? 2
-        : Math.min(2, row.scrollLeft / w);
+    const x = swipePosition(row, Array.from(row.children) as HTMLElement[]);
     const i = Math.floor(x);
     manual = {
       progress:

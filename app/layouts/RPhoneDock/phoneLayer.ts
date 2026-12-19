@@ -8,6 +8,22 @@ export const resolvePhoneTarget = (target: RPhoneTarget): HTMLElement | null =>
     ? document.querySelector<HTMLElement>(target)
     : target.current;
 
+/**
+ * Where a phone swipe row is scrolled to, counted in cards: 0 on the first,
+ * 1.5 halfway between the second and the third, and the last index once the
+ * row is scrolled to its end (the last card never reaches the left edge).
+ */
+export function swipePosition(row: HTMLElement, cards: readonly HTMLElement[]) {
+  const last = cards.length - 1;
+  const step =
+    (cards[1] ? cards[1].offsetLeft - cards[0].offsetLeft : row.clientWidth) ||
+    1;
+  const max = row.scrollWidth - row.clientWidth;
+  return max > 0 && row.scrollLeft >= max - 2
+    ? last
+    : Math.min(last, row.scrollLeft / step);
+}
+
 export type SwipeRowHandle = {
   /** Turn the swipe layout on (phones) or off, and refresh the dots. */
   setEnabled: (enabled: boolean) => void;
@@ -37,15 +53,7 @@ export function attachSwipeRow(row: HTMLElement): SwipeRowHandle {
     }
     if (!cards.length) return;
 
-    const step =
-      (cards[1]
-        ? cards[1].offsetLeft - cards[0].offsetLeft
-        : row.clientWidth) || 1;
-    const max = row.scrollWidth - row.clientWidth;
-    const current =
-      max > 0 && row.scrollLeft >= max - 2
-        ? cards.length - 1
-        : Math.round(row.scrollLeft / step);
+    const current = Math.round(swipePosition(row, cards));
     Array.from(dots.children).forEach((dot, index) =>
       dot.classList.toggle("on", index === current)
     );

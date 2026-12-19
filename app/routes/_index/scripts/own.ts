@@ -1,4 +1,6 @@
 import type { ImperativeInit } from "~/hooks/useImperativeSection";
+import { pinProgress } from "~/lib/utils/scroll";
+import { swipePosition } from "~/layouts/RPhoneDock/phoneLayer";
 import {
   PHONE_QUERY,
   REDUCED_MOTION_QUERY,
@@ -113,8 +115,7 @@ export const initOwn: ImperativeInit<undefined> = (root) => {
     if (phoneTarget != null) {
       target = phoneTarget;
     } else {
-      const r = pin.getBoundingClientRect();
-      target = clamp(-r.top / (r.height - window.innerHeight) / 0.8);
+      target = pinProgress(pin, 0.8);
     }
     kick();
   };
@@ -126,12 +127,7 @@ export const initOwn: ImperativeInit<undefined> = (root) => {
       read();
       return;
     }
-    const width = items[1].offsetLeft - items[0].offsetLeft || 1;
-    const max = list.scrollWidth - list.clientWidth;
-    const x =
-      max > 0 && list.scrollLeft >= max - 2
-        ? 3
-        : Math.min(3, list.scrollLeft / width);
+    const x = swipePosition(list, items);
     const i = Math.floor(x);
     const f = x - i;
     phoneTarget =

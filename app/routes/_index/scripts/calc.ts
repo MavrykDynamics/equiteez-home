@@ -1,4 +1,5 @@
 import type { ImperativeInit } from "~/hooks/useImperativeSection";
+import { pinProgress } from "~/lib/utils/scroll";
 
 import { money, type CalcPoint, type CalcResult } from "./calcMath";
 import { REDUCED_MOTION_QUERY } from "~/lib/ui/hooks/useMediaQuery";
@@ -147,8 +148,7 @@ export const initCalc: ImperativeInit<CalcScriptState> = (root, initial) => {
     if (phoneStop != null) {
       target = phoneStop;
     } else {
-      const r = root.getBoundingClientRect();
-      target = clamp(-r.top / (r.height - window.innerHeight));
+      target = pinProgress(root);
     }
     kick();
   };
