@@ -1,5 +1,6 @@
 import { buildFaq, type FaqSource } from "~/templates/FAQSection";
 import { RTerm } from "~/lib/molecules/RTerm";
+import { EQUITEEZ_SITE_URL } from "~/consts/links";
 
 /** The home page's data, ported from the design's page script. */
 
@@ -381,21 +382,21 @@ export const SITE_JSON_LD = [
   {
     "@context": "https://schema.org",
     "@type": "WebSite",
-    "@id": "https://equiteez.com/#website",
+    "@id": `${EQUITEEZ_SITE_URL}/#website`,
     name: "Equiteez",
-    url: "https://equiteez.com/",
+    url: `${EQUITEEZ_SITE_URL}/`,
     description:
       "Own tokenized real estate, private credit, treasury bills and gold with no minimum. Monthly USDT dividends, a 24/7 orderbook and non-custodial wallets.",
-    publisher: { "@id": "https://equiteez.com/#organization" },
+    publisher: { "@id": `${EQUITEEZ_SITE_URL}/#organization` },
     inLanguage: "en-US",
   },
   {
     "@context": "https://schema.org",
     "@type": "Organization",
-    "@id": "https://equiteez.com/#organization",
+    "@id": `${EQUITEEZ_SITE_URL}/#organization`,
     name: "Equiteez",
-    url: "https://equiteez.com",
-    logo: "https://equiteez.com/logo.png",
+    url: EQUITEEZ_SITE_URL,
+    logo: `${EQUITEEZ_SITE_URL}/logo.png`,
     description:
       "Equiteez is a tokenization platform for real-world assets, built and operated by Mavryk Dynamics on Mavryk Network.",
     sameAs: [

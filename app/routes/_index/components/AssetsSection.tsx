@@ -5,6 +5,8 @@ import { EQUITEEZ_APP_URL } from "~/consts/links";
 import { useImperativeSection } from "~/hooks/useImperativeSection";
 import { RTabSwitcher } from "~/lib/organisms/RTabSwitcher/RTabSwitcher";
 import { useModalDialog } from "~/lib/ui/hooks/useModalDialog";
+import { GOLD, GREEN } from "~/consts/colors";
+import { Arrow } from "~/lib/atoms/RIcons";
 
 import {
   ASSETS,
@@ -18,10 +20,7 @@ import {
   type AssetClass,
 } from "../home.data";
 import { initMarket, type MarketState } from "../scripts/market";
-import { Arrow } from "./Arrow";
 
-const GREEN = "#1b6252";
-const GOLD = "#e9b308";
 const tint = (c: AssetClass) => (c === "co" ? GOLD : GREEN);
 
 const VIEW_TABS = [
@@ -384,7 +383,7 @@ export const AssetsSection = memo(function AssetsSection() {
             Notify me
           </a>
         </div>
-        <p className="fine" style={{ marginTop: 14, textAlign: "center" }}>
+        <p className="fine">
           Examples from our deal pipeline. Names, terms and timing are not final
           until each offering opens.
         </p>

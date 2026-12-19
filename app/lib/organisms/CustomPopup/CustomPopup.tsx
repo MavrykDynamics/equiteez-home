@@ -2,6 +2,7 @@ import clsx from "clsx";
 import type { ReactNode } from "react";
 
 import { useModalDialog } from "~/lib/ui/hooks/useModalDialog";
+import { CloseIcon } from "~/lib/atoms/RIcons";
 
 export type CustomPopupProps = {
   children: ReactNode;
@@ -48,14 +49,7 @@ const CustomPopup = ({
             onClick={onClose}
             type="button"
           >
-            <svg aria-hidden="true" viewBox="0 0 14 14">
-              <path
-                d="M2 2l10 10M12 2L2 12"
-                stroke="currentColor"
-                strokeLinecap="round"
-                strokeWidth="1.8"
-              />
-            </svg>
+            <CloseIcon />
           </button>
           {children}
         </>

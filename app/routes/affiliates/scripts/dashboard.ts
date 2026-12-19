@@ -2,6 +2,7 @@ import type { ImperativeInit } from "~/hooks/useImperativeSection";
 
 import { formatCents, formatDollars } from "./format";
 import { prefersReducedMotion } from "~/lib/ui/hooks/useMediaQuery";
+import { GREEN } from "~/consts/colors";
 
 /**
  * The hero's sample affiliate dashboard, ported from the design
@@ -128,7 +129,7 @@ export const initDashboard: ImperativeInit<DashboardState> = (
           `${i ? "L" : "M"}${((i / LAST) * 400).toFixed(1)} ${y.toFixed(1)}`
       )
       .join(" ");
-    svg.innerHTML = `<defs><linearGradient id="dg" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#1b6252" stop-opacity=".16"/><stop offset="1" stop-color="#1b6252" stop-opacity="0"/></linearGradient></defs><path d="${d} L400 110 L0 110Z" fill="url(#dg)"/><path d="${d}" fill="none" stroke="#1b6252" stroke-width="2" vector-effect="non-scaling-stroke"/><circle cx="400" cy="${points[LAST].toFixed(1)}" r="4" fill="#1b6252"/>`;
+    svg.innerHTML = `<defs><linearGradient id="dg" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="${GREEN}" stop-opacity=".16"/><stop offset="1" stop-color="${GREEN}" stop-opacity="0"/></linearGradient></defs><path d="${d} L400 110 L0 110Z" fill="url(#dg)"/><path d="${d}" fill="none" stroke="${GREEN}" stroke-width="2" vector-effect="non-scaling-stroke"/><circle cx="400" cy="${points[LAST].toFixed(1)}" r="4" fill="${GREEN}"/>`;
   };
 
   const goal = () => (mode === "Live" || !period ? live : toCurve(period));

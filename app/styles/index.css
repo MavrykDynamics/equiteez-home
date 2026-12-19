@@ -539,6 +539,9 @@ section {
 }
 
 /* early access sign-up, same as the homepage */
+.tcta .signup {
+  margin-top: 22px;
+}
 .signup {
   display: flex;
   align-items: center;

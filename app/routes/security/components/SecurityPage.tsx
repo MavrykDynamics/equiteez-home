@@ -38,7 +38,7 @@ export function SecurityPage() {
         id="join"
         image="/images/v3/photo-chalet.webp"
       >
-        <REmailSignup inputId="email-sec" style={{ marginTop: 22 }} />
+        <REmailSignup inputId="email-sec" />
       </RMarketingCtaSection>
     </>
   );

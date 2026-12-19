@@ -2,6 +2,7 @@ import { memo, useRef } from "react";
 
 import { CustomLink } from "~/a11y/CustomLink";
 import { useImperativeSection } from "~/hooks/useImperativeSection";
+import { Arrow } from "~/lib/atoms/RIcons";
 
 import { initFeed } from "../scripts/feed";
 
@@ -50,20 +51,9 @@ export const OnchainSection = memo(function OnchainSection() {
           </p>
           <CustomLink
             className="pill out"
-            style={{ marginTop: 28 }}
             to="https://nexus.mavryk.org/explorer"
           >
-            Verify it yourself{" "}
-            <svg aria-hidden="true" className="arr" viewBox="0 0 16 16">
-              <path
-                d="M3 8h9.5M8.5 4l4 4-4 4"
-                fill="none"
-                stroke="currentColor"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth="1.6"
-              />
-            </svg>
+            Verify it yourself <Arrow className="arr" />
           </CustomLink>
         </div>
         <ChainFeed />

@@ -2,8 +2,7 @@ import { memo } from "react";
 
 import { CustomLink } from "~/a11y/CustomLink";
 import { EQUITEEZ_APP_URL } from "~/consts/links";
-
-import { Arrow } from "./Arrow";
+import { Arrow } from "~/lib/atoms/RIcons";
 
 /**
  * More ways to earn (`#home-more`): staking (opens the staking tiers popup,

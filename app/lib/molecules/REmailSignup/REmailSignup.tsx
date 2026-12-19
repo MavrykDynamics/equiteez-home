@@ -1,5 +1,5 @@
 import clsx from "clsx";
-import { useRef, useState, type CSSProperties, type FormEvent } from "react";
+import { useRef, useState, type FormEvent } from "react";
 
 import { EARLY_ACCESS_ENDPOINT } from "~/consts/links";
 import { LeadBotTrap, RTextControl } from "~/lib/molecules/RFormControls";
@@ -38,8 +38,6 @@ export type REmailSignupProps = {
    * e.g. the sign-up popup switching to its "You're on the list" screen.
    */
   onSuccess?: (email: string) => void;
-  /** Inline style on the form, e.g. `{ marginTop: 22 }` as on the inner pages. */
-  style?: CSSProperties;
   /** Class of the submit button: "pill light" on dark sections, "pill" on light. */
   submitClassName?: string;
   submitLabel?: string;
@@ -64,7 +62,6 @@ export function REmailSignup({
   inputId,
   onSuccess,
   placeholder = "Enter your email",
-  style,
   submitClassName = "pill light",
   submitLabel = "Get early access",
 }: REmailSignupProps) {
@@ -103,7 +100,6 @@ export function REmailSignup({
         method="post"
         onSubmit={onSubmit}
         ref={formRef}
-        style={style}
       >
         <RTextControl
           aria-describedby={messageId}

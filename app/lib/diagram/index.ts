@@ -14,10 +14,7 @@ export type Point = [number, number];
 export type Segment = [Point, Point, Point, Point];
 export type Ctx = CanvasRenderingContext2D;
 
-export const GREEN = "#1b6252";
-export const GREEN_ON_DARK = "#8fbcae";
-export const GOLD = "#e9b308";
-export const INK = "#0a0a0a";
+export { GOLD, GREEN, GREEN_ON_DARK, INK } from "~/consts/colors";
 
 export const clamp = (v: number, a = 0, b = 1) => Math.max(a, Math.min(b, v));
 export const ease = (k: number) => k * k * (3 - 2 * k);

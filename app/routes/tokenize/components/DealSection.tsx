@@ -2,6 +2,7 @@ import { memo, useRef, useState, type KeyboardEvent } from "react";
 
 import { RTerm } from "~/lib/molecules/RTerm";
 import { RSlider } from "~/lib/organisms/RSlider";
+import { GOLD } from "~/consts/colors";
 
 import {
   DEALS,
@@ -180,10 +181,7 @@ export const DealSection = memo(function DealSection() {
                       key={i}
                       r="3.6"
                       style={{
-                        fill:
-                          order >= DOTS.length - offered
-                            ? "#e9b308"
-                            : "#d7dddb",
+                        fill: order >= DOTS.length - offered ? GOLD : "#d7dddb",
                         transition: `fill .35s ${col * 12}ms`,
                       }}
                     />

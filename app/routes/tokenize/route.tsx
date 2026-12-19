@@ -1,6 +1,7 @@
 import type { LinksFunction } from "@remix-run/cloudflare";
 
 import { pageMeta } from "~/lib/utils/pageMeta";
+import { EQUITEEZ_SITE_URL } from "~/consts/links";
 
 import { FAQ_JSON_LD } from "./components/faq";
 import { TokenizePage } from "./components/TokenizePage";
@@ -11,12 +12,12 @@ const SERVICE_JSON_LD = {
   "@type": "Service",
   name: "Real-world asset tokenization",
   serviceType: "Asset tokenization",
-  url: "https://equiteez.com/tokenize",
+  url: `${EQUITEEZ_SITE_URL}/tokenize`,
   description:
     "Raise capital from investors worldwide and keep control of your asset. Your investors get monthly payouts and a market to trade on 24/7. No upfront platform fee: we earn when your asset sells and trades.",
   provider: {
     "@type": "Organization",
-    "@id": "https://equiteez.com/#organization",
+    "@id": `${EQUITEEZ_SITE_URL}/#organization`,
     name: "Equiteez",
   },
   areaServed: "Worldwide",

@@ -6,9 +6,9 @@ import { LeadBotTrap } from "~/lib/molecules/RFormControls";
 import CustomPopup from "~/lib/organisms/CustomPopup/CustomPopup";
 import { EMAIL_PATTERN } from "~/lib/utils/email";
 import { isBotSubmission, LEAD_MESSAGES, submitLead } from "~/lib/utils/lead";
+import { Arrow } from "~/lib/atoms/RIcons";
 
 import { BOOKING_URL } from "../home.data";
-import { Arrow } from "./Arrow";
 
 const AMOUNTS = ["$100K to $250K", "$250K to $1M", "$1M to $5M", "Over $5M"];
 

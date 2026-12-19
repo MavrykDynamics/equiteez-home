@@ -59,7 +59,7 @@ export const InvestorsSection = memo(function InvestorsSection() {
                 </div>
                 <p className="stake">Stake MVRK to cut fees by up to 50%</p>
               </div>
-              <p className="fine" style={{ marginTop: 16 }}>
+              <p className="fine">
                 Example only. Final fees are set per asset.
               </p>
             </div>

@@ -15,6 +15,7 @@ import { RSlider } from "~/lib/organisms/RSlider";
 import { RTabSwitcher } from "~/lib/organisms/RTabSwitcher/RTabSwitcher";
 import { prefersReducedMotion, useIsPhone } from "~/lib/ui/hooks/useMediaQuery";
 import { useModalDialog } from "~/lib/ui/hooks/useModalDialog";
+import { Arrow, CloseIcon } from "~/lib/atoms/RIcons";
 
 import {
   CALC_ASSETS,
@@ -43,7 +44,6 @@ import {
   type Scale,
 } from "../scripts/calcMath";
 import { initStops } from "../scripts/stops";
-import { Arrow } from "./Arrow";
 
 /** Scroll stops of the pinned section; phones tap through the same stops. */
 const STOPS = [0, 0.2128, 0.4255, 0.6383, 0.89];
@@ -743,14 +743,7 @@ export const CalcSection = memo(function CalcSection() {
             onClick={closeCalc}
             type="button"
           >
-            <svg aria-hidden="true" viewBox="0 0 14 14">
-              <path
-                d="M2 2l10 10M12 2L2 12"
-                stroke="currentColor"
-                strokeLinecap="round"
-                strokeWidth="1.8"
-              />
-            </svg>
+            <CloseIcon />
           </button>
           <div className="rcard">
             <p className="kk">{shown.lead}</p>

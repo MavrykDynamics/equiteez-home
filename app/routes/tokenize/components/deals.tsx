@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { formatDollars } from "~/lib/utils/money";
 
 /** The six example photos, also used by the hero and the closing section. */
 export const PHOTOS = {
@@ -20,7 +21,7 @@ export const formatMoney = (v: number) =>
     ? "$" + (v / 1e9).toFixed(v % 1e9 ? 1 : 0) + "B"
     : v >= 1e6
       ? "$" + +(v / 1e6).toFixed(2) + "M"
-      : "$" + Math.round(v).toLocaleString("en-US");
+      : formatDollars(v);
 
 export const formatCount = (v: number) => Math.round(v).toLocaleString("en-US");
 

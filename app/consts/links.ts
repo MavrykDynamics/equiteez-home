@@ -1,6 +1,8 @@
 export const EXTERNAL_LINK_REL = "noopener noreferrer";
 export const NEW_TAB_TARGET = "_blank";
 
+/** The marketing site itself (structured data ids and urls). */
+export const EQUITEEZ_SITE_URL = "https://equiteez.com";
 export const EQUITEEZ_APP_URL = "https://app.equiteez.com/";
 export const IS_EQUITEEZ_APP_LAUNCH_DISABLED = false;
 export const EQUITEEZ_CONTACT_EMAIL = "info@mavryk.io";

@@ -1,7 +1,6 @@
 import { memo, type CSSProperties } from "react";
+import { GOLD, GREEN, INK } from "~/consts/colors";
 
-const GREEN = "#1b6252";
-const GOLD = "#e9b308";
 const CX = 300;
 const CY = 300;
 /** Ring radii: Equiteez, property funds, fractional apps. */
@@ -57,7 +56,7 @@ function Rings() {
           <circle
             cx={(CX + R[2] * cos).toFixed(1)}
             cy={(CY + R[2] * sin).toFixed(1)}
-            fill={isWindow(d) ? "#0a0a0a" : "#d9dedc"}
+            fill={isWindow(d) ? INK : "#d9dedc"}
             r={isWindow(d) ? 2.6 : 1.2}
           />
         </g>
@@ -78,7 +77,7 @@ function Rings() {
       })}
       <text
         style={{
-          fill: "#0a0a0a",
+          fill: INK,
           fontSize: 72,
           fontWeight: 500,
           letterSpacing: -3,
@@ -142,7 +141,7 @@ export const SellSection = memo(function SellSection() {
               </strong>
             </li>
           </ul>
-          <p className="fine" style={{ marginTop: 14 }}>
+          <p className="fine">
             A sale needs a buyer at your price. Shows typical industry terms,
             not one platform.
           </p>

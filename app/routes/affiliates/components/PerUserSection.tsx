@@ -16,12 +16,7 @@ export function PerUserSection() {
             secondary market, and your cap per user rises with your tier. There
             is no cap at Elite.
           </p>
-          <a
-            className="pill"
-            data-popup="affiliate"
-            href="#join"
-            style={{ marginTop: 28 }}
-          >
+          <a className="pill" data-popup="affiliate" href="#join">
             Get your link
           </a>
         </div>

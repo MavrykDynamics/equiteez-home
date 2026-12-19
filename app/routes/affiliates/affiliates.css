@@ -510,6 +510,9 @@
   margin-top: 28px;
   max-width: 62em;
 }
+:where(.page-affiliates) .per .pill {
+  margin-top: 28px;
+}
 @media (max-width: 1080px) {
   :where(.page-affiliates) .agrid {
     grid-template-columns: 1fr;

@@ -3,6 +3,7 @@ import { pinProgress } from "~/lib/utils/scroll";
 
 import { money, type CalcPoint, type CalcResult } from "./calcMath";
 import { REDUCED_MOTION_QUERY } from "~/lib/ui/hooks/useMediaQuery";
+import { GOLD, GREEN, INK } from "~/consts/colors";
 
 export type CalcScriptState = {
   /** Phones: the tap-through stop (0 to 1), or null to follow the page scroll. */
@@ -78,21 +79,21 @@ function drawChart(
     const anchor = i === 0 ? "start" : i === N ? "end" : "middle";
     o += `<line x1="${x(i)}" x2="${x(i)}" y1="${padT}" y2="${base}" stroke="#ececec"/><text x="${x(i)}" y="${H - 6}" text-anchor="${anchor}">${i ? `Y${i / 12}` : "Now"}</text>`;
   }
-  o += `<path class="kar" d="${line(fp)}L${x(N)} ${base}L0 ${base}Z" fill="#1b6252" opacity=".1"/>`;
-  o += `<path class="kar" d="${area(fi, fp)}" fill="#e9b308" opacity=".3"/>`;
+  o += `<path class="kar" d="${line(fp)}L${x(N)} ${base}L0 ${base}Z" fill="${GREEN}" opacity=".1"/>`;
+  o += `<path class="kar" d="${area(fi, fp)}" fill="${GOLD}" opacity=".3"/>`;
   if (R.gr > 1) {
     o += `<path class="kar" d="${area(ft, fi)}" fill="#8fbcae" opacity=".28"/><path class="gl" d="${line(ft)}" fill="none" stroke="#3f796a" stroke-width="1.5" stroke-dasharray="4 4"/>`;
   }
-  o += `<path class="ln" pathLength="1" d="${line(fi)}" fill="none" stroke="#c99700" stroke-width="2"/><path class="ln" pathLength="1" d="${line(fp)}" fill="none" stroke="#1b6252" stroke-width="2"/><line x1="0" x2="${x(N)}" y1="${base}" y2="${base}" stroke="#1b6252" stroke-dasharray="3 5"/>`;
+  o += `<path class="ln" pathLength="1" d="${line(fi)}" fill="none" stroke="#c99700" stroke-width="2"/><path class="ln" pathLength="1" d="${line(fp)}" fill="none" stroke="${GREEN}" stroke-width="2"/><line x1="0" x2="${x(N)}" y1="${base}" y2="${base}" stroke="${GREEN}" stroke-dasharray="3 5"/>`;
   const label = (v: number, t: string, bg: string, fg: string) =>
     `<g class="lb2" transform="translate(${x(N) + 10} ${v})"><rect y="-13" width="${t.length * 6.9 + 20}" height="26" rx="13" fill="${bg}"/><text x="10" y="4" style="fill:${fg};font-weight:600">${t}</text></g>`;
   const yT = y(R.total);
   let yP = y(R.paid);
   if (yP - yT < 30) yP = yT + 30;
   o +=
-    label(yT, `Total ${money(R.total)}`, "#0a0a0a", "#fff") +
-    label(yP, `Paid in ${money(R.paid)}`, "#1b6252", "#fff");
-  o += `<g class="mk" opacity="0"><line class="mkl" y1="${padT}" y2="${base}" stroke="#0a0a0a"/><circle class="mkc" r="5" fill="#0a0a0a" stroke="#fff" stroke-width="2"/></g>`;
+    label(yT, `Total ${money(R.total)}`, INK, "#fff") +
+    label(yP, `Paid in ${money(R.paid)}`, GREEN, "#fff");
+  o += `<g class="mk" opacity="0"><line class="mkl" y1="${padT}" y2="${base}" stroke="${INK}"/><circle class="mkc" r="5" fill="${INK}" stroke="#fff" stroke-width="2"/></g>`;
   svg.innerHTML = o;
   geometry.set(svg, { N, ft, padR, x, y });
 }

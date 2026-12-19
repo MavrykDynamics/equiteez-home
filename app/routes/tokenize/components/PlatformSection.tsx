@@ -3,6 +3,7 @@ import { memo, type ReactNode } from "react";
 
 import { RLogo } from "~/lib/atoms/RLogo";
 import { RTerm } from "~/lib/molecules/RTerm";
+import { GREEN } from "~/consts/colors";
 
 /** Line icons of the capability cards (24 x 24, stroked). */
 const ICONS = {
@@ -261,7 +262,7 @@ export const PlatformSection = memo(function PlatformSection() {
               </div>
               <div className="toast">
                 <svg aria-hidden="true" viewBox="0 0 16 16">
-                  <circle cx="8" cy="8" fill="#1b6252" r="8" />
+                  <circle cx="8" cy="8" fill={GREEN} r="8" />
                   <path
                     d="M4.5 8.2l2.3 2.3 4.7-4.8"
                     fill="none"

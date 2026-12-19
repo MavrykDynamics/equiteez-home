@@ -1,6 +1,7 @@
 import { memo } from "react";
 
 import { RPhoto } from "~/lib/atoms/RPhoto";
+import { Arrow } from "~/lib/atoms/RIcons";
 
 import { BookForm } from "./BookForm";
 import { PHOTO_HEIGHT, PHOTO_WIDTH, PHOTOS } from "./deals";
@@ -53,17 +54,7 @@ export const HeroSection = memo(function HeroSection() {
             </div>
           </dl>
           <a className="seehow" href="#how">
-            See how it works{" "}
-            <svg aria-hidden="true" className="arr" viewBox="0 0 16 16">
-              <path
-                d="M3 8h9.5M8.5 4l4 4-4 4"
-                fill="none"
-                stroke="currentColor"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth="1.6"
-              />
-            </svg>
+            See how it works <Arrow className="arr" />
           </a>
         </div>
         <BookForm />

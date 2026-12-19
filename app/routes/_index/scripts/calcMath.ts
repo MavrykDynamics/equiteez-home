@@ -107,7 +107,8 @@ export const toPosition = (scale: Scale, v: number) =>
         (Math.exp(scale.k) - 1)
   ) / scale.k;
 
-export const money = (v: number) => `$${Math.round(v).toLocaleString("en-US")}`;
+/** Whole dollars: "$10,000". */
+export { formatDollars as money } from "~/lib/utils/money";
 
 export const shortMoney = (v: number) =>
   v >= 1000 ? `$${v / 1000}k` : `$${v}`;

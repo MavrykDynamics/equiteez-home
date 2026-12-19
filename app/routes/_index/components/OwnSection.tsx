@@ -244,7 +244,7 @@ export const OwnSection = memo(function OwnSection() {
           <span>Valuation report</span>
           <span>Custody evidence</span>
         </div>
-        <p className="fine" style={{ marginTop: 16 }}>
+        <p className="fine">
           This is how most assets on Equiteez are set up. Details can differ
           from asset to asset, and each asset&apos;s offering documents state
           its exact legal terms.

@@ -13,6 +13,7 @@ import { Hamburger } from "~/lib/atoms/Hamburger/Hamburger";
 import { RLogo } from "~/lib/atoms/RLogo";
 import { useIsomorphicLayoutEffect } from "~/lib/ui/hooks/useMediaQuery";
 import { useModalDialog } from "~/lib/ui/hooks/useModalDialog";
+import { CloseIcon } from "~/lib/atoms/RIcons";
 
 import styles from "./RHeader.module.css";
 
@@ -249,14 +250,7 @@ function SideMenu({
             onClick={close}
             type="button"
           >
-            <svg aria-hidden="true" viewBox="0 0 14 14">
-              <path
-                d="M2 2l10 10M12 2L2 12"
-                stroke="currentColor"
-                strokeLinecap="round"
-                strokeWidth="1.8"
-              />
-            </svg>
+            <CloseIcon />
           </button>
         </div>
         <nav aria-label="Pages" className={styles.mp}>
