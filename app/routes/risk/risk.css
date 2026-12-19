@@ -1,0 +1,221 @@
+/**
+ * Risk disclosure (/risk): a reading page in the zip's design (plan 5.6).
+ * Loaded only on this route. Scoped with zero specificity,
+ * `:where(.page-risk) …`, so the shared phone layer (phone.css) wins; this
+ * page's own phone rules come last.
+ */
+
+:where(.page-risk) .rbody {
+  padding: clamp(150px, 14vw, 190px) 0 clamp(96px, 10vw, 140px);
+  counter-reset: risk;
+}
+/* the dotted edge from the dark hero to the white page */
+:where(.page-risk) .rbody::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -1px;
+  height: 144px;
+  background: var(--ink);
+  pointer-events: none;
+  -webkit-mask: var(--ht) 0 0/9px 144px repeat-x;
+  mask: var(--ht) 0 0/9px 144px repeat-x;
+}
+:where(.page-risk) .rbody .in {
+  display: grid;
+  grid-template-columns: 264px minmax(0, 1fr);
+  gap: 0 clamp(40px, 6vw, 96px);
+  align-items: start;
+}
+
+/* index: sticky beside the text (left column, beside the draft note and the risks) */
+:where(.page-risk) .rindex {
+  grid-column: 1;
+  grid-row: 1 / span 2;
+  position: sticky;
+  top: 108px;
+  counter-reset: risk-index;
+}
+:where(.page-risk) .rindex ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-left: 1px solid var(--line);
+}
+:where(.page-risk) .rindex a {
+  display: flex;
+  gap: 12px;
+  margin-left: -1px;
+  padding: 6px 0 6px 16px;
+  border-left: 2px solid transparent;
+  font-size: 14.5px;
+  line-height: 1.35;
+  color: var(--mute);
+  text-decoration: none;
+  transition:
+    color 0.2s,
+    border-color 0.2s;
+}
+:where(.page-risk) .rindex a::before {
+  counter-increment: risk-index;
+  content: counter(risk-index, decimal-leading-zero);
+  flex: none;
+  width: 1.4em;
+  font-variant-numeric: tabular-nums;
+  color: var(--green-t);
+}
+:where(.page-risk) .rindex a:hover {
+  color: var(--ink);
+}
+:where(.page-risk) .rindex a[aria-current] {
+  color: var(--ink);
+  border-left-color: var(--green);
+}
+:where(.page-risk) .rindex a[aria-current]::before {
+  color: var(--green);
+}
+
+/* the draft note */
+:where(.page-risk) .rdraft {
+  grid-column: 2;
+  max-width: 760px;
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin-bottom: 24px;
+  padding: 14px 18px;
+  border-radius: 14px;
+  background: var(--gold-l);
+  color: #5c4700;
+  font-size: 15px;
+  line-height: 1.45;
+}
+:where(.page-risk) .rdraft::before {
+  content: "";
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--gold);
+  transform: translateY(-1px);
+}
+
+/* the risks */
+:where(.page-risk) .rtext {
+  grid-column: 2;
+  max-width: 760px;
+}
+:where(.page-risk) .rlist {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+:where(.page-risk) .rlist li {
+  display: grid;
+  grid-template-columns: 52px minmax(0, 1fr);
+  padding: 30px 0 32px;
+  border-top: 1px solid var(--line);
+}
+:where(.page-risk) .rlist li::before {
+  counter-increment: risk;
+  content: counter(risk, decimal-leading-zero);
+  grid-row: span 2;
+  padding-top: 5px;
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+  color: var(--green);
+}
+:where(.page-risk) .rlist h2 {
+  font-size: clamp(22px, 2vw, 27px);
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+:where(.page-risk) .rlist p {
+  margin-top: 10px;
+  max-width: 36em;
+  font-size: 18px;
+  line-height: 1.65;
+  color: var(--text);
+}
+:where(.page-risk) .rsee {
+  padding-top: 28px;
+  border-top: 1px solid var(--line);
+  font-size: 16px;
+  color: var(--mute);
+}
+:where(.page-risk) .rsee a {
+  color: var(--ink);
+  font-weight: 500;
+  text-decoration: underline;
+  text-decoration-color: var(--green-t);
+  text-underline-offset: 4px;
+}
+:where(.page-risk) .rsee a:hover {
+  text-decoration-color: currentColor;
+}
+
+/* tablets and phones: the index becomes an anchor list above the text */
+@media (max-width: 900px) {
+  :where(.page-risk) .rbody .in {
+    grid-template-columns: 1fr;
+  }
+  :where(.page-risk) .rdraft,
+  :where(.page-risk) .rindex,
+  :where(.page-risk) .rtext {
+    grid-column: 1;
+    grid-row: auto;
+  }
+  :where(.page-risk) .rindex {
+    position: static;
+    margin-bottom: 40px;
+  }
+  :where(.page-risk) .rindex ol {
+    columns: 2;
+    column-gap: 24px;
+  }
+  :where(.page-risk) .rindex li {
+    break-inside: avoid;
+  }
+}
+
+/* phones */
+@media (max-width: 760px) {
+  :where(.page-risk) .rbody {
+    padding: 112px 0 72px;
+  }
+  :where(.page-risk) .rbody::before {
+    height: 96px;
+    -webkit-mask-size: 6px 96px;
+    mask-size: 6px 96px;
+  }
+  :where(.page-risk) .rindex ol {
+    columns: 1;
+  }
+  :where(.page-risk) .rindex a {
+    padding-block: 7px;
+    font-size: 15px;
+  }
+  :where(.page-risk) .rdraft {
+    font-size: 14px;
+  }
+  :where(.page-risk) .rlist li {
+    grid-template-columns: 36px minmax(0, 1fr);
+    padding: 24px 0 26px;
+  }
+  :where(.page-risk) .rlist li::before {
+    padding-top: 3px;
+    font-size: 13.5px;
+  }
+  :where(.page-risk) .rlist h2 {
+    font-size: 21px;
+  }
+  :where(.page-risk) .rlist p {
+    margin-top: 8px;
+    font-size: 16px;
+    line-height: 1.6;
+  }
+  :where(.page-risk) .rsee {
+    font-size: 15px;
+  }
+}
