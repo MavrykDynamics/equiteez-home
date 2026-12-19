@@ -633,6 +633,8 @@ main:focus {
 /* "Built on [Mavryk]": the chain as a lockup, as on the Mavryk DEX */
 .backers .built {
   display: flex;
+  flex-wrap: wrap;
+  row-gap: 8px;
   justify-content: center;
   align-items: center;
   gap: 18px;
@@ -680,6 +682,51 @@ main:focus {
 .logos img {
   display: block;
   height: auto;
+}
+
+/* email fallback (RMailFallback): shown under an email link when no email
+   app opened */
+.mailfb {
+  position: absolute;
+  z-index: 60;
+  width: 240px;
+  display: grid;
+  gap: 4px;
+  padding: 12px;
+  border-radius: 18px;
+  background: #fff;
+  color: var(--ink);
+  box-shadow:
+    0 0 0 1px var(--line),
+    0 18px 40px -16px rgba(0, 0, 0, 0.35);
+}
+.mailfb p {
+  margin: 0 4px 6px;
+  font-size: 13.5px;
+  line-height: 1.35;
+  color: var(--mute);
+}
+.mailfb a,
+.mailfb button {
+  display: block;
+  width: 100%;
+  padding: 10px 12px;
+  border: 0;
+  border-radius: 12px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 500;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+.mailfb a:hover,
+.mailfb button:hover,
+.mailfb a:focus-visible,
+.mailfb button:focus-visible {
+  background: var(--panel);
 }
 
 /* popups (CustomPopup): the design's "Before you go" popup, shared */

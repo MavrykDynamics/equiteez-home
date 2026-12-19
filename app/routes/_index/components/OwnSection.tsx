@@ -88,11 +88,12 @@ export const OwnSection = memo(function OwnSection() {
                       <span>
                         A ring-fenced cell of a segregated portfolio company{" "}
                         <span className="whitespace-nowrap">
-                          (<RTerm term="SPC" />)
-                        </span>
-                        , or an <RTerm term="SPV" />. It holds the title,
-                        custody account or shares, and it issues your token. It
-                        is separate from Equiteez.
+                          (<RTerm term="SPC" />
+                          ),
+                        </span>{" "}
+                        or an <RTerm term="SPV" />. It holds the title, custody
+                        account or shares, and it issues your token. It is
+                        separate from Equiteez.
                       </span>
                     </span>
                   </div>

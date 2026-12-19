@@ -13,10 +13,12 @@ import {
   json,
   type LinksFunction,
   type LoaderFunctionArgs,
+  type MetaFunction,
 } from "@remix-run/cloudflare";
 import stylesheet from "~/styles/index.css?url";
 import phoneStylesheet from "~/styles/phone.css?url";
 import { RCookieBanner } from "./layouts/RCookieBanner";
+import { RMailFallback } from "./layouts/RMailFallback";
 import { RPopups } from "./layouts/RPopups";
 import { parseConsent } from "./lib/utils/consent";
 import { useNonce } from "./lib/utils/nonce";
@@ -137,6 +139,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
             </ToasterProvider>
             <RCookieBanner />
             <RPopups />
+            <RMailFallback />
           </ConsentProvider>
         </div>
         <ScrollRestoration nonce={nonce} />
@@ -152,6 +155,20 @@ export function Layout({ children }: { children: React.ReactNode }) {
 export default function App() {
   return <Outlet />;
 }
+
+/** A tab title for the error pages; real pages set their own meta. */
+export const meta: MetaFunction = ({ error }) => {
+  if (!error) return [];
+  const isNotFound = isRouteErrorResponse(error) && error.status === 404;
+  return [
+    {
+      title: isNotFound
+        ? "Page not found | Equiteez"
+        : "Something went wrong | Equiteez",
+    },
+    { name: "robots", content: "noindex" },
+  ];
+};
 
 /** catch server errors ************************** */
 export function ErrorBoundary() {

@@ -61,34 +61,33 @@ const menuLinks: RHeaderNavItem[] = [
 /** Where across the bar the page behind it is sampled (fractions of the width). */
 const SAMPLE_POINTS = [0.15, 0.32, 0.5, 0.68, 0.85];
 
-/** Whether `node` or an ancestor is faded out or hidden (not really on screen). */
-function isFadedOut(node: Element): boolean {
-  for (let n: Element | null = node; n; n = n.parentElement) {
-    const style = getComputedStyle(n);
-    if (Number(style.opacity) < 0.5 || style.visibility === "hidden") {
-      return true;
-    }
-  }
-  return false;
-}
-
 /**
  * Whether the first visible, opaque background behind (x, y), header
- * excluded, is dark. Faded-out layers (a stage between scenes) are skipped.
+ * excluded, is dark. A hit inside a faded-out or hidden layer (a stage
+ * between scenes) is skipped. One walk up the parents per hit.
  */
 function isDarkAt(header: HTMLElement, x: number, y: number): boolean {
   for (const element of document.elementsFromPoint(x, y)) {
-    if (header.contains(element) || isFadedOut(element)) continue;
+    if (header.contains(element)) continue;
+    let luminance: number | null = null;
+    let isFaded = false;
     for (let n: Element | null = element; n; n = n.parentElement) {
-      const match = getComputedStyle(n).backgroundColor.match(
+      const style = getComputedStyle(n);
+      if (Number(style.opacity) < 0.5 || style.visibility === "hidden") {
+        isFaded = true;
+        break;
+      }
+      if (luminance !== null) continue;
+      const match = style.backgroundColor.match(
         /rgba?\(([\d.]+),\s*([\d.]+),\s*([\d.]+)(?:,\s*([\d.]+))?/
       );
       if (match && (match[4] === undefined || Number(match[4]) > 0.5)) {
         const [r, g, b] = match.slice(1, 4).map(Number);
-        return 0.2126 * r + 0.7152 * g + 0.0722 * b < 90;
+        luminance = 0.2126 * r + 0.7152 * g + 0.0722 * b;
       }
     }
-    return false;
+    if (isFaded) continue;
+    return luminance !== null && luminance < 90;
   }
   return false;
 }
@@ -97,9 +96,8 @@ function isDarkAt(header: HTMLElement, x: number, y: number): boolean {
  * Whether the page under the header's bar is mostly dark: sampled at five
  * points across the bar, so a dark card in a light section doesn't flip it.
  */
-function isDarkBehind(header: HTMLElement | null): boolean {
-  if (!header) return false;
-  const y = Math.max(1, header.getBoundingClientRect().bottom - 8);
+function isDarkBehind(header: HTMLElement): boolean {
+  const y = header.getBoundingClientRect().bottom - 8;
   const dark = SAMPLE_POINTS.filter((f) =>
     isDarkAt(header, window.innerWidth * f, y)
   ).length;
@@ -136,8 +134,18 @@ export function RHeader({
     let frame = 0;
     const measure = () => {
       frame = 0;
-      setIsScrolled(window.scrollY > window.innerHeight * 0.55);
-      setIsOverDark(isDarkBehind(headerRef.current));
+      const scrolled = window.scrollY > window.innerHeight * 0.55;
+      setIsScrolled(scrolled);
+      // Only the glass bar uses the tint, and only while it is on screen
+      // (on phones the header scrolls away).
+      const header = headerRef.current;
+      if (
+        (solid || scrolled) &&
+        header &&
+        header.getBoundingClientRect().bottom > 8
+      ) {
+        setIsOverDark(isDarkBehind(header));
+      }
     };
     const onScroll = () => {
       if (!frame) frame = requestAnimationFrame(measure);
@@ -151,7 +159,7 @@ export function RHeader({
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onScroll);
     };
-  }, []);
+  }, [solid]);
 
   const isGlass = solid || isScrolled;
 

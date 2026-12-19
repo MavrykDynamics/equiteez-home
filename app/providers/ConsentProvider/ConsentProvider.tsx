@@ -10,11 +10,7 @@ import {
   type ReactNode,
 } from "react";
 
-import {
-  parseConsent,
-  serializeConsentCookie,
-  type Consent,
-} from "~/lib/utils/consent";
+import { serializeConsentCookie, type Consent } from "~/lib/utils/consent";
 import { loadGtm, pushPageView, withdrawAnalytics } from "~/lib/utils/gtm";
 import { captureVisit, clearVisit, persistVisit } from "~/lib/utils/referral";
 
@@ -61,16 +57,6 @@ export function ConsentProvider({
   const lastPage = useRef<string | null>(null);
 
   useEffect(() => captureVisit(), []);
-
-  // A page that doesn't exist renders without the root loader, so the server
-  // passes no choice: read the cookie here before asking again.
-  useEffect(() => {
-    if (initialConsent !== null) return;
-    const saved = parseConsent(document.cookie);
-    if (saved === null) return;
-    setConsent(saved);
-    setIsBannerOpen(false);
-  }, [initialConsent]);
 
   useEffect(() => {
     if (consent !== "all") return;

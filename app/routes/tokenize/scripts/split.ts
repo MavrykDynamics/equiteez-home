@@ -117,7 +117,7 @@ export const initSplit: ImperativeInit<undefined> = (root) => {
       ctx.save();
       ctx.globalAlpha = fade;
       ctx.beginPath();
-      if (ctx.roundRect) ctx.roundRect(ox, oy, bw, bh, g * 0.5);
+      if (ctx.roundRect) ctx.roundRect(ox, oy, bw, bh, Math.min(corner, rad));
       else ctx.rect(ox, oy, bw, bh);
       ctx.clip();
       ctx.drawImage(photo, ox + (bw - iw) / 2, oy + (bh - ih) / 2, iw, ih);
@@ -186,11 +186,11 @@ export const initSplit: ImperativeInit<undefined> = (root) => {
     draw();
   });
   // Fetch the photo only when the section comes near the screen.
+  const img = new Image();
   const near = new IntersectionObserver(
     (entries) => {
       if (!entries.some((entry) => entry.isIntersecting)) return;
       near.disconnect();
-      const img = new Image();
       img.decoding = "async";
       img.onload = () => {
         photo = img;
@@ -213,6 +213,7 @@ export const initSplit: ImperativeInit<undefined> = (root) => {
       if (raf) cancelAnimationFrame(raf);
       resize.disconnect();
       near.disconnect();
+      img.onload = null;
       window.removeEventListener("scroll", read);
       row.removeEventListener("scroll", onRowScroll);
       phone.removeEventListener("change", onBreakpoint);

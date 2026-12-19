@@ -1,3 +1,4 @@
+import { CustomLink } from "~/a11y/CustomLink";
 import { contactMailto, EQUITEEZ_DOCS_URL } from "~/consts/links";
 
 // Toaster statuses
@@ -50,9 +51,7 @@ export const errorHeaderDefaultTextWhenError = "Something went wrong";
 export const errorDescDefaultTextWhenError = (
   <>
     Please refresh the page. If it keeps happening, read the{" "}
-    <a href={EQUITEEZ_DOCS_URL} target="_blank" rel="noreferrer">
-      docs
-    </a>{" "}
-    or <a href={contactMailto("Website error")}>email us</a>.
+    <CustomLink to={EQUITEEZ_DOCS_URL}>docs</CustomLink> or{" "}
+    <a href={contactMailto("Website error")}>email us</a>.
   </>
 );
