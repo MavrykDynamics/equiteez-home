@@ -1449,7 +1449,9 @@
     order: 3;
     margin-top: 12px;
   }
-  :where(.page-security) .prules {
+  /* The swipe dots follow their row (they would sort first at order 0). */
+  :where(.page-security) .prules,
+  :where(.page-security) .prules + .mdots {
     order: 4;
   }
   :where(.page-security) .dproof {

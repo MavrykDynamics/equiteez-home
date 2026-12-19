@@ -282,6 +282,8 @@ a {
   color: #fff;
   font-size: 15px;
   line-height: 1.45;
+  /* Wraps even when its term sits in a no-wrap run, like "(SPC)". */
+  white-space: normal;
   border: 0;
   box-shadow: 0 12px 30px rgba(0, 0, 0, 0.18);
 }

@@ -1806,8 +1806,12 @@
   :where(.page-tokenize) .dout .o.main b {
     font-size: 28px;
   }
-  :where(.page-tokenize) .flow {
+  /* The swipe dots follow their row (they would sort first at order 0). */
+  :where(.page-tokenize) .flow,
+  :where(.page-tokenize) .flow + .mdots {
     order: 3;
+  }
+  :where(.page-tokenize) .flow {
     margin-top: calc(var(--dock) + 26px);
     padding-top: 16px;
     scroll-snap-align: start;

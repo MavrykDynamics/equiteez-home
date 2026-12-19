@@ -86,9 +86,11 @@ export const OwnSection = memo(function OwnSection() {
                     <em className="sg">A company set up only for this asset</em>
                     <span className="d">
                       <span>
-                        A ring-fenced cell of a segregated portfolio company (
-                        <RTerm term="SPC" />
-                        ), or an <RTerm term="SPV" />. It holds the title,
+                        A ring-fenced cell of a segregated portfolio company{" "}
+                        <span className="whitespace-nowrap">
+                          (<RTerm term="SPC" />)
+                        </span>
+                        , or an <RTerm term="SPV" />. It holds the title,
                         custody account or shares, and it issues your token. It
                         is separate from Equiteez.
                       </span>
