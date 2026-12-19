@@ -108,6 +108,8 @@
   --text: #1a1a1a;
   --mute: #666b70;
   --line: #e8e8e8;
+  /* the hairline on dark sections */
+  --line-dk: rgba(255, 255, 255, 0.16);
   --panel: #f6f6f6;
   --green: #1b6252;
   --green-d: #123f35;
@@ -406,19 +408,6 @@ section {
   color: #fff;
   isolation: isolate;
 }
-.tcta::before {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: calc(100% - 1px);
-  height: 144px;
-  background: var(--ink);
-  transform: scaleY(-1);
-  pointer-events: none;
-  -webkit-mask: var(--ht) 0 0/9px 144px repeat-x;
-  mask: var(--ht) 0 0/9px 144px repeat-x;
-}
 .tcta .bg {
   position: absolute;
   inset: 0;
@@ -479,6 +468,74 @@ section {
 }
 .tcta .pill.out {
   color: #fff;
+}
+
+/* The halftone edge where a dark section meets a white one: --ht's dots
+   thinning out over 144px. .ht-edge draws it on the element's ::before, from
+   its top edge down (a white section under a dark one); --ht-top moves it,
+   e.g. calc(100% - 1px) hangs it below a dark section. .ht-edge.flip turns it
+   upside down and stands it on the top edge (a dark section under white).
+   The element needs position: relative. */
+.ht-edge::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: var(--ht-top, -1px);
+  height: 144px;
+  background: var(--ink);
+  pointer-events: none;
+  -webkit-mask: var(--ht) 0 0/9px 144px repeat-x;
+  mask: var(--ht) 0 0/9px 144px repeat-x;
+}
+.ht-edge.flip::before {
+  top: auto;
+  bottom: calc(100% - 1px);
+  transform: scaleY(-1);
+}
+
+/* Equal columns split by hairlines (fact strips, step rows): a rule along the
+   top and a divider before every cell but the first. Set on the grid: --cols
+   (4), --hair (the line colour; var(--line-dk) on dark sections), --cell-pt
+   (a cell's top padding, 18px), --cell-gap (the space either side of a
+   divider, 18px) and --cell-pl (the space after a divider, when it differs). */
+.hcols {
+  display: grid;
+  grid-template-columns: repeat(var(--cols, 4), minmax(0, 1fr));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--hair, var(--line));
+}
+.hcols > * {
+  padding: var(--cell-pt, 18px) var(--cell-gap, 18px) 0 0;
+}
+.hcols > * + * {
+  padding-left: var(--cell-pl, var(--cell-gap, 18px));
+  border-left: 1px solid var(--hair, var(--line));
+}
+
+/* The site's slider (RSlider): a 5px track and a 26px round thumb. The fill
+   is --ui-primary (green); a page only changes that. */
+[data-slot="slider-control"] {
+  height: 44px;
+}
+[data-slot="slider-track"] {
+  height: 5px;
+  border-radius: 99px;
+  background: #dcdcdc;
+}
+[data-slot="slider-indicator"] {
+  background: var(--ui-primary);
+  border-radius: 99px;
+}
+[data-slot="slider-thumb"] {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 2px solid var(--ui-primary);
+  background: #fff;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.15);
 }
 
 /* early access sign-up, same as the homepage */

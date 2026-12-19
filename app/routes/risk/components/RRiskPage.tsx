@@ -80,7 +80,7 @@ export function RRiskPage() {
           sub="Tokenized assets can lose value. Read these risks, and each offering's documents, before you invest."
           tag="Legal"
         />
-        <section aria-label="The risks" className="rbody" id="risks">
+        <section aria-label="The risks" className="rbody ht-edge" id="risks">
           <div className="w in">
             <p className="rdraft">
               First draft for legal review. Not final, and not yet approved by

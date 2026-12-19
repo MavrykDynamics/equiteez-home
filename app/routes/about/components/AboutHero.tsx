@@ -27,9 +27,9 @@ export function AboutHero() {
         }
         tag="About"
       />
-      <section aria-label="Equiteez in numbers" className="afacts">
+      <section aria-label="Equiteez in numbers" className="afacts ht-edge">
         <div className="w">
-          <dl>
+          <dl className="hcols">
             {FACTS.map((fact) => (
               <div key={fact.label}>
                 <dt>{fact.label}</dt>

@@ -62,7 +62,7 @@ export const SecurityHero = memo(function SecurityHero() {
             </div>
           </div>
         </div>
-        <ol aria-label="What protects you" className="sidx">
+        <ol aria-label="What protects you" className="sidx hcols">
           {CHAPTERS.map(([href, number, label]) => (
             <li key={href}>
               <CustomLink to={href}>

@@ -139,7 +139,7 @@ export const KeySection = memo(function KeySection() {
           </div>
           <p id="kMsg">{shareMessage(shareA, shareB)}</p>
         </div>
-        <ul className="kfacts">
+        <ul className="kfacts hcols">
           <li>
             <b>One share moves nothing</b>
             <p>Signing takes two key shares, so one alone moves nothing.</p>

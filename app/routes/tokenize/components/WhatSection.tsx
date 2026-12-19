@@ -74,7 +74,7 @@ export const WhatSection = memo(function WhatSection() {
             are the classes we structure today, and the list keeps growing.
           </p>
         </div>
-        <div className="cols" id="cols">
+        <div className="cols hcols" id="cols">
           {COLUMNS.map(([heading, items]) => (
             <div key={heading}>
               <h3>{heading}</h3>

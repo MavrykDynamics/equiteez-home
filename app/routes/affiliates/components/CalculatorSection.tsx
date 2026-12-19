@@ -102,7 +102,7 @@ export function CalculatorSection() {
             <p className="tot num">
               <b id="rY">{result.year}</b> a year
             </p>
-            <dl className="trio">
+            <dl className="trio hcols">
               <div>
                 <dt>A month</dt>
                 <dd className="num" id="rM">
@@ -141,7 +141,7 @@ export function CalculatorSection() {
           role="img"
         >
           <p className="uh">How one trade becomes your payout</p>
-          <ol>
+          <ol className="hcols">
             <li>
               <small>A user you invited pays</small>
               <b className="num">$20</b>

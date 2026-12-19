@@ -10,38 +10,21 @@
   padding-bottom: 0;
 }
 :where(.page-about) .afacts {
+  --ht-top: calc(100% - 1px);
   background: var(--ink);
   color: #fff;
   padding: 64px 0 88px;
 }
-/* the dotted edge from dark to white, as above the closing section */
-:where(.page-about) .afacts::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: calc(100% - 1px);
-  height: 144px;
-  background: var(--ink);
-  pointer-events: none;
-  -webkit-mask: var(--ht) 0 0/9px 144px repeat-x;
-  mask: var(--ht) 0 0/9px 144px repeat-x;
-}
 :where(.page-about) .afacts dl {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  margin: 0;
-  border-top: 1px solid rgba(255, 255, 255, 0.16);
+  --hair: var(--line-dk);
+  --cell-pt: 26px;
+  --cell-gap: 24px;
+  --cell-pl: 28px;
 }
 :where(.page-about) .afacts dl > div {
   display: flex;
   flex-direction: column-reverse;
   justify-content: flex-end;
-  padding: 26px 24px 0 0;
-}
-:where(.page-about) .afacts dl > div + div {
-  padding-left: 28px;
-  border-left: 1px solid rgba(255, 255, 255, 0.16);
 }
 :where(.page-about) .afacts dd {
   margin: 0;
@@ -269,7 +252,7 @@
   :where(.page-about) .afacts {
     padding: 0 0 48px;
   }
-  :where(.page-about) .afacts::after {
+  :where(.page-about) .afacts::before {
     height: 96px;
     -webkit-mask-size: 6px 96px;
     mask-size: 6px 96px;
@@ -286,10 +269,10 @@
   }
   :where(.page-about) .afacts dl > div:nth-child(even) {
     padding-left: 16px;
-    border-left: 1px solid rgba(255, 255, 255, 0.16);
+    border-left: 1px solid var(--line-dk);
   }
   :where(.page-about) .afacts dl > div:nth-child(n + 3) {
-    border-top: 1px solid rgba(255, 255, 255, 0.16);
+    border-top: 1px solid var(--line-dk);
   }
   :where(.page-about) .ateam ul {
     grid-template-columns: minmax(0, 1fr);

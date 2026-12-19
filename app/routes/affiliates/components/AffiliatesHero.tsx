@@ -42,7 +42,7 @@ export function AffiliatesHero() {
         <Dashboard />
       </div>
       <div className="w">
-        <ol className="how3">
+        <ol className="how3 hcols">
           {STEPS.map(([title, text], index) => (
             <li key={title}>
               <span>{index + 1}</span>

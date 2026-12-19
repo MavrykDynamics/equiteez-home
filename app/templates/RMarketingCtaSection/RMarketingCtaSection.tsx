@@ -52,7 +52,7 @@ export function RMarketingCtaSection({
   return (
     <section
       aria-labelledby={headingId}
-      className={clsx("tcta", className)}
+      className={clsx("tcta ht-edge flip", className)}
       id={id}
     >
       <div aria-hidden="true" className="bg">

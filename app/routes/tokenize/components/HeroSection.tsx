@@ -34,7 +34,7 @@ export const HeroSection = memo(function HeroSection() {
             24/7. No upfront platform fee: we earn when your asset sells and
             trades.
           </p>
-          <dl className="facts">
+          <dl className="facts hcols">
             <div>
               <dt>Pay on success</dt>
               <dd>No upfront platform fee</dd>

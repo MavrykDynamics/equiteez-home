@@ -9,19 +9,6 @@
   padding: clamp(150px, 14vw, 190px) 0 clamp(96px, 10vw, 140px);
   counter-reset: risk;
 }
-/* the dotted edge from the dark hero to the white page */
-:where(.page-risk) .rbody::before {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: -1px;
-  height: 144px;
-  background: var(--ink);
-  pointer-events: none;
-  -webkit-mask: var(--ht) 0 0/9px 144px repeat-x;
-  mask: var(--ht) 0 0/9px 144px repeat-x;
-}
 :where(.page-risk) .rbody .in {
   display: grid;
   grid-template-columns: 264px minmax(0, 1fr);
