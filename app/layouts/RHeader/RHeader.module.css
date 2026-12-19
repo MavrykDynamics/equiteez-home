@@ -83,6 +83,16 @@
   color: #fff;
   box-shadow: none;
 }
+/* Dark glass while the bar sits over a dark section. */
+.header.solid.dark {
+  background: rgba(10, 10, 10, 0.72);
+  color: #fff;
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+.header.solid.dark .pill {
+  background: #fff;
+  color: var(--ink);
+}
 
 /* burger (opens the side menu) */
 .burger {

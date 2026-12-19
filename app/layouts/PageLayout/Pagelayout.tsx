@@ -6,7 +6,7 @@ import { RPhoneDock, type RPhoneConfig } from "~/layouts/RPhoneDock";
 
 import { SiteMenuProvider } from "./siteMenu";
 
-/** No-JS fallback of the "Join waitlist" pills: the home page's sign-up. */
+/** No-JS fallback of the "Get early access" pills: the home page's sign-up. */
 const DEFAULT_WAITLIST_HREF = "/#early-access";
 
 export type PageLayoutProps = {
@@ -19,7 +19,7 @@ export type PageLayoutProps = {
   /** The page's phone layer: dock button, section names, swipe rows. */
   phone?: RPhoneConfig;
   /**
-   * Where every "Join waitlist" pill (header, side menu, default dock button)
+   * Where every "Get early access" pill (header, side menu, default dock button)
    * goes without JavaScript; with it they open the sign-up popup.
    * `#early-access` on Home, `/#early-access` on Tokenize, `#join` on
    * Affiliates and Security. Defaults to the home page's sign-up.

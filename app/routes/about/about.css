@@ -29,7 +29,7 @@
 }
 :where(.page-about) .afacts dl {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   margin: 0;
   border-top: 1px solid rgba(255, 255, 255, 0.16);
 }
@@ -130,6 +130,67 @@
   margin-top: 36px;
 }
 
+/* the team */
+:where(.page-about) .ateam {
+  padding-bottom: clamp(56px, 7vw, 96px);
+}
+:where(.page-about) .ateam h2 {
+  margin-top: 20px;
+}
+:where(.page-about) .ateam ul {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin: clamp(28px, 3.4vw, 44px) 0 0;
+  padding: 0;
+  list-style: none;
+}
+:where(.page-about) .ateam li {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 18px 20px;
+  border-radius: 22px;
+  background: var(--panel);
+}
+:where(.page-about) .ateam img {
+  flex: none;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  object-fit: cover;
+  background: var(--line);
+}
+:where(.page-about) .ateam li > div {
+  flex: 1;
+  min-width: 0;
+}
+:where(.page-about) .ateam h3 {
+  font-size: 18px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  line-height: 1.3;
+}
+:where(.page-about) .ateam p {
+  margin-top: 2px;
+  font-size: 14.5px;
+  line-height: 1.4;
+  color: var(--mute);
+}
+:where(.page-about) .ateam .li {
+  flex: none;
+  align-self: flex-start;
+  font-size: 13.5px;
+  color: var(--mute);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: var(--line);
+  transition: color 0.2s;
+}
+:where(.page-about) .ateam .li:hover {
+  color: var(--ink);
+}
+
 /* own, earn, trade */
 :where(.page-about) .apillars {
   padding-top: clamp(16px, 3vw, 40px);
@@ -178,6 +239,9 @@
 
 /* tablets */
 @media (max-width: 900px) {
+  :where(.page-about) .ateam ul {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
   :where(.page-about) .abuilt .in {
     grid-template-columns: 1fr;
   }
@@ -210,11 +274,41 @@
     -webkit-mask-size: 6px 96px;
     mask-size: 6px 96px;
   }
+  :where(.page-about) .afacts dl {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
   :where(.page-about) .afacts dl > div {
-    padding: 18px 10px 0 0;
+    padding: 18px 10px 18px 0;
   }
   :where(.page-about) .afacts dl > div + div {
-    padding-left: 14px;
+    padding-left: 0;
+    border-left: 0;
+  }
+  :where(.page-about) .afacts dl > div:nth-child(even) {
+    padding-left: 16px;
+    border-left: 1px solid rgba(255, 255, 255, 0.16);
+  }
+  :where(.page-about) .afacts dl > div:nth-child(n + 3) {
+    border-top: 1px solid rgba(255, 255, 255, 0.16);
+  }
+  :where(.page-about) .ateam ul {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+  :where(.page-about) .ateam li {
+    padding: 14px 16px;
+    gap: 14px;
+    border-radius: 18px;
+  }
+  :where(.page-about) .ateam img {
+    width: 48px;
+    height: 48px;
+  }
+  :where(.page-about) .ateam h3 {
+    font-size: 16.5px;
+  }
+  :where(.page-about) .ateam p {
+    font-size: 13.5px;
   }
   :where(.page-about) .afacts dd {
     font-size: 34px;

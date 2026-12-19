@@ -66,6 +66,7 @@ function Rings() {
         const a = ((i + 0.5) / 12) * Math.PI * 2 - Math.PI / 2;
         return (
           <text
+            className={i % 3 === 0 ? "month qtr" : "month"}
             key={month}
             textAnchor="middle"
             x={(CX + 288 * Math.cos(a)).toFixed(1)}
@@ -88,12 +89,7 @@ function Rings() {
       >
         365
       </text>
-      <text
-        style={{ fontSize: 15, fontWeight: 400 }}
-        textAnchor="middle"
-        x={CX}
-        y={CY + 40}
-      >
+      <text className="sub" textAnchor="middle" x={CX} y={CY + 40}>
         days you can sell
       </text>
     </svg>

@@ -30,7 +30,7 @@ export type RPhoneDockState = {
  */
 export type RPhoneConfig = {
   /**
-   * The dock's main button: [label, href]. Defaults to "Join waitlist", which
+   * The dock's main button: [label, href]. Defaults to "Get early access", which
    * opens the sign-up popup (the page's waitlist target is the no-JS fallback).
    */
   cta?: readonly [label: string, href: string];
@@ -191,7 +191,7 @@ export function RPhoneDock({
     };
   }, [config]);
 
-  const [ctaLabel, ctaHref] = config.cta ?? ["Join waitlist", waitlistHref];
+  const [ctaLabel, ctaHref] = config.cta ?? ["Get early access", waitlistHref];
   const ctaPopup = config.cta ? config.ctaPopup : "early";
   const isShown = view.show && !menu.isOpen && !popup && !isBannerOpen;
 

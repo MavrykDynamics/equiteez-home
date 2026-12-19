@@ -1,7 +1,7 @@
 import { memo, useId, useState, type FormEvent } from "react";
 
 import { CustomLink } from "~/a11y/CustomLink";
-import { EQUITEEZ_CONTACT_PATH } from "~/consts/links";
+import { contactMailto } from "~/consts/links";
 import CustomPopup from "~/lib/organisms/CustomPopup/CustomPopup";
 
 import { BOOKING_URL } from "../home.data";
@@ -173,8 +173,11 @@ export const LargerInvestorsSection = memo(function LargerInvestorsSection() {
                 >
                   Book a call <Arrow className="arr" />
                 </a>
-                <a className="pill out" href={EQUITEEZ_CONTACT_PATH}>
-                  Email info@mavryk.io
+                <a
+                  className="pill out"
+                  href={contactMailto("Larger investment enquiry")}
+                >
+                  Email
                 </a>
               </div>
             </div>

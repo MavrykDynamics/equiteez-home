@@ -758,7 +758,8 @@
 
 /* phones (m.css) */
 @media (max-width: 760px) {
-  /* hero: the pitch is one screen, the sample dashboard and the three steps are the next */
+  /* hero: the pitch starts under the header and the sample dashboard starts
+     on the first screen, so the product shows straight away */
   :where(.page-affiliates) .ahero {
     padding: 0 !important;
   }
@@ -766,11 +767,9 @@
     gap: 0;
   }
   :where(.page-affiliates) .agrid > div:first-child {
-    min-height: 100svh;
     display: flex;
     flex-direction: column;
-    justify-content: flex-end;
-    padding: 64px 0 28px;
+    padding: 96px 0 10px;
   }
   :where(.page-affiliates) .ahero h1 {
     font-size: 44px;
@@ -957,7 +956,7 @@
     line-height: 1.35;
   }
   :where(.page-affiliates) .unit {
-    margin-top: calc(var(--dock) + 26px);
+    margin-top: 36px;
     scroll-snap-align: start;
     scroll-margin-top: 16px;
     padding: 16px;
@@ -1007,7 +1006,7 @@
     gap: 0;
   }
   :where(.page-affiliates) .rgrid > div + div {
-    margin-top: calc(var(--dock) + 26px);
+    margin-top: 36px;
     padding-top: 16px;
     scroll-snap-align: start;
   }

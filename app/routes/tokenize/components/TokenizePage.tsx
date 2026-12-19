@@ -1,4 +1,5 @@
 import PageLayout from "~/layouts/PageLayout/Pagelayout";
+import { contactMailto } from "~/consts/links";
 import type { RPhoneConfig } from "~/layouts/RPhoneDock";
 import { FAQSection } from "~/templates/FAQSection";
 import { RMarketingCtaSection } from "~/templates/RMarketingCtaSection/RMarketingCtaSection";
@@ -38,8 +39,8 @@ const PHONE: RPhoneConfig = {
 const TALK_ACTIONS = [
   { href: "#book", label: "Book a free call" },
   {
-    href: "mailto:info@mavryk.io",
-    label: "Email info@mavryk.io",
+    href: contactMailto("Tokenizing an asset"),
+    label: "Email",
     variant: "out",
   },
 ] as const;

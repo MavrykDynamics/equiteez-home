@@ -1735,9 +1735,13 @@
   :where(.page-tokenize) .deal .arrow {
     display: none;
   }
+  /* All six asset types show at once, two to a row, instead of scrolling off. */
   :where(.page-tokenize) .picker {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     margin-top: 10px;
     gap: 6px;
+    overflow: visible;
   }
   :where(.page-tokenize) .pk {
     min-height: 42px;
@@ -1812,7 +1816,7 @@
     order: 3;
   }
   :where(.page-tokenize) .flow {
-    margin-top: calc(var(--dock) + 26px);
+    margin-top: 36px;
     padding-top: 16px;
     scroll-snap-align: start;
   }
@@ -1987,7 +1991,7 @@
     line-height: 1.45;
   }
   :where(.page-tokenize) .portal {
-    margin-top: calc(var(--dock) + 26px);
+    margin-top: 36px;
     padding-top: 16px;
     gap: 10px;
     scroll-snap-align: start;

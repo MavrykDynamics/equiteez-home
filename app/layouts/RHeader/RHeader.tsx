@@ -36,7 +36,7 @@ export type RHeaderProps = {
    */
   solid?: boolean;
   /**
-   * No-JS fallback of the "Join waitlist" pills (header and side menu); with
+   * No-JS fallback of the "Get early access" pills (header and side menu); with
    * JavaScript they open the sign-up popup.
    */
   waitlistHref: string;
@@ -57,6 +57,33 @@ const menuLinks: RHeaderNavItem[] = [
   { href: "/about", label: "About" },
   { href: EQUITEEZ_CONTACT_PATH, label: "Contact", popup: "contact" },
 ];
+
+/**
+ * Whether the page under the header's bar is dark: the first element below
+ * it (header excluded) with a mostly opaque background colour decides.
+ */
+function isDarkBehind(header: HTMLElement | null): boolean {
+  if (!header) return false;
+  const { bottom } = header.getBoundingClientRect();
+  const y = Math.max(1, bottom - 8);
+  const x = window.innerWidth / 2;
+  for (const element of document.elementsFromPoint(x, y)) {
+    if (header.contains(element)) continue;
+    let node: Element | null = element;
+    while (node && node !== document.documentElement) {
+      const match = getComputedStyle(node).backgroundColor.match(
+        /rgba?\(([\d.]+),\s*([\d.]+),\s*([\d.]+)(?:,\s*([\d.]+))?/
+      );
+      if (match && (match[4] === undefined || Number(match[4]) > 0.5)) {
+        const [r, g, b] = match.slice(1, 4).map(Number);
+        return 0.2126 * r + 0.7152 * g + 0.0722 * b < 90;
+      }
+      node = node.parentElement;
+    }
+    return false;
+  }
+  return false;
+}
 
 /** Matches the side menu's slide-out transition (.38s). */
 const MENU_CLOSE_MS = 380;
@@ -80,24 +107,43 @@ export function RHeader({
   waitlistHref,
 }: RHeaderProps) {
   const menu = useSiteMenu();
+  const headerRef = useRef<HTMLElement>(null);
   const [isScrolled, setIsScrolled] = useState(false);
+  const [isOverDark, setIsOverDark] = useState(false);
 
   useIsomorphicLayoutEffect(() => {
-    if (solid) return;
-
-    const onScroll = () =>
+    let frame = 0;
+    const measure = () => {
+      frame = 0;
       setIsScrolled(window.scrollY > window.innerHeight * 0.55);
+      setIsOverDark(isDarkBehind(headerRef.current));
+    };
+    const onScroll = () => {
+      if (!frame) frame = requestAnimationFrame(measure);
+    };
 
-    onScroll();
+    measure();
     window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, [solid]);
+    window.addEventListener("resize", onScroll);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+    };
+  }, []);
+
+  const isGlass = solid || isScrolled;
 
   return (
     <>
       <header
-        className={clsx(styles.header, (solid || isScrolled) && styles.solid)}
+        className={clsx(
+          styles.header,
+          isGlass && styles.solid,
+          isGlass && isOverDark && styles.dark
+        )}
         id="nav"
+        ref={headerRef}
       >
         <div className={clsx("w", styles.inner)}>
           <RLogo className={styles.logo} />
@@ -113,7 +159,7 @@ export function RHeader({
             data-popup="early"
             to={waitlistHref}
           >
-            Join waitlist
+            Get early access
           </CustomLink>
           <Hamburger
             aria-controls="menu"
@@ -235,7 +281,7 @@ function SideMenu({
             data-popup="early"
             to={waitlistHref}
           >
-            Join waitlist
+            Get early access
           </CustomLink>
           <div className={styles.ms}>
             <span>Follow Equiteez</span>

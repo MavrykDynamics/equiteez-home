@@ -1,11 +1,12 @@
 import { RTerm } from "~/lib/molecules/RTerm";
 import { RPageHero } from "~/templates/RPageHero";
 
-/** The stats strip, without the CertiK score (plan 5.5: it stays on Security). */
+/** The stats strip: the CEO's four facts. */
 const FACTS = [
   { label: "Minimum to invest", value: "None" },
   { label: "Secondary orderbook", value: "24/7" },
   { label: "Asset classes", value: "20+" },
+  { label: "CertiK code score", value: "95" },
 ] as const;
 
 /** Dark page hero, then the stats strip on the same dark ground. */

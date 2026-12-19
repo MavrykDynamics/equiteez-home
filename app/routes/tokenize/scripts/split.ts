@@ -8,6 +8,8 @@ const GREEN = [63, 121, 106];
 const OFF = [46, 58, 55];
 const GOLD = [233, 179, 8];
 const HI = [Math.floor(C * 0.38), Math.floor(R * 0.45)];
+/** The photo the solid block starts as (the building on Home). */
+const PHOTO = "/images/v3/how-building.webp";
 /** Phones: canvas progress at each of the three swipe cards. */
 const PHONE_STOPS = [0.12, 0.5, 0.95];
 
@@ -52,6 +54,8 @@ export const initSplit: ImperativeInit<undefined> = (root) => {
   let raf = 0;
   /** Phones: progress and stage set by the swipe row instead of the page scroll. */
   let manual: { progress: number; stage: number } | null = null;
+  /** Loaded once the section is near the screen; until then the block is plain. */
+  let photo: HTMLImageElement | null = null;
 
   const size = () => {
     const d = Math.min(window.devicePixelRatio || 1, 2);
@@ -101,6 +105,27 @@ export const initSplit: ImperativeInit<undefined> = (root) => {
         }
       }
     }
+    // The block starts as the building itself, tinted green, and the photo
+    // fades as it splits, so "one building" reads before the shares do.
+    const fade = 1 - a;
+    if (photo?.complete && photo.naturalWidth && fade > 0.01) {
+      const bw = g * C;
+      const bh = g * R;
+      const scale = Math.max(bw / photo.naturalWidth, bh / photo.naturalHeight);
+      const iw = photo.naturalWidth * scale;
+      const ih = photo.naturalHeight * scale;
+      ctx.save();
+      ctx.globalAlpha = fade;
+      ctx.beginPath();
+      if (ctx.roundRect) ctx.roundRect(ox, oy, bw, bh, g * 0.5);
+      else ctx.rect(ox, oy, bw, bh);
+      ctx.clip();
+      ctx.drawImage(photo, ox + (bw - iw) / 2, oy + (bh - ih) / 2, iw, ih);
+      ctx.fillStyle = `rgba(${GREEN[0]},${GREEN[1]},${GREEN[2]},0.45)`;
+      ctx.fillRect(ox, oy, bw, bh);
+      ctx.restore();
+    }
+
     const st = manual ? manual.stage : p < 0.33 ? 0 : p < 0.66 ? 1 : 2;
     tx.forEach((e, k) => {
       e.classList.toggle("on", k === st);
@@ -160,6 +185,22 @@ export const initSplit: ImperativeInit<undefined> = (root) => {
     size();
     draw();
   });
+  // Fetch the photo only when the section comes near the screen.
+  const near = new IntersectionObserver(
+    (entries) => {
+      if (!entries.some((entry) => entry.isIntersecting)) return;
+      near.disconnect();
+      const img = new Image();
+      img.decoding = "async";
+      img.onload = () => {
+        photo = img;
+        draw();
+      };
+      img.src = PHOTO;
+    },
+    { rootMargin: "100% 0px" }
+  );
+  near.observe(sp);
   size();
   resize.observe(cv);
   window.addEventListener("scroll", read, { passive: true });
@@ -171,6 +212,7 @@ export const initSplit: ImperativeInit<undefined> = (root) => {
     cleanup: () => {
       if (raf) cancelAnimationFrame(raf);
       resize.disconnect();
+      near.disconnect();
       window.removeEventListener("scroll", read);
       row.removeEventListener("scroll", onRowScroll);
       phone.removeEventListener("change", onBreakpoint);

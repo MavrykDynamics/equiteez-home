@@ -5,6 +5,9 @@ export const EQUITEEZ_APP_URL = "https://app.equiteez.com/";
 export const IS_EQUITEEZ_APP_LAUNCH_DISABLED = false;
 export const EQUITEEZ_CONTACT_EMAIL = "info@mavryk.io";
 export const EQUITEEZ_CONTACT_PATH = `mailto:${EQUITEEZ_CONTACT_EMAIL}`;
+/** A mailto link to the contact inbox with the subject filled in. */
+export const contactMailto = (subject: string) =>
+  `${EQUITEEZ_CONTACT_PATH}?subject=${encodeURIComponent(subject)}`;
 export const EQUITEEZ_DOCS_URL = "https://docs.equiteez.com/";
 export const EQUITEEZ_TERMS_URL =
   "https://docs.equiteez.com/legal/terms-of-service";

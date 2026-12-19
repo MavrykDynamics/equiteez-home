@@ -22,7 +22,7 @@ export const links: LinksFunction = () => [
 
 /** Phone layer: dock button, swipe rows and dock section names, as in the design. */
 const phone: RPhoneConfig = {
-  cta: ["Join waitlist", "#join"],
+  cta: ["Get early access", "#join"],
   ctaPopup: "early",
   names: [
     ["#top", "Security"],

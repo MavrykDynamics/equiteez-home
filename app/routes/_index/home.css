@@ -2407,6 +2407,22 @@
     padding-block: 22px 18px;
   }
 }
+/* Desktop: the pinned "what you own" panel and calculator questions sit a
+   fixed distance under the header instead of in the middle of the screen,
+   so they don't scroll in under a screen of empty space. */
+@media (min-width: 761px) {
+  :where(.page-home) .oa .opin {
+    align-items: start;
+    padding-top: calc(56px + clamp(28px, 7vh, 72px));
+  }
+  :where(.page-home) .q {
+    justify-content: flex-start;
+    padding-top: clamp(20px, 7vh, 80px);
+  }
+  :where(.page-home) .own {
+    padding-bottom: 56px;
+  }
+}
 /* ---- reference lines 689-700 ---- */
 :where(.page-home) .sell {
   padding: 0 0 96px;
@@ -2478,6 +2494,10 @@
     500 12px "Instrument Sans",
     sans-serif;
   fill: var(--mute);
+}
+:where(.page-home) .rings text.sub {
+  font-size: 15px;
+  font-weight: 400;
 }
 @media (max-width: 940px) {
   :where(.page-home) .sell .grid {
@@ -3138,8 +3158,20 @@
   :where(.page-home) #assets .mfoot {
     display: none;
   }
+  /* The asset classes wrap onto two lines instead of scrolling off. */
   :where(.page-home) #assets .classes {
-    margin-top: 14px;
+    margin-top: 8px;
+    overflow: visible;
+  }
+  :where(.page-home) #assets .classes [data-slot="segmented-control"] {
+    flex-wrap: wrap;
+    width: auto;
+    gap: 6px;
+  }
+  :where(.page-home) #assets .classes [data-slot="segmented-control-item"] {
+    min-height: 32px;
+    padding: 0 12px;
+    font-size: 13.5px;
   }
   :where(.page-home) #assets .mbody {
     margin-top: 12px;
@@ -3292,25 +3324,28 @@
   :where(.page-home) .odocs {
     padding-top: 0;
   }
+  /* The documents flow as one short inline list, each name kept whole,
+     so every one shows in full in two or three lines. */
   :where(.page-home) .docs {
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    scrollbar-width: none;
-  }
-  :where(.page-home) .docs::-webkit-scrollbar {
-    display: none;
-  }
-  :where(.page-home) .docs b,
-  :where(.page-home) .docs span {
-    flex: none;
-  }
-  :where(.page-home) .docs span {
-    padding: 7px 12px;
+    display: block;
     font-size: 13px;
+    line-height: 1.45;
+  }
+  :where(.page-home) .docs b {
+    margin-right: 10px;
+  }
+  :where(.page-home) .docs span {
+    display: inline-flex;
+    gap: 6px;
+    margin-right: 10px;
+    padding: 0;
+    background: none;
+    font-size: 13px;
+    white-space: nowrap;
   }
   :where(.page-home) .odocs .fine {
     font-size: 11.5px;
-    margin-top: 10px !important;
+    margin-top: 6px !important;
   }
   :where(.page-home) .kc {
     margin-bottom: 36px;
@@ -3377,6 +3412,20 @@
     order: -1;
     width: 200px;
     margin: 0 auto;
+  }
+  /* The ring is drawn at a third of its size here: show the quarter months
+     and the caption large enough to read (about 10px on screen). */
+  :where(.page-home) #sell .rings svg {
+    overflow: visible;
+  }
+  :where(.page-home) #sell .rings text.month {
+    font-size: 30px;
+  }
+  :where(.page-home) #sell .rings text.month:not(.qtr) {
+    display: none;
+  }
+  :where(.page-home) #sell .rings text.sub {
+    font-size: 30px;
   }
   :where(.page-home) #sell .ringkey {
     margin-top: 12px;
@@ -3487,7 +3536,7 @@
     margin-top: 2px;
   }
   :where(.page-home) #assets .classes {
-    margin-top: 10px;
+    margin-top: 4px;
   }
   :where(.page-home) #assets .mbody {
     margin-top: 8px;
@@ -3593,7 +3642,6 @@
     padding: 6px 0;
   }
   :where(.page-home) .docs span {
-    padding: 6px 11px;
     font-size: 12.5px;
   }
   :where(.page-home) .odocs .fine {
