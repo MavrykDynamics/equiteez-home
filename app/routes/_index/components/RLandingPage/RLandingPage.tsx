@@ -9,13 +9,13 @@ import {
   EXTERNAL_LINK_REL,
   IS_EQUITEEZ_APP_LAUNCH_DISABLED,
   NEW_TAB_TARGET,
-  PARTNER_URLS,
 } from "~/consts/links";
 import { RButton } from "~/lib/atoms/RButton";
 import { RIcon } from "~/lib/atoms/RIcon";
 import { Reveal } from "~/lib/atoms/Reveal";
 import { RSectionHeader } from "~/lib/molecules/RSectionHeader";
 import PageLayout from "~/layouts/PageLayout/Pagelayout";
+import { RBackerLogos } from "~/templates/RBackers";
 
 import heroDubaiDesktopImage from "app/assets/redesign/landing/banner/desktop/hero-dubai.webp";
 import heroDubaiMobileImage from "app/assets/redesign/landing/banner/mobile/hero-dubai.webp";
@@ -35,13 +35,6 @@ import heroShanghaiTabletImage from "app/assets/redesign/landing/banner/tablet/h
 import heroTokyoDesktopImage from "app/assets/redesign/landing/banner/desktop/hero-tokyo.webp";
 import heroTokyoMobileImage from "app/assets/redesign/landing/banner/mobile/hero-tokyo.webp";
 import heroTokyoTabletImage from "app/assets/redesign/landing/banner/tablet/hero-tokyo.webp";
-import partnerAtlasLogo from "app/icons/atlas-funds-logo.svg";
-import partnerBigBrainLogo from "app/icons/big-brain-holdings-logo.svg";
-import partnerBlockchainAlphaLogo from "app/icons/blockchain-alpha-logo.svg";
-import partnerClusterLogo from "app/icons/cluster-capital-logo.svg";
-import partnerCollectiveLogo from "app/icons/collective-ventures-logo.png";
-import partnerDraperGorenLogo from "app/icons/draperLogo.svg";
-import partnerMultibankLogo from "app/icons/multibank-group-logo.png";
 import enterpriseIssuanceImage from "app/assets/redesign/landing/enterprise-issuance.webp";
 import enterpriseTradingImage from "app/assets/redesign/landing/enterprise-trading.webp";
 import enterpriseLendingImage from "app/assets/redesign/landing/enterprise-lending.webp";
@@ -51,20 +44,6 @@ import avatarJennyJohnson from "app/assets/redesign/landing/avatar-jenny.webp";
 import avatarMichaelSaylor from "app/assets/redesign/landing/avatar-michael.webp";
 
 import styles from "./RLandingPage.module.css";
-
-type PartnerLogo = {
-  alt: string;
-  href: string;
-  src: string;
-  variant:
-    | "atlas"
-    | "bigBrain"
-    | "blockchainAlpha"
-    | "cluster"
-    | "collective"
-    | "draperGoren"
-    | "multibank";
-};
 
 type Metric = {
   label: string;
@@ -218,51 +197,6 @@ function useHeroImageVariant(): HeroImageVariant | null {
 
   return variant;
 }
-
-const partnerLogos: PartnerLogo[] = [
-  {
-    alt: "MultiBank Group",
-    href: PARTNER_URLS.multiBank,
-    src: partnerMultibankLogo,
-    variant: "multibank",
-  },
-  {
-    alt: "Collective Ventures",
-    href: PARTNER_URLS.collectiveVentures,
-    src: partnerCollectiveLogo,
-    variant: "collective",
-  },
-  {
-    alt: "Atlas Fund Management",
-    href: PARTNER_URLS.atlasFund,
-    src: partnerAtlasLogo,
-    variant: "atlas",
-  },
-  {
-    alt: "Big Brain Holdings",
-    href: PARTNER_URLS.bigBrainHoldings,
-    src: partnerBigBrainLogo,
-    variant: "bigBrain",
-  },
-  {
-    alt: "Blockchain Alpha",
-    href: PARTNER_URLS.blockchainAlpha,
-    src: partnerBlockchainAlphaLogo,
-    variant: "blockchainAlpha",
-  },
-  {
-    alt: "Cluster Capital",
-    href: PARTNER_URLS.clusterCapital,
-    src: partnerClusterLogo,
-    variant: "cluster",
-  },
-  {
-    alt: "Draper Goren Holm",
-    href: PARTNER_URLS.draperGorenHolm,
-    src: partnerDraperGorenLogo,
-    variant: "draperGoren",
-  },
-];
 
 const metrics: Metric[] = [
   {
@@ -436,35 +370,6 @@ const reviews: Review[] = [
   },
 ];
 
-function RPartnerLogo({ logo }: { logo: PartnerLogo }) {
-  return (
-    <img
-      alt={logo.alt}
-      className={styles[logo.variant]}
-      draggable={false}
-      src={logo.src}
-    />
-  );
-}
-
-function RPartnerLogoItems({ itemClassName }: { itemClassName: string }) {
-  return (
-    <>
-      {partnerLogos.map((logo) => (
-        <a
-          className={itemClassName}
-          href={logo.href}
-          key={logo.alt}
-          rel={EXTERNAL_LINK_REL}
-          target={NEW_TAB_TARGET}
-        >
-          <RPartnerLogo logo={logo} />
-        </a>
-      ))}
-    </>
-  );
-}
-
 function RLandingHero() {
   const heroImageVariant = useHeroImageVariant();
   const heroSlideSources = useMemo(
@@ -560,9 +465,7 @@ function RPartnersSection() {
             BUILT ON MAVRYK NETWORK, WITH STRATEGIC{" "}
             <span className={styles.partnersSupport}>SUPPORT FROM</span>
           </p>
-          <div className={styles.partnerLogoGrid}>
-            <RPartnerLogoItems itemClassName={styles.partnerLogoGridItem} />
-          </div>
+          <RBackerLogos className={styles.partnerLogoGrid} />
         </Reveal>
 
         <div className={styles.metricsGrid}>

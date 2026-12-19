@@ -10,12 +10,15 @@ import {
   MAVRYK_NETWORK_URL,
 } from "~/consts/links";
 import { RLogo } from "~/lib/atoms/RLogo";
+import { useConsent } from "~/providers/ConsentProvider/ConsentProvider";
 
 import styles from "./RFooter.module.css";
 
 export type RFooterLink = {
   href: string;
   label: string;
+  /** Open a site popup instead (`data-popup`); `href` stays the no-JS fallback. */
+  popup?: string;
 };
 
 export type RFooterGroup = {
@@ -33,7 +36,7 @@ const defaultFooterGroups: RFooterGroup[] = [
     links: [
       { href: EQUITEEZ_APP_URL, label: "Explore assets" },
       { href: EQUITEEZ_APP_URL, label: "Launchpad" },
-      { href: EQUITEEZ_APP_URL, label: "Stake MVRK" },
+      { href: EQUITEEZ_APP_URL, label: "Stake MVRK", popup: "stake" },
       { href: "/#home-calc", label: "ROI calculator" },
       { href: "/#home-investors", label: "Larger investors" },
     ],
@@ -51,7 +54,7 @@ const defaultFooterGroups: RFooterGroup[] = [
     links: [
       { href: "/security", label: "Security" },
       { href: "/about", label: "About" },
-      { href: EQUITEEZ_CONTACT_PATH, label: "Contact" },
+      { href: EQUITEEZ_CONTACT_PATH, label: "Contact", popup: "contact" },
     ],
   },
   {
@@ -66,9 +69,12 @@ const defaultFooterGroups: RFooterGroup[] = [
 /**
  * Site footer: the lockup and tagline, the link columns (Invest, Platform,
  * Company, Socials by default), then the base row and the risk line.
- * "Cookie settings" is a button with no handler yet (no consent tool chosen).
+ * "Stake MVRK" and "Contact" open their popups; "Cookie settings" reopens
+ * the cookie banner.
  */
 export function RFooter({ groups = defaultFooterGroups }: RFooterProps) {
+  const { openSettings } = useConsent();
+
   return (
     <footer className={styles.footer}>
       <div className="w">
@@ -86,7 +92,9 @@ export function RFooter({ groups = defaultFooterGroups }: RFooterProps) {
               <ul>
                 {group.links.map((link) => (
                   <li key={link.label}>
-                    <CustomLink to={link.href}>{link.label}</CustomLink>
+                    <CustomLink data-popup={link.popup} to={link.href}>
+                      {link.label}
+                    </CustomLink>
                   </li>
                 ))}
               </ul>
@@ -96,12 +104,18 @@ export function RFooter({ groups = defaultFooterGroups }: RFooterProps) {
         <div className={styles.base}>
           <span>&copy; 2026 Equiteez. All rights reserved.</span>
           <nav aria-label="Legal">
-            <a href={EQUITEEZ_TERMS_URL}>Terms &amp; conditions</a>
-            <a href={EQUITEEZ_PRIVACY_URL}>Privacy policy</a>
+            <CustomLink to={EQUITEEZ_TERMS_URL}>
+              Terms &amp; conditions
+            </CustomLink>
+            <CustomLink to={EQUITEEZ_PRIVACY_URL}>Privacy policy</CustomLink>
             <CustomLink to="/risk">Risk disclosure</CustomLink>
-            <button type="button">Cookie settings</button>
+            <button onClick={openSettings} type="button">
+              Cookie settings
+            </button>
           </nav>
-          <a href={MAVRYK_NETWORK_URL}>Built on Mavryk Network</a>
+          <CustomLink to={MAVRYK_NETWORK_URL}>
+            Built on Mavryk Network
+          </CustomLink>
         </div>
         <p className={styles.risk}>
           Investing in tokenized assets involves risk, including loss of

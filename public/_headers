@@ -1,0 +1,10 @@
+# Security headers for static files (Cloudflare Pages).
+# Pages apply this file to static assets only, never to responses from
+# Functions, so the server-rendered pages get the same headers, plus a
+# report-only Content Security Policy with a per-request nonce, from
+# app/entry.server.tsx (app/lib/utils/securityHeaders.ts). Keep them in step.
+/*
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()

@@ -21,6 +21,8 @@ import styles from "./RHeader.module.css";
 export type RHeaderNavItem = {
   href: string;
   label: string;
+  /** Open a site popup instead (`data-popup`); `href` stays the no-JS fallback. */
+  popup?: string;
 };
 
 export type RHeaderProps = {
@@ -32,7 +34,10 @@ export type RHeaderProps = {
    * transparent over the hero and turns solid after 55% of the viewport.
    */
   solid?: boolean;
-  /** Target of the "Join waitlist" pills (header and side menu). */
+  /**
+   * No-JS fallback of the "Join waitlist" pills (header and side menu); with
+   * JavaScript they open the sign-up popup.
+   */
   waitlistHref: string;
 };
 
@@ -49,7 +54,7 @@ const menuLinks: RHeaderNavItem[] = [
   { href: "/#home-calc", label: "ROI calculator" },
   { href: "/#home-investors", label: "Larger investors" },
   { href: "/about", label: "About" },
-  { href: EQUITEEZ_CONTACT_PATH, label: "Contact" },
+  { href: EQUITEEZ_CONTACT_PATH, label: "Contact", popup: "contact" },
 ];
 
 /** Matches the side menu's slide-out transition (.38s). */
@@ -102,7 +107,11 @@ export function RHeader({
               </CustomLink>
             ))}
           </nav>
-          <CustomLink className={clsx("pill", styles.pill)} to={waitlistHref}>
+          <CustomLink
+            className={clsx("pill", styles.pill)}
+            data-popup="early"
+            to={waitlistHref}
+          >
             Join waitlist
           </CustomLink>
           <Hamburger
@@ -213,28 +222,35 @@ function SideMenu({
         </nav>
         <div className={styles.ml}>
           {menuLinks.map((link) => (
-            <CustomLink key={link.label} to={link.href}>
+            <CustomLink data-popup={link.popup} key={link.label} to={link.href}>
               {link.label}
             </CustomLink>
           ))}
         </div>
         <div className={styles.mb}>
-          <CustomLink className={clsx("pill", styles.pill)} to={waitlistHref}>
+          <CustomLink
+            className={clsx("pill", styles.pill)}
+            data-popup="early"
+            to={waitlistHref}
+          >
             Join waitlist
           </CustomLink>
           <div className={styles.ms}>
             <span>Follow Equiteez</span>
             <div>
-              <a aria-label="Equiteez on X" href={EQUITEEZ_X_URL}>
+              <CustomLink aria-label="Equiteez on X" to={EQUITEEZ_X_URL}>
                 <svg aria-hidden="true" fill="currentColor" viewBox="0 0 24 24">
                   <path d="M18.2 2.5h3.3l-7.3 8.3 8.6 10.7h-6.7l-5.3-6.5-6 6.5H1.5l7.8-8.9L1 2.5h6.9l4.8 6zm-1.2 17h1.9L7.1 4.4H5.1z" />
                 </svg>
-              </a>
-              <a aria-label="Equiteez on LinkedIn" href={EQUITEEZ_LINKEDIN_URL}>
+              </CustomLink>
+              <CustomLink
+                aria-label="Equiteez on LinkedIn"
+                to={EQUITEEZ_LINKEDIN_URL}
+              >
                 <svg aria-hidden="true" fill="currentColor" viewBox="0 0 24 24">
                   <path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM3 9.75h4V21H3zM9.75 9.75h3.8v1.6h.06c.53-1 1.85-1.9 3.79-1.9 4.05 0 4.6 2.5 4.6 5.8V21h-4v-5.1c0-1.3-.03-2.9-1.8-2.9s-2.1 1.4-2.1 2.8V21h-4z" />
                 </svg>
-              </a>
+              </CustomLink>
             </div>
           </div>
         </div>

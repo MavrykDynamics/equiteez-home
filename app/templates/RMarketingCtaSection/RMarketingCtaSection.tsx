@@ -1,119 +1,84 @@
 import clsx from "clsx";
-import type { AnchorHTMLAttributes, ReactNode } from "react";
+import { useId, type ReactNode } from "react";
 
-import {
-  RButton,
-  type RButtonTone,
-  type RButtonVariant,
-} from "~/lib/atoms/RButton";
-import { RIcon } from "~/lib/atoms/RIcon";
-import { Reveal } from "~/lib/atoms/Reveal";
-import { RSectionHeader } from "~/lib/molecules/RSectionHeader";
+import { CustomLink } from "~/a11y/CustomLink";
+import { RPhoto } from "~/lib/atoms/RPhoto";
 
-import styles from "./RMarketingCtaSection.module.css";
-
-type RMarketingCtaBaseAction = {
-  disabled?: boolean;
-  iconRight?: ReactNode;
-  label: string;
-  tone?: RButtonTone;
-  variant?: RButtonVariant;
-};
-
-type RMarketingCtaAnchorAction = RMarketingCtaBaseAction & {
+export type RMarketingCtaAction = {
   href: string;
-  rel?: string;
-  target?: AnchorHTMLAttributes<HTMLAnchorElement>["target"];
-  to?: never;
+  label: string;
+  /** Open a site popup instead (`data-popup`); `href` stays the no-JS fallback. */
+  popup?: string;
+  /** "light" (default): the white pill; "out": the outlined pill. */
+  variant?: "light" | "out";
 };
-
-type RMarketingCtaLinkAction = RMarketingCtaBaseAction & {
-  href?: never;
-  to: string;
-};
-
-export type RMarketingCtaAction =
-  | RMarketingCtaAnchorAction
-  | RMarketingCtaLinkAction;
 
 export type RMarketingCtaSectionProps = {
+  /** Pills under the text (`.acts`), e.g. Tokenize's "Book a free call". */
+  actions?: readonly RMarketingCtaAction[];
+  /** The small line at the end (`.alt`), e.g. "Own an asset? Tokenize it on Equiteez". */
+  alt?: ReactNode;
+  /** Anything else under the text, usually the sign-up form (REmailSignup). */
+  children?: ReactNode;
   className?: string;
-  description: string;
-  heading: string | string[];
-  id?: string;
-  primaryAction: RMarketingCtaAction;
-  secondaryAction?: RMarketingCtaAction;
+  /** The intro paragraph (`.lede`). */
+  description: ReactNode;
+  heading: ReactNode;
+  /** `#early-access`, `#join`, `#talk`... */
+  id: string;
+  /** Background photo, dotted and faded in once near the viewport. */
+  image?: string;
 };
 
-function isAnchorAction(
-  action: RMarketingCtaAction
-): action is RMarketingCtaAnchorAction {
-  return "href" in action;
-}
-
-function RMarketingCtaButton({ action }: { action: RMarketingCtaAction }) {
-  const iconRight =
-    action.iconRight === undefined ? (
-      <RIcon aria-hidden name="arrow-long-right" />
-    ) : (
-      action.iconRight
-    );
-
-  if (!isAnchorAction(action)) {
-    return (
-      <RButton
-        as="link"
-        disabled={action.disabled}
-        iconRight={iconRight}
-        to={action.to}
-        tone={action.tone ?? "black"}
-        variant={action.variant ?? "primary"}
-      >
-        {action.label}
-      </RButton>
-    );
-  }
-
-  return (
-    <RButton
-      as="a"
-      disabled={action.disabled}
-      href={action.href}
-      iconRight={iconRight}
-      rel={action.rel}
-      target={action.target}
-      tone={action.tone ?? "black"}
-      variant={action.variant ?? "primary"}
-    >
-      {action.label}
-    </RButton>
-  );
-}
-
+/**
+ * The closing call to action every page ends with (`section.tcta`, styles in
+ * app/styles/index.css and phone.css): a big heading on the left; the text,
+ * then a sign-up form and/or pills, then an optional small line on the right.
+ * Home early access, Affiliates and Security "join", Tokenize "talk to us",
+ * About's closing links.
+ */
 export function RMarketingCtaSection({
+  actions,
+  alt,
+  children,
   className,
   description,
   heading,
   id,
-  primaryAction,
-  secondaryAction,
+  image,
 }: RMarketingCtaSectionProps) {
+  const headingId = useId();
+
   return (
-    <section className={clsx(styles.section, className)} id={id}>
-      <div className={styles.shell}>
-        <Reveal className={styles.header}>
-          <RSectionHeader
-            align="center"
-            description={description}
-            heading={heading}
-          />
-        </Reveal>
-        <Reveal className={styles.actions} delay={0.05}>
-          <RMarketingCtaButton action={primaryAction} />
-          {secondaryAction ? (
-            <RMarketingCtaButton action={secondaryAction} />
+    <section
+      aria-labelledby={headingId}
+      className={clsx("tcta", className)}
+      id={id}
+    >
+      <div aria-hidden="true" className="bg">
+        {image ? <RPhoto alt="" lazy src={image} /> : null}
+      </div>
+      <div className="w in">
+        <h2 id={headingId}>{heading}</h2>
+        <div>
+          <p className="lede">{description}</p>
+          {children}
+          {actions?.length ? (
+            <div className="acts">
+              {actions.map((action) => (
+                <CustomLink
+                  className={clsx("pill", action.variant ?? "light")}
+                  data-popup={action.popup}
+                  key={action.label}
+                  to={action.href}
+                >
+                  {action.label}
+                </CustomLink>
+              ))}
+            </div>
           ) : null}
-        </Reveal>
+          {alt ? <p className="alt">{alt}</p> : null}
+        </div>
       </div>
     </section>
   );

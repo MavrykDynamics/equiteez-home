@@ -74,6 +74,10 @@
   .phero {
     padding: 0 !important;
   }
+  /* RPageHero (About, Risk): a plain reading hero below the header */
+  .phero.page-hero {
+    padding: 92px 0 44px !important;
+  }
   /* dock */
   .mbar {
     display: flex;

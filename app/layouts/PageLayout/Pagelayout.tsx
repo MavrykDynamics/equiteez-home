@@ -6,7 +6,7 @@ import { RPhoneDock, type RPhoneConfig } from "~/layouts/RPhoneDock";
 
 import { SiteMenuProvider } from "./siteMenu";
 
-/** Default target of the "Join waitlist" pills: the home page's sign-up. */
+/** No-JS fallback of the "Join waitlist" pills: the home page's sign-up. */
 const DEFAULT_WAITLIST_HREF = "/#early-access";
 
 export type PageLayoutProps = {
@@ -19,16 +19,18 @@ export type PageLayoutProps = {
   /** The page's phone layer: dock button, section names, swipe rows. */
   phone?: RPhoneConfig;
   /**
-   * Target of every "Join waitlist" pill (header, side menu, default dock
-   * button): `#early-access` on Home, `/#early-access` on Tokenize, `#join` on
+   * Where every "Join waitlist" pill (header, side menu, default dock button)
+   * goes without JavaScript; with it they open the sign-up popup.
+   * `#early-access` on Home, `/#early-access` on Tokenize, `#join` on
    * Affiliates and Security. Defaults to the home page's sign-up.
    */
   waitlistHref?: string;
 };
 
 /**
- * Page shell used by every page: header (with its side menu), `<main>`,
- * footer and the phone dock.
+ * Page shell used by every page: a "Skip to content" link, the header (with
+ * its side menu), `<main id="main">`, the footer and the phone dock. The
+ * cookie banner and popups are site-wide and live in root.tsx.
  */
 const PageLayout = ({
   children,
@@ -38,8 +40,13 @@ const PageLayout = ({
   waitlistHref = DEFAULT_WAITLIST_HREF,
 }: PageLayoutProps) => (
   <SiteMenuProvider>
+    <a className="skip" href="#main">
+      Skip to content
+    </a>
     <RHeader solid={headerSolid} waitlistHref={waitlistHref} />
-    <main className={mainClassName}>{children}</main>
+    <main className={mainClassName} id="main" tabIndex={-1}>
+      {children}
+    </main>
     <RFooter />
     <RPhoneDock config={phone} waitlistHref={waitlistHref} />
   </SiteMenuProvider>

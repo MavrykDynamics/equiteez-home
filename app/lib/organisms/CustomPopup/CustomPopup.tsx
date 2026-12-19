@@ -1,68 +1,89 @@
-import React, { FC } from 'react';
+import clsx from "clsx";
+import { useEffect, useRef, type ReactNode } from "react";
 
-import Modal from 'react-modal';
-
-import clsx from 'clsx';
-
-import { useAppContext } from '~/providers/AppProvider/AppProvider';
-
-import './animations.css';
-import { onAfterClose, onAfterOpen } from './utils';
-import { twMerge } from '~/lib/utils/tw-merge';
-
-const popupAnimation = {
-  left: 'slidePopupLeft',
-  right: 'slidePopupRight',
-  center: 'zoomPopup',
+export type CustomPopupProps = {
+  children: ReactNode;
+  /** Classes on the `<dialog>`, e.g. "pop" (the design's popup) plus a variant. */
+  className?: string;
+  /** Label of the X button. */
+  closeLabel?: string;
+  /** Whether the popup is open. */
+  isOpen: boolean;
+  /** Id of the popup's heading (`aria-labelledby`). */
+  labelledBy: string;
+  /** Called on the X, Escape or a click on the backdrop. */
+  onClose: () => void;
 };
 
-export const DEFAULT_POPUP_ANIMATION_DELAY = 200;
+/**
+ * The site's popup shell: a native modal `<dialog>` (focus is trapped and the
+ * page behind is inert), styled by the design's `.pop` rules in
+ * app/styles/index.css. Closes on the X button (`.x`), Escape or a backdrop
+ * click, and gives focus back to whatever opened it.
+ */
+const CustomPopup = ({
+  children,
+  className,
+  closeLabel = "Close",
+  isOpen,
+  labelledBy,
+  onClose,
+}: CustomPopupProps) => {
+  const dialogRef = useRef<HTMLDialogElement>(null);
 
-export type CustomPopupContentPositionType = 'left' | 'center' | 'right';
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (!dialog || !isOpen) return;
 
-export type CustomPopupProps = Modal.Props &
-  React.PropsWithChildren & {
-    contentPosition?: CustomPopupContentPositionType;
-  };
+    const opener =
+      document.activeElement instanceof HTMLElement
+        ? document.activeElement
+        : null;
+    if (!dialog.open) dialog.showModal();
 
-const CustomPopup: FC<CustomPopupProps> = (props) => {
-  const {
-    className,
-    overlayClassName,
-    contentPosition = 'center',
-    portalClassName,
-    ...restProps
-  } = props;
-
-  const { IS_WEB } = useAppContext();
+    return () => {
+      if (dialog.open) dialog.close();
+      if (opener?.isConnected) opener.focus({ preventScroll: true });
+    };
+  }, [isOpen]);
 
   return (
-    <Modal
-      {...restProps}
-      className={twMerge(
-        className,
-        'bg-white z-30 shadow-2xl p-8',
-        contentPosition === 'center' && 'rounded-3xl'
-      )}
-      appElement={IS_WEB ? document.getElementById('root')! : undefined}
-      closeTimeoutMS={DEFAULT_POPUP_ANIMATION_DELAY}
-      overlayClassName={clsx(
-        'fixed inset-0 z-30',
-        'bg-black bg-opacity-60',
-        contentPosition === 'center' && 'flex items-center justify-center',
-        contentPosition === 'left' && 'flex items-stretch justify-start',
-        contentPosition === 'right' && 'flex items-stretch justify-end',
-        overlayClassName
-      )}
-      portalClassName={clsx(portalClassName, popupAnimation[contentPosition])}
-      preventScroll
-      onAfterOpen={() => {
-        onAfterOpen();
+    // Clicks on the backdrop land on the dialog itself. Keyboard users close
+    // it with Escape (onCancel) or the X button.
+    // eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-noninteractive-element-interactions
+    <dialog
+      aria-labelledby={labelledBy}
+      className={clsx(className)}
+      onCancel={(event) => {
+        event.preventDefault();
+        onClose();
       }}
-      onAfterClose={() => {
-        onAfterClose();
+      onClick={(event) => {
+        if (event.target === event.currentTarget) onClose();
       }}
-    />
+      ref={dialogRef}
+    >
+      {isOpen ? (
+        <>
+          <button
+            aria-label={closeLabel}
+            className="x"
+            onClick={onClose}
+            type="button"
+          >
+            <svg aria-hidden="true" viewBox="0 0 14 14">
+              <path
+                d="M2 2l10 10M12 2L2 12"
+                stroke="currentColor"
+                strokeLinecap="round"
+                strokeWidth="1.8"
+              />
+            </svg>
+          </button>
+          {children}
+        </>
+      ) : null}
+    </dialog>
   );
 };
 

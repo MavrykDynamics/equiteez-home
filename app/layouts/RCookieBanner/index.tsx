@@ -1,0 +1,1 @@
+export { RCookieBanner } from "./RCookieBanner";

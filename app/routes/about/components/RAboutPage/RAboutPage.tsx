@@ -1,13 +1,7 @@
 import clsx from "clsx";
 import type { ComponentType, SVGProps } from "react";
 
-import {
-  EQUITEEZ_APP_URL,
-  EQUITEEZ_CONTACT_PATH,
-  EXTERNAL_LINK_REL,
-  IS_EQUITEEZ_APP_LAUNCH_DISABLED,
-  NEW_TAB_TARGET,
-} from "~/consts/links";
+import { EQUITEEZ_APP_URL, EQUITEEZ_CONTACT_PATH } from "~/consts/links";
 import { Container } from "~/lib/atoms/Container";
 import { RCard } from "~/lib/atoms/RCard";
 import { Reveal } from "~/lib/atoms/Reveal";
@@ -18,6 +12,7 @@ import {
   RMarketingCtaSection,
   type RMarketingCtaAction,
 } from "~/templates/RMarketingCtaSection";
+import { RPageHero } from "~/templates/RPageHero";
 
 import EarthIcon from "app/icons/earth.svg?react";
 import LockIcon from "app/icons/lock.svg?react";
@@ -52,21 +47,10 @@ type StatementCard = {
   tone: "black" | "green";
 };
 
-const aboutCtaPrimaryAction = {
-  href: EQUITEEZ_CONTACT_PATH,
-  label: "Get In Touch",
-} satisfies RMarketingCtaAction;
-
-const aboutCtaSecondaryAction = {
-  disabled: IS_EQUITEEZ_APP_LAUNCH_DISABLED,
-  iconRight: null,
-  label: "Launch App",
-  href: EQUITEEZ_APP_URL,
-  rel: EXTERNAL_LINK_REL,
-  target: NEW_TAB_TARGET,
-
-  variant: "secondary",
-} satisfies RMarketingCtaAction;
+const aboutCtaActions: RMarketingCtaAction[] = [
+  { href: EQUITEEZ_CONTACT_PATH, label: "Get In Touch", popup: "contact" },
+  { href: EQUITEEZ_APP_URL, label: "Launch App", variant: "out" },
+];
 
 const ABOUT_FEATURE_ICON_COLOR = "var(--r-color-accent-green-500)";
 
@@ -165,29 +149,12 @@ const statementCards: StatementCard[] = [
 
 function RAboutHeroSection() {
   return (
-    <section className={clsx(styles.section, styles.heroSection)} id="about">
-      <div className={styles.sectionShell}>
-        <Reveal className={styles.heroHeader}>
-          <p className={styles.eyebrow}>About Equiteez</p>
-          <div className={styles.heroCopyGrid}>
-            <h1 className={styles.heroTitle}>
-              The <span>Institutional</span> Standard for Asset Tokenization
-            </h1>
-            <div className={styles.heroDescription}>
-              <p>
-                Equiteez is a digital marketplace and infrastructure for
-                investing in tokenized Real-World Assets (RWA).
-              </p>
-              <p>
-                We bridge the gap between institutional-grade opportunities and
-                global investors by fractionalizing high-value,
-                income-generating assets into compliant digital assets.
-              </p>
-            </div>
-          </div>
-        </Reveal>
-      </div>
-    </section>
+    <RPageHero
+      heading="The Institutional Standard for Asset Tokenization"
+      id="about"
+      sub="Equiteez is a digital marketplace and infrastructure for investing in tokenized Real-World Assets (RWA). We bridge the gap between institutional-grade opportunities and global investors by fractionalizing high-value, income-generating assets into compliant digital assets."
+      tag="About Equiteez"
+    />
   );
 }
 
@@ -381,8 +348,7 @@ export function RAboutPage() {
             description="Investors, issuers, and partners building the next era of capital markets."
             heading="Build With Us."
             id="contact"
-            primaryAction={aboutCtaPrimaryAction}
-            secondaryAction={aboutCtaSecondaryAction}
+            actions={aboutCtaActions}
           />
         </Container>
       </div>

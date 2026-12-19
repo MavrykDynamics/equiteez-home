@@ -3,8 +3,11 @@ import { useEffect, useRef, useState } from "react";
 
 import { CustomLink } from "~/a11y/CustomLink";
 import { useSiteMenu } from "~/layouts/PageLayout/siteMenu";
+import { usePopup, type SignupMode } from "~/layouts/RPopups";
 import { Hamburger } from "~/lib/atoms/Hamburger/Hamburger";
 import { PHONE_QUERY } from "~/lib/ui/hooks/useMediaQuery";
+import { useHasSignedUp } from "~/lib/utils/signupMemory";
+import { useConsent } from "~/providers/ConsentProvider/ConsentProvider";
 
 import {
   attachSwipeRow,
@@ -26,8 +29,16 @@ export type RPhoneDockState = {
  * render re-runs the setup).
  */
 export type RPhoneConfig = {
-  /** The dock's main button: [label, href]. Defaults to "Join waitlist" and the page's waitlist target. */
+  /**
+   * The dock's main button: [label, href]. Defaults to "Join waitlist", which
+   * opens the sign-up popup (the page's waitlist target is the no-JS fallback).
+   */
   cta?: readonly [label: string, href: string];
+  /**
+   * The sign-up popup a custom `cta` opens instead of following its link
+   * (Affiliates: "affiliate"). Leave out for a plain link (Tokenize "Book a call").
+   */
+  ctaPopup?: SignupMode;
   /** Sections the dock names and counts, in page order: [element, label]. */
   names?: ReadonlyArray<readonly [RPhoneTarget, string]>;
   /** Grids that become horizontal swipe rows with dots at 760px and below. */
@@ -71,7 +82,9 @@ export type RPhoneDockProps = {
  * The 64px bar fixed to the bottom of phone screens (`.mbar`, styles in
  * app/styles/phone.css): current section name, "n of N", a progress line,
  * the page's main button and a menu button. It shows once the visitor is
- * about a third into the hero and hides while a text field has focus. It also
+ * about a third into the hero and hides while a text field has focus, while
+ * the menu, a popup or the cookie banner is open. Its sign-up button opens
+ * the sign-up popup and goes away once the visitor has signed up. It also
  * applies the page's swipe rows. Hidden above 760px by CSS.
  */
 export function RPhoneDock({
@@ -79,6 +92,9 @@ export function RPhoneDock({
   waitlistHref,
 }: RPhoneDockProps) {
   const menu = useSiteMenu();
+  const popup = usePopup();
+  const { isBannerOpen } = useConsent();
+  const hasSignedUp = useHasSignedUp();
   const [view, setView] = useState<DockView>(HIDDEN_VIEW);
   // Callbacks are read through a ref so a page passing new functions does not re-run the setup.
   const configRef = useRef(config);
@@ -176,17 +192,21 @@ export function RPhoneDock({
   }, [config]);
 
   const [ctaLabel, ctaHref] = config.cta ?? ["Join waitlist", waitlistHref];
+  const ctaPopup = config.cta ? config.ctaPopup : "early";
+  const isShown = view.show && !menu.isOpen && !popup && !isBannerOpen;
 
   return (
-    <div className={clsx("mbar", view.show && "show")} id="mbar">
+    <div className={clsx("mbar", isShown && "show")} id="mbar">
       <span className="mprog" style={{ width: `${view.progress}%` }} />
       <p>
         <b>{view.label}</b>
         <span>{view.count}</span>
       </p>
-      <CustomLink className="pill" to={ctaHref}>
-        {ctaLabel}
-      </CustomLink>
+      {ctaPopup && hasSignedUp ? null : (
+        <CustomLink className="pill" data-popup={ctaPopup} to={ctaHref}>
+          {ctaLabel}
+        </CustomLink>
+      )}
       <Hamburger
         aria-controls="menu"
         aria-haspopup="dialog"

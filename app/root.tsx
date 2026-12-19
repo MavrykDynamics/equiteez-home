@@ -5,13 +5,23 @@ import {
   Outlet,
   Scripts,
   ScrollRestoration,
+  useMatches,
   useRouteError,
   useRouteLoaderData,
 } from "@remix-run/react";
-import { json, type LinksFunction } from "@remix-run/cloudflare";
-import { useEffect } from "react";
+import {
+  json,
+  type LinksFunction,
+  type LoaderFunctionArgs,
+} from "@remix-run/cloudflare";
 import stylesheet from "~/styles/index.css?url";
 import phoneStylesheet from "~/styles/phone.css?url";
+import { RCookieBanner } from "./layouts/RCookieBanner";
+import { RPopups } from "./layouts/RPopups";
+import { parseConsent } from "./lib/utils/consent";
+import { useNonce } from "./lib/utils/nonce";
+import { jsonLdFromMatches, serializeJsonLd } from "./lib/utils/pageMeta";
+import { ConsentProvider } from "./providers/ConsentProvider/ConsentProvider";
 import ToasterProvider from "./providers/ToasterProvider/toaster.provider";
 import { ToasterMessages } from "./providers/ToasterProvider/components/ToasterMessages";
 import { ErrorPageTemp } from "./templates/ErrorPageTemp/ErrorPageTemp";
@@ -36,33 +46,51 @@ export const links: LinksFunction = () => [
   { rel: "stylesheet", href: stylesheet },
 ];
 
-export const loader = async () => {
+/**
+ * The visitor's cookie choice (so the banner is server-rendered only when
+ * there is none) and the GTM container. The container comes from the
+ * Cloudflare runtime vars, which set it for production only (wrangler.toml),
+ * so previews and local dev never load GTM.
+ */
+export const loader = async ({ context, request }: LoaderFunctionArgs) => {
+  const runtimeEnv = context.cloudflare?.env as
+    | Record<string, unknown>
+    | undefined;
+  const runtimeGtmId = runtimeEnv?.GOOGLE_TAG_MANAGER_ID;
+
   return json({
-    googleTagManagerId: process.env.GOOGLE_TAG_MANAGER_ID ?? null,
+    consent: parseConsent(request.headers.get("Cookie")),
+    googleTagManagerId:
+      typeof runtimeGtmId === "string" && runtimeGtmId ? runtimeGtmId : null,
   });
 };
+
+/** The page's structured data (pageMeta), with `<` escaped. */
+function JsonLdScripts() {
+  const jsonLd = jsonLdFromMatches(useMatches());
+
+  return (
+    <>
+      {jsonLd.map((block) => {
+        const json = serializeJsonLd(block);
+        return (
+          <script
+            dangerouslySetInnerHTML={{ __html: json }}
+            key={json}
+            type="application/ld+json"
+          />
+        );
+      })}
+    </>
+  );
+}
 
 export function Layout({ children }: { children: React.ReactNode }) {
   // useRouteLoaderData (not useLoaderData): Layout also wraps the error
   // boundary, where useLoaderData throws.
-  const { googleTagManagerId } =
+  const { consent = null, googleTagManagerId = null } =
     useRouteLoaderData<typeof loader>("root") ?? {};
-
-  // The stock GTM snippet inserts a <script> before the first <script> in the
-  // document. Running it before hydration shifts the DOM React is hydrating, so
-  // it is injected verbatim only after hydration.
-  useEffect(() => {
-    if (!googleTagManagerId || document.getElementById("gtm-script")) return;
-
-    const script = document.createElement("script");
-    script.id = "gtm-script";
-    script.innerHTML = `(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
-      new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
-      j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
-      'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
-      })(window,document,'script','dataLayer',${JSON.stringify(googleTagManagerId)});`;
-    document.head.appendChild(script);
-  }, [googleTagManagerId]);
+  const nonce = useNonce();
 
   return (
     <html lang="en">
@@ -70,6 +98,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <Meta />
+        <JsonLdScripts />
         <Links />
         {/* The shared phone layer goes after every route stylesheet so phone
             overrides always win over page styles, as in the design. */}
@@ -77,24 +106,14 @@ export function Layout({ children }: { children: React.ReactNode }) {
       </head>
 
       <body>
-        {googleTagManagerId && (
-          <noscript>
-            <iframe
-              src={`https://www.googletagmanager.com/ns.html?id=${googleTagManagerId}`}
-              height="0"
-              width="0"
-              style={{ display: "none", visibility: "hidden" }}
-              title="Google Tag Manager"
-            />
-          </noscript>
-        )}
         <div id="root">
-          <ToasterProvider
-            maintance={process.env.REACT_APP_MAINTANCE_MODE === "on"}
-          >
-            {/* <AppProvider> */}
-            {/* <ApolloProvider> */}
-            {/* <DipdupProvider>
+          <ConsentProvider gtmId={googleTagManagerId} initialConsent={consent}>
+            <ToasterProvider
+              maintance={process.env.REACT_APP_MAINTANCE_MODE === "on"}
+            >
+              {/* <AppProvider> */}
+              {/* <ApolloProvider> */}
+              {/* <DipdupProvider>
                   <CurrencyProvider
                     fiatToTezos={fiatToTezos}
                     usdToToken={usdToToken}
@@ -105,20 +124,23 @@ export function Layout({ children }: { children: React.ReactNode }) {
                     >
                       <MarketsProvider>
                         <DexProvider> */}
-            {/* <AppGlobalLoader>{children}</AppGlobalLoader> */}
-            {children}
-            {/* </DexProvider>
+              {/* <AppGlobalLoader>{children}</AppGlobalLoader> */}
+              {children}
+              {/* </DexProvider>
                       </MarketsProvider>
                     </TokensProvider>
                   </CurrencyProvider> */}
-            {/* </DipdupProvider> */}
-            {/* </ApolloProvider> */}
-            {/* </AppProvider> */}
-            <ToasterMessages />
-          </ToasterProvider>
+              {/* </DipdupProvider> */}
+              {/* </ApolloProvider> */}
+              {/* </AppProvider> */}
+              <ToasterMessages />
+            </ToasterProvider>
+            <RCookieBanner />
+            <RPopups />
+          </ConsentProvider>
         </div>
-        <ScrollRestoration />
-        <Scripts />
+        <ScrollRestoration nonce={nonce} />
+        <Scripts nonce={nonce} />
       </body>
     </html>
   );

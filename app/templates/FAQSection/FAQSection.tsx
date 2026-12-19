@@ -62,7 +62,11 @@ export function FAQSection({
           <h2 id={headingId}>{heading}</h2>
           <div className="ask">
             <p>Still have a question?</p>
-            <a className="pill" href={EQUITEEZ_CONTACT_PATH}>
+            <a
+              className="pill"
+              data-popup="contact"
+              href={EQUITEEZ_CONTACT_PATH}
+            >
               Contact us
             </a>
             <p className="fine" style={{ margin: "10px 0 0" }}>

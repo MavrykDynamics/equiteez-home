@@ -4,10 +4,17 @@
  * For more information, see https://remix.run/file-conventions/entry.server
  */
 
-import type { AppLoadContext, EntryContext } from '@remix-run/cloudflare';
-import { RemixServer } from '@remix-run/react';
-import { isbot } from 'isbot';
-import { renderToReadableStream } from 'react-dom/server';
+import type { AppLoadContext, EntryContext } from "@remix-run/cloudflare";
+import { RemixServer } from "@remix-run/react";
+import { isbot } from "isbot";
+import { renderToReadableStream } from "react-dom/server";
+
+import { NonceContext } from "~/lib/utils/nonce";
+import {
+  contentSecurityPolicy,
+  createNonce,
+  SECURITY_HEADERS,
+} from "~/lib/utils/securityHeaders";
 
 export default async function handleRequest(
   request: Request,
@@ -19,9 +26,15 @@ export default async function handleRequest(
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   loadContext: AppLoadContext
 ) {
+  // One nonce per response, for Remix's inline scripts (root.tsx reads it).
+  const nonce = createNonce();
+
   const body = await renderToReadableStream(
-    <RemixServer context={remixContext} url={request.url} />,
+    <NonceContext.Provider value={nonce}>
+      <RemixServer context={remixContext} nonce={nonce} url={request.url} />
+    </NonceContext.Provider>,
     {
+      nonce,
       signal: request.signal,
       onError(error: unknown) {
         // Log streaming rendering errors from inside the shell
@@ -31,11 +44,19 @@ export default async function handleRequest(
     }
   );
 
-  if (isbot(request.headers.get('user-agent') || '')) {
+  if (isbot(request.headers.get("user-agent") || "")) {
     await body.allReady;
   }
 
-  responseHeaders.set('Content-Type', 'text/html');
+  responseHeaders.set("Content-Type", "text/html");
+  for (const [name, value] of Object.entries(SECURITY_HEADERS)) {
+    responseHeaders.set(name, value);
+  }
+  responseHeaders.set(
+    "Content-Security-Policy-Report-Only",
+    contentSecurityPolicy(nonce)
+  );
+
   return new Response(body, {
     headers: responseHeaders,
     status: responseStatusCode,

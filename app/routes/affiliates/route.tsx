@@ -14,7 +14,10 @@ export const meta: MetaFunction = () => [
 
 // The page's sections, swipe rows and dock section names are added when the
 // page is built.
-const phone: RPhoneConfig = { cta: ["Get your link", "#join"] };
+const phone: RPhoneConfig = {
+  cta: ["Get your link", "#join"],
+  ctaPopup: "affiliate",
+};
 
 export default function Affiliates() {
   return <PageLayout phone={phone} waitlistHref="#join" />;
