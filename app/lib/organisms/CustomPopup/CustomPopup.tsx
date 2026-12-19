@@ -1,7 +1,7 @@
 import clsx from "clsx";
-import { useEffect, useRef, type ReactNode } from "react";
+import type { ReactNode } from "react";
 
-import { isBackdropClick, markBackdropPress } from "~/lib/utils/dialogBackdrop";
+import { useModalDialog } from "~/lib/ui/hooks/useModalDialog";
 
 export type CustomPopupProps = {
   children: ReactNode;
@@ -31,40 +31,14 @@ const CustomPopup = ({
   labelledBy,
   onClose,
 }: CustomPopupProps) => {
-  const dialogRef = useRef<HTMLDialogElement>(null);
-
-  useEffect(() => {
-    const dialog = dialogRef.current;
-    if (!dialog || !isOpen) return;
-
-    const opener =
-      document.activeElement instanceof HTMLElement
-        ? document.activeElement
-        : null;
-    if (!dialog.open) dialog.showModal();
-
-    return () => {
-      if (dialog.open) dialog.close();
-      if (opener?.isConnected) opener.focus({ preventScroll: true });
-    };
-  }, [isOpen]);
+  const { dialogProps } = useModalDialog({ isOpen, onClose });
 
   return (
-    // Clicks on the backdrop land on the dialog itself. Keyboard users close
-    // it with Escape (onCancel) or the X button.
-    // eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-noninteractive-element-interactions
+    // Escape, a backdrop click and the X button close it (useModalDialog).
     <dialog
       aria-labelledby={labelledBy}
       className={clsx(className)}
-      onCancel={(event) => {
-        event.preventDefault();
-        onClose();
-      }}
-      onClick={(event) => {
-        if (isBackdropClick(event)) onClose();
-      }}
-      onPointerDown={markBackdropPress}
-      ref={dialogRef}
+      {...dialogProps}
     >
       {isOpen ? (
         <>

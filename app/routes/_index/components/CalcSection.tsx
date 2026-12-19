@@ -13,8 +13,8 @@ import { useImperativeSection } from "~/hooks/useImperativeSection";
 import { RSwitch } from "~/lib/atoms/RSwitch";
 import { RSlider } from "~/lib/organisms/RSlider";
 import { RTabSwitcher } from "~/lib/organisms/RTabSwitcher/RTabSwitcher";
-import { useIsPhone } from "~/lib/ui/hooks/useMediaQuery";
-import { isBackdropClick, markBackdropPress } from "~/lib/utils/dialogBackdrop";
+import { prefersReducedMotion, useIsPhone } from "~/lib/ui/hooks/useMediaQuery";
+import { useModalDialog } from "~/lib/ui/hooks/useModalDialog";
 
 import {
   CALC_ASSETS,
@@ -203,7 +203,6 @@ const growthOf = (a: CalcAsset) => CALC_ASSETS[a].g;
  */
 export const CalcSection = memo(function CalcSection() {
   const ref = useRef<HTMLElement>(null);
-  const dialogRef = useRef<HTMLDialogElement>(null);
   const isPhone = useIsPhone();
   const [input, setInput] = useState<CalcInput>(CALC_DEFAULTS);
   const [startT, setStartT] = useState(() =>
@@ -213,9 +212,32 @@ export const CalcSection = memo(function CalcSection() {
     toSlider(SCALES.m, CALC_DEFAULTS.monthly)
   );
   const [scrub, setScrub] = useState<number | null>(null);
-  const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [phoneStep, setPhoneStep] = useState(0);
   const [countUp, setCountUp] = useState<number | null>(null);
+  const [isCalcOpen, setIsCalcOpen] = useState(false);
+  /** The button the calculator grows out of. */
+  const originRef = useRef<HTMLElement | null>(null);
+  const closeCalc = () => {
+    setCountUp(null);
+    setIsCalcOpen(false);
+  };
+  // Grows out of the button that opened it; fades out with "closing".
+  const {
+    dialogProps,
+    isShown: isDialogOpen,
+    ref: dialogRef,
+  } = useModalDialog({
+    closeMs: 230,
+    isOpen: isCalcOpen,
+    onClose: closeCalc,
+    onShow: (dialog) => {
+      const b = originRef.current?.getBoundingClientRect();
+      if (!b) return;
+      const d = dialog.getBoundingClientRect();
+      dialog.style.setProperty("--ox", `${b.left + b.width / 2 - d.left}px`);
+      dialog.style.setProperty("--oy", `${b.top + b.height / 2 - d.top}px`);
+    },
+  });
   const [announcement, setAnnouncement] = useState<Announcement | null>(null);
 
   const result = useMemo(() => simulate(input), [input]);
@@ -287,7 +309,7 @@ export const CalcSection = memo(function CalcSection() {
       });
     }, 700);
     return () => window.clearTimeout(timer);
-  }, [base.lead, result]);
+  }, [base.lead, dialogRef, result]);
 
   let shown = base;
   if (point && scrub != null) {
@@ -338,33 +360,11 @@ export const CalcSection = memo(function CalcSection() {
   }, [countUp == null]);
 
   const openCalc = (button: HTMLElement) => {
-    const dialog = dialogRef.current;
-    if (!dialog || dialog.open) return;
-    const b = button.getBoundingClientRect();
-    dialog.classList.remove("closing");
-    dialog.showModal();
-    const d = dialog.getBoundingClientRect();
-    dialog.style.setProperty("--ox", `${b.left + b.width / 2 - d.left}px`);
-    dialog.style.setProperty("--oy", `${b.top + b.height / 2 - d.top}px`);
-    setIsDialogOpen(true);
+    if (isDialogOpen) return;
+    originRef.current = button;
+    setIsCalcOpen(true);
     setScrub(null);
-    if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      setCountUp(0);
-    }
-  };
-  const closeCalc = () => {
-    const dialog = dialogRef.current;
-    if (!dialog?.open || dialog.classList.contains("closing")) return;
-    setCountUp(null);
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      dialog.close();
-      return;
-    }
-    dialog.classList.add("closing");
-    window.setTimeout(() => {
-      dialog.close();
-      dialog.classList.remove("closing");
-    }, 230);
+    if (!prefersReducedMotion()) setCountUp(0);
   };
   /* the words of the sentence open the calculator once the answer shows */
   const openFromSentence = (event: ReactMouseEvent<HTMLButtonElement>) => {
@@ -637,25 +637,13 @@ export const CalcSection = memo(function CalcSection() {
           {announcement && !announcement.inDialog ? announcement.text : null}
         </p>
       </section>
-      {/* Clicks on the backdrop land on the dialog itself; Escape closes it too. */}
-      {/* eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-noninteractive-element-interactions */}
+      {/* Escape, a backdrop click and the X button close it (useModalDialog). */}
       <dialog
         aria-labelledby="calc-h"
-        className="kalc"
+        className={isDialogOpen && !isCalcOpen ? "kalc closing" : "kalc"}
         id="kalc"
-        onCancel={(event) => {
-          event.preventDefault();
-          closeCalc();
-        }}
-        onClick={(event) => {
-          if (isBackdropClick(event)) closeCalc();
-        }}
-        onClose={() => {
-          setIsDialogOpen(false);
-          setScrub(null);
-        }}
-        onPointerDown={markBackdropPress}
-        ref={dialogRef}
+        {...dialogProps}
+        onClose={() => setScrub(null)}
       >
         <div className="kin">
           <h2 id="calc-h">Calculator</h2>

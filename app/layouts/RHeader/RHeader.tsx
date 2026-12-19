@@ -10,12 +10,9 @@ import {
 } from "~/consts/links";
 import { useSiteMenu } from "~/layouts/PageLayout/siteMenu";
 import { Hamburger } from "~/lib/atoms/Hamburger/Hamburger";
-import { isBackdropClick, markBackdropPress } from "~/lib/utils/dialogBackdrop";
 import { RLogo } from "~/lib/atoms/RLogo";
-import {
-  prefersReducedMotion,
-  useIsomorphicLayoutEffect,
-} from "~/lib/ui/hooks/useMediaQuery";
+import { useIsomorphicLayoutEffect } from "~/lib/ui/hooks/useMediaQuery";
+import { useModalDialog } from "~/lib/ui/hooks/useModalDialog";
 
 import styles from "./RHeader.module.css";
 
@@ -210,30 +207,13 @@ function SideMenu({
   waitlistHref,
 }: Required<Pick<RHeaderProps, "navItems" | "waitlistHref">>) {
   const { isOpen, setIsOpen } = useSiteMenu();
-  const dialogRef = useRef<HTMLDialogElement>(null);
-  const [isIn, setIsIn] = useState(false);
   const close = () => setIsOpen(false);
-
-  // Open: show the modal, then add the "in" class on the next frame so it
-  // slides in. Close: drop it, then close the dialog once the slide-out ran.
-  useEffect(() => {
-    const dialog = dialogRef.current;
-    if (!dialog) return;
-
-    if (isOpen) {
-      if (!dialog.open) dialog.showModal();
-      const frame = requestAnimationFrame(() => setIsIn(true));
-      return () => cancelAnimationFrame(frame);
-    }
-
-    setIsIn(false);
-    if (!dialog.open) return;
-    const timer = window.setTimeout(
-      () => dialog.open && dialog.close(),
-      prefersReducedMotion() ? 0 : MENU_CLOSE_MS
-    );
-    return () => window.clearTimeout(timer);
-  }, [isOpen]);
+  // Slides in with the "in" class; closes once the slide-out ran.
+  const { dialogProps, isIn } = useModalDialog({
+    closeMs: MENU_CLOSE_MS,
+    isOpen,
+    onClose: close,
+  });
 
   useEffect(() => {
     if (!isOpen) return;
@@ -253,17 +233,11 @@ function SideMenu({
       aria-label="Menu"
       className={clsx(styles.menu, isIn && styles.in)}
       id="menu"
-      onCancel={(event) => {
-        // Escape: run the animated close instead of the instant native one.
-        event.preventDefault();
-        close();
-      }}
+      {...dialogProps}
       onClick={(event) => {
-        const target = event.target as Element;
-        if (isBackdropClick(event) || target.closest("a")) close();
+        dialogProps.onClick(event);
+        if ((event.target as Element).closest("a")) close();
       }}
-      onPointerDown={markBackdropPress}
-      ref={dialogRef}
     >
       <div className={styles.mi}>
         <div className={styles.mt}>

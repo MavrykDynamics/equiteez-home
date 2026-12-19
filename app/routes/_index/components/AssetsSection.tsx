@@ -1,10 +1,10 @@
-import { memo, useEffect, useMemo, useRef, useState } from "react";
+import { memo, useMemo, useRef, useState } from "react";
 
 import { CustomLink } from "~/a11y/CustomLink";
 import { EQUITEEZ_APP_URL } from "~/consts/links";
 import { useImperativeSection } from "~/hooks/useImperativeSection";
 import { RTabSwitcher } from "~/lib/organisms/RTabSwitcher/RTabSwitcher";
-import { isBackdropClick, markBackdropPress } from "~/lib/utils/dialogBackdrop";
+import { useModalDialog } from "~/lib/ui/hooks/useModalDialog";
 
 import {
   ASSETS,
@@ -215,38 +215,19 @@ function ClassSheet({
   isOpen: boolean;
   onClose: () => void;
 }) {
-  const ref = useRef<HTMLDialogElement>(null);
-  const [isIn, setIsIn] = useState(false);
-
-  useEffect(() => {
-    const sheet = ref.current;
-    if (!sheet) return;
-    if (isOpen) {
-      if (!sheet.open) sheet.showModal();
-      const frame = requestAnimationFrame(() => setIsIn(true));
-      return () => cancelAnimationFrame(frame);
-    }
-    setIsIn(false);
-    const timer = window.setTimeout(() => sheet.open && sheet.close(), 350);
-    return () => window.clearTimeout(timer);
-  }, [isOpen]);
+  const { dialogProps, isIn } = useModalDialog({
+    closeMs: 350,
+    isOpen,
+    onClose,
+  });
 
   return (
-    // Clicks on the backdrop land on the dialog itself; Escape closes it too.
-    // eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-noninteractive-element-interactions
+    // Escape, a backdrop click and the X button close it (useModalDialog).
     <dialog
       aria-label="About this asset class"
       className={isIn ? "msheet in" : "msheet"}
       id="msheet"
-      onCancel={(event) => {
-        event.preventDefault();
-        onClose();
-      }}
-      onClick={(event) => {
-        if (isBackdropClick(event)) onClose();
-      }}
-      onPointerDown={markBackdropPress}
-      ref={ref}
+      {...dialogProps}
     >
       <button aria-label="Close" className="sx" onClick={onClose} type="button">
         ×
