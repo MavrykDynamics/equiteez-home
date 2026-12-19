@@ -32,9 +32,9 @@ export const PARTNER_URLS = {
 } as const;
 
 /**
- * Form endpoints. Both stay empty until launch: while a value is empty its form
+ * Form endpoints. All stay empty until launch: while a value is empty its form
  * runs in preview mode and only shows a "Preview build" line. When a URL is
- * set, the form POSTs JSON to it. No env vars, API routes or bot check yet.
+ * set, the form POSTs JSON to it. No env vars, API routes or server-side bot check yet.
  */
 
 /** Early access sign-ups (REmailSignup). POST body: `{ email }`. */
@@ -45,3 +45,6 @@ export const BOOK_ENDPOINT = "";
 
 /** "Let's talk" contact popup. POST body: `{ topic, name, email, message }`. */
 export const CONTACT_ENDPOINT = "";
+
+/** "Talk to our team" larger-investor popup on the home page. POST body: `{ name, email, amount }`. */
+export const INVESTOR_ENDPOINT = "";

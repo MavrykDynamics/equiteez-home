@@ -525,6 +525,14 @@ section {
   font-weight: 500;
   color: var(--green-t);
 }
+/* the hidden "Website" field on every lead form that only spam bots fill in (LeadBotTrap) */
+.bot-trap {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
 /* an empty message stays in the accessibility tree (so a new one is announced) but takes no space */
 .signup-msg:empty {
   position: absolute;

@@ -15,3 +15,4 @@ export {
   type RCountryCodeSelectProps,
 } from "./RCountryCodeSelect";
 export { PHONE_COUNTRIES, type PhoneCountry } from "./countryDialCodes";
+export { LeadBotTrap } from "./LeadBotTrap";

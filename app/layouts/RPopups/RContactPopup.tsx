@@ -7,8 +7,10 @@ import {
   EQUITEEZ_LINKEDIN_URL,
   EQUITEEZ_X_URL,
 } from "~/consts/links";
+import { LeadBotTrap } from "~/lib/molecules/RFormControls";
 import CustomPopup from "~/lib/organisms/CustomPopup/CustomPopup";
 import { EMAIL_PATTERN } from "~/lib/utils/email";
+import { isBotSubmission, LEAD_MESSAGES, submitLead } from "~/lib/utils/lead";
 
 import type { ContactTopic } from "./popupStore";
 
@@ -19,11 +21,7 @@ const TOPICS: ReadonlyArray<readonly [ContactTopic, string]> = [
   ["press", "Press and partnerships"],
 ];
 
-const MESSAGES = {
-  failed: "Something went wrong. Please try again.",
-  missing: "Add your name, a valid email and a message.",
-  preview: "Preview build: this form is not connected yet.",
-} as const;
+const MISSING_MESSAGE = "Add your name, a valid email and a message.";
 
 type Status = { isError: boolean; text: string } | null;
 type Field = "email" | "message" | "name";
@@ -53,6 +51,7 @@ export function RContactPopup({
   const onSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const data = new FormData(event.currentTarget);
+    if (isBotSubmission(data)) return;
     const name = String(data.get("name") ?? "").trim();
     const email = String(data.get("email") ?? "").trim();
     const message = String(data.get("message") ?? "").trim();
@@ -64,25 +63,19 @@ export function RContactPopup({
     };
     setInvalid(bad);
     if (bad.name || bad.email || bad.message) {
-      setStatus({ isError: true, text: MESSAGES.missing });
-      return;
-    }
-    if (!CONTACT_ENDPOINT) {
-      setStatus({ isError: false, text: MESSAGES.preview });
+      setStatus({ isError: true, text: MISSING_MESSAGE });
       return;
     }
 
-    try {
-      const response = await fetch(CONTACT_ENDPOINT, {
-        body: JSON.stringify({ email, message, name, topic }),
-        headers: { "content-type": "application/json" },
-        method: "POST",
-      });
-      if (response.ok) setIsSent(true);
-      else setStatus({ isError: true, text: MESSAGES.failed });
-    } catch {
-      setStatus({ isError: true, text: MESSAGES.failed });
-    }
+    const result = await submitLead(CONTACT_ENDPOINT, {
+      email,
+      message,
+      name,
+      topic,
+    });
+    if (result === "ok") setIsSent(true);
+    else
+      setStatus({ isError: result === "failed", text: LEAD_MESSAGES[result] });
   };
 
   return (
@@ -180,6 +173,7 @@ export function RContactPopup({
                   rows={4}
                 />
               </label>
+              <LeadBotTrap />
               <div className="send">
                 <button className="pill" type="submit">
                   Send message

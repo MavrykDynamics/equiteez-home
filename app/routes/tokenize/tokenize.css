@@ -191,13 +191,6 @@
   grid-template-columns: 1fr 1fr;
   gap: 12px;
 }
-:where(.page-tokenize) .hp {
-  position: absolute;
-  left: -9999px;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-}
 :where(.page-tokenize) .book .pill {
   width: 100%;
   min-height: 52px;

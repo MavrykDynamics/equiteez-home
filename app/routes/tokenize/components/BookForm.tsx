@@ -2,8 +2,10 @@ import clsx from "clsx";
 import { useState, type FormEvent } from "react";
 
 import { BOOK_ENDPOINT } from "~/consts/links";
+import { LeadBotTrap } from "~/lib/molecules/RFormControls";
 import { useHydrated } from "~/lib/ui/hooks/useHydrated";
 import { EMAIL_PATTERN } from "~/lib/utils/email";
+import { isBotSubmission, submitLead } from "~/lib/utils/lead";
 
 const ASSET_TYPES = [
   "Real estate",
@@ -48,7 +50,7 @@ type Note = { kind?: "err" | "ok"; text: string };
  * BOOK_ENDPOINT is empty it only shows the preview line; otherwise it POSTs
  * the fields as JSON. `method="post"` and no `action`: without JavaScript
  * nothing goes into a URL or to a third party, and the button stays disabled
- * until the page has hydrated. The hidden "Website" field
+ * until the page has hydrated. The hidden "Website" field (LeadBotTrap)
  * catches bots (a filled one is ignored).
  */
 export function BookForm() {
@@ -60,7 +62,7 @@ export function BookForm() {
     event.preventDefault();
     const form = event.currentTarget;
     const data = new FormData(form);
-    if (String(data.get("website") ?? "")) return;
+    if (isBotSubmission(data)) return;
 
     const value = (field: Field) => String(data.get(field) ?? "").trim();
     const nameOk = !!value("name");
@@ -73,25 +75,15 @@ export function BookForm() {
       form.querySelector<HTMLInputElement>(`[name="${bad}"]`)?.focus();
       return;
     }
-    if (!BOOK_ENDPOINT) {
-      setNote({ kind: "ok", text: MESSAGES.preview });
-      return;
-    }
-
-    try {
-      const response = await fetch(BOOK_ENDPOINT, {
-        body: JSON.stringify(Object.fromEntries(data)),
-        headers: { "content-type": "application/json" },
-        method: "POST",
-      });
-      setNote(
-        response.ok
-          ? { kind: "ok", text: MESSAGES.success }
-          : { kind: "err", text: MESSAGES.failed }
-      );
-    } catch {
-      setNote({ kind: "err", text: MESSAGES.failed });
-    }
+    const result = await submitLead(BOOK_ENDPOINT, Object.fromEntries(data));
+    setNote(
+      result === "failed"
+        ? { kind: "err", text: MESSAGES.failed }
+        : {
+            kind: "ok",
+            text: result === "ok" ? MESSAGES.success : MESSAGES.preview,
+          }
+    );
   };
 
   const clearInvalid = (field: Field) =>
@@ -156,10 +148,7 @@ export function BookForm() {
             </select>
           </label>
         </div>
-        <label aria-hidden="true" className="hp">
-          Website
-          <input autoComplete="off" name="website" tabIndex={-1} />
-        </label>
+        <LeadBotTrap />
         <button className="pill" disabled={!isHydrated} type="submit">
           Book a free call
         </button>

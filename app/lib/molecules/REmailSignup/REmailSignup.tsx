@@ -2,19 +2,27 @@ import clsx from "clsx";
 import { useRef, useState, type CSSProperties, type FormEvent } from "react";
 
 import { EARLY_ACCESS_ENDPOINT } from "~/consts/links";
-import { RTextControl } from "~/lib/molecules/RFormControls";
+import { LeadBotTrap, RTextControl } from "~/lib/molecules/RFormControls";
 import { useHydrated } from "~/lib/ui/hooks/useHydrated";
 import { EMAIL_PATTERN } from "~/lib/utils/email";
+import { isBotSubmission, LEAD_MESSAGES, submitLead } from "~/lib/utils/lead";
 import { rememberSignup } from "~/lib/utils/signupMemory";
 
 const ERROR_COLOR = "#ffb4a8";
 
 export const SIGNUP_MESSAGES = {
   failed: "That didn't go through. Please try again.",
-  invalid: "Enter a full email address, like name@company.com.",
+  invalid: LEAD_MESSAGES.invalidEmail,
   preview:
     "Preview build: this form is not connected to the early access list yet.",
   success: "You're on the list. We'll email you when the first assets open.",
+} as const;
+
+/** The line shown after a submit, by how it went. */
+const RESULT_MESSAGES = {
+  failed: SIGNUP_MESSAGES.failed,
+  ok: SIGNUP_MESSAGES.success,
+  preview: SIGNUP_MESSAGES.preview,
 } as const;
 
 export type REmailSignupProps = {
@@ -68,35 +76,22 @@ export function REmailSignup({
 
   const onSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    const email = inputRef.current?.value.trim() ?? "";
+    const data = new FormData(event.currentTarget);
+    if (isBotSubmission(data)) return;
+    const email = String(data.get("email") ?? "").trim();
 
     if (!EMAIL_PATTERN.test(email)) {
       setMessage({ isInvalid: true, text: SIGNUP_MESSAGES.invalid });
       inputRef.current?.focus();
       return;
     }
-    if (!endpoint) {
-      setMessage({ isInvalid: false, text: SIGNUP_MESSAGES.preview });
-      return;
-    }
 
-    try {
-      const response = await fetch(endpoint, {
-        body: JSON.stringify({ email }),
-        headers: { "content-type": "application/json" },
-        method: "POST",
-      });
-      setMessage({
-        isInvalid: false,
-        text: response.ok ? SIGNUP_MESSAGES.success : SIGNUP_MESSAGES.failed,
-      });
-      if (response.ok) {
-        formRef.current?.reset();
-        rememberSignup();
-        onSuccess?.(email);
-      }
-    } catch {
-      setMessage({ isInvalid: false, text: SIGNUP_MESSAGES.failed });
+    const result = await submitLead(endpoint, { email });
+    setMessage({ isInvalid: false, text: RESULT_MESSAGES[result] });
+    if (result === "ok") {
+      formRef.current?.reset();
+      rememberSignup();
+      onSuccess?.(email);
     }
   };
 
@@ -123,6 +118,7 @@ export function REmailSignup({
           type="email"
           variant="plain"
         />
+        <LeadBotTrap />
         <button
           className={submitClassName}
           disabled={!isHydrated}

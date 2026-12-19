@@ -1,62 +1,55 @@
 import { memo, useId, useState, type FormEvent } from "react";
 
 import { CustomLink } from "~/a11y/CustomLink";
-import { contactMailto } from "~/consts/links";
+import { contactMailto, INVESTOR_ENDPOINT } from "~/consts/links";
+import { LeadBotTrap } from "~/lib/molecules/RFormControls";
 import CustomPopup from "~/lib/organisms/CustomPopup/CustomPopup";
+import { EMAIL_PATTERN } from "~/lib/utils/email";
+import { isBotSubmission, LEAD_MESSAGES, submitLead } from "~/lib/utils/lead";
 
 import { BOOKING_URL } from "../home.data";
 import { Arrow } from "./Arrow";
 
-/**
- * Where larger-investor leads go. Empty until launch: the form runs in
- * preview mode and then offers the booking link. POST body:
- * `{ name, email, amount }`.
- */
-const INVESTOR_ENDPOINT = "";
-
 const AMOUNTS = ["$100K to $250K", "$250K to $1M", "$1M to $5M", "Over $5M"];
-
-const MESSAGES = {
-  failed: "Something went wrong. Please try again.",
-  preview: "Preview build: this form is not connected yet.",
-} as const;
 
 type Status = { isError: boolean; text: string } | null;
 
 /**
  * "Talk to our team", the CEO's larger-investor form (plan 5.7) in the
  * site's popup style: name, email and an amount band, then a time with the
- * team. Preview mode while INVESTOR_ENDPOINT is empty.
+ * team. Preview mode while INVESTOR_ENDPOINT is empty: the form then offers
+ * the booking link.
  */
 function InvestorPopup({ onClose }: { onClose: () => void }) {
   const headingId = useId();
+  const statusId = useId();
+  const [emailInvalid, setEmailInvalid] = useState(false);
   const [status, setStatus] = useState<Status>(null);
   const [sentTo, setSentTo] = useState<string | null>(null);
   const [canBook, setCanBook] = useState(false);
 
   const onSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    const data = new FormData(event.currentTarget);
+    const form = event.currentTarget;
+    const data = new FormData(form);
+    if (isBotSubmission(data)) return;
     const name = String(data.get("name") ?? "").trim();
     const email = String(data.get("email") ?? "").trim();
     const amount = String(data.get("amount") ?? "");
 
-    if (!INVESTOR_ENDPOINT) {
-      setStatus({ isError: false, text: MESSAGES.preview });
-      setCanBook(true);
+    const isEmailBad = !EMAIL_PATTERN.test(email);
+    setEmailInvalid(isEmailBad);
+    if (isEmailBad) {
+      setStatus({ isError: true, text: LEAD_MESSAGES.invalidEmail });
+      form.querySelector<HTMLInputElement>('[name="email"]')?.focus();
       return;
     }
-    try {
-      const response = await fetch(INVESTOR_ENDPOINT, {
-        body: JSON.stringify({ amount, email, name }),
-        headers: { "content-type": "application/json" },
-        method: "POST",
-      });
-      if (response.ok) setSentTo(email);
-      else setStatus({ isError: true, text: MESSAGES.failed });
-    } catch {
-      setStatus({ isError: true, text: MESSAGES.failed });
-    }
+
+    const result = await submitLead(INVESTOR_ENDPOINT, { amount, email, name });
+    if (result === "ok") setSentTo(email);
+    else
+      setStatus({ isError: result === "failed", text: LEAD_MESSAGES[result] });
+    if (result === "preview") setCanBook(true);
   };
 
   const book = (
@@ -104,6 +97,8 @@ function InvestorPopup({ onClose }: { onClose: () => void }) {
                 <label>
                   <span>Email</span>
                   <input
+                    aria-describedby={statusId}
+                    aria-invalid={emailInvalid || undefined}
                     autoComplete="email"
                     data-slot="input"
                     name="email"
@@ -122,6 +117,7 @@ function InvestorPopup({ onClose }: { onClose: () => void }) {
                   </label>
                 ))}
               </fieldset>
+              <LeadBotTrap />
               <div className="send">
                 <button className="pill" type="submit">
                   Book a call
@@ -130,6 +126,7 @@ function InvestorPopup({ onClose }: { onClose: () => void }) {
               </div>
               <p
                 className="signup-msg"
+                id={statusId}
                 role="status"
                 style={status?.isError ? { color: "#b3261e" } : undefined}
               >
