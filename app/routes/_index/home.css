@@ -1,6 +1,9 @@
 /* ---- reference lines 132-154 ---- */
 :where(.page-home) .hero {
   position: relative;
+  /* Dark under the sky photos: shows while they load, and tells the header
+     it sits over a dark section. */
+  background-color: var(--ink);
   min-height: calc(max(680px, 100svh) + 150px);
   display: flex;
   flex-direction: column;

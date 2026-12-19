@@ -1,7 +1,7 @@
 import clsx from "clsx";
 import { useState, type ReactNode } from "react";
 
-import { EQUITEEZ_CONTACT_EMAIL, EQUITEEZ_CONTACT_PATH } from "~/consts/links";
+import { EQUITEEZ_CONTACT_PATH } from "~/consts/links";
 import {
   CustomExpander,
   CustomExpanderItem,
@@ -69,9 +69,6 @@ export function FAQSection({
             >
               Contact us
             </a>
-            <p className="fine" style={{ margin: "10px 0 0" }}>
-              {EQUITEEZ_CONTACT_EMAIL}
-            </p>
           </div>
         </div>
         <div className="qtabs">

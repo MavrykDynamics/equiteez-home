@@ -1,5 +1,6 @@
 import { CustomLink } from "~/a11y/CustomLink";
 import { MAVRYK_NETWORK_URL, PARTNER_URLS } from "~/consts/links";
+import { RMavrykMark } from "~/lib/atoms/RMavrykMark";
 
 export type Backer = {
   height: number;
@@ -89,19 +90,21 @@ export function RBackerLogos({ className = "logos" }: { className?: string }) {
 }
 
 /**
- * The backers row from the design (`section.backers`, styles in
- * app/styles/index.css): "Built on Mavryk Network, with strategic support
- * from" and the logos. Home and About.
+ * The backers row (`section.backers`, styles in app/styles/index.css): a
+ * "Built on Mavryk" lockup linking to mavryk.org, as on the Mavryk DEX, then
+ * "With strategic support from" and the logos. Home.
  */
 export function RBackers() {
   return (
     <section aria-label="Backers" className="backers">
       <div className="w">
-        <p>
-          Built on{" "}
-          <CustomLink to={MAVRYK_NETWORK_URL}>Mavryk Network</CustomLink>, with
-          strategic support from
+        <p className="built">
+          Built on
+          <CustomLink aria-label="Mavryk Network" to={MAVRYK_NETWORK_URL}>
+            <RMavrykMark />
+          </CustomLink>
         </p>
+        <p>With strategic support from</p>
         <RBackerLogos />
       </div>
     </section>

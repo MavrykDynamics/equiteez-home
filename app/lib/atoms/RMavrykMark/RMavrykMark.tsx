@@ -1,8 +1,9 @@
 /**
- * The Mavryk Network mark (badge and wordmark), as on the CEO's About page
- * ("Settled on" line). Decorative: the link around it carries the name.
+ * The Mavryk Network mark (badge and wordmark): Home's "Built on" lockup and
+ * About's "Settled on" line. Sized by the page (`.mvk-badge`, `.mvk-word`).
+ * Decorative: the link around it carries the name.
  */
-export function MavrykMark() {
+export function RMavrykMark() {
   return (
     <>
       <svg

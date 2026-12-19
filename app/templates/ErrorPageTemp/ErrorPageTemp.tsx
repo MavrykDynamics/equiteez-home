@@ -17,7 +17,8 @@ type ErrorPageProps = {
   descText?: ReactNode;
   /** "router" adds a link back to the home page. */
   type?: InternalErrorType;
-  /** Decorative illustration above the heading; `null` for none. */
+  /** Decorative illustration above the heading; `null` for none. Defaults to
+   * the "404" skyline for a page that is not there, none otherwise. */
   image?: string | null;
 };
 
@@ -29,7 +30,7 @@ export const ErrorPageTemp = ({
   headerText = errorHeaderDefaultText,
   descText = errorDescDefaultText,
   type = ERROR_TYPE_FATAL,
-  image = Error404Img,
+  image = type === ERROR_TYPE_ROUTER ? Error404Img : null,
 }: ErrorPageProps) => (
   <PageLayout headerSolid mainClassName={styles.main}>
     <section aria-labelledby="status-h" className={`w ${styles.section}`}>
@@ -38,11 +39,9 @@ export const ErrorPageTemp = ({
         {headerText || "Unknown error"}
       </h1>
       <p className={`lede ${styles.text}`}>{descText}</p>
-      {type === ERROR_TYPE_ROUTER ? (
-        <CustomLink className="pill" to="/">
-          Go to main page
-        </CustomLink>
-      ) : null}
+      <CustomLink className="pill" to="/">
+        Go to the home page
+      </CustomLink>
     </section>
   </PageLayout>
 );

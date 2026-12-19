@@ -157,7 +157,8 @@ export default function App() {
 export function ErrorBoundary() {
   const error = useRouteError();
 
-  if (isRouteErrorResponse(error)) {
+  // A missing page; any other thrown response is an error like the rest.
+  if (isRouteErrorResponse(error) && error.status === 404) {
     return (
       <ErrorPageTemp
         headerText={errorHeaderDefaultText}

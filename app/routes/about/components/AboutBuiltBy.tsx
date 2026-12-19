@@ -3,7 +3,7 @@ import { useId } from "react";
 import { CustomLink } from "~/a11y/CustomLink";
 import { MAVRYK_NETWORK_URL } from "~/consts/links";
 
-import { MavrykMark } from "./MavrykMark";
+import { RMavrykMark } from "~/lib/atoms/RMavrykMark";
 
 const MAVRYK_DYNAMICS_URL = "https://mavrykdynamics.com/";
 
@@ -31,7 +31,7 @@ export function AboutBuiltBy() {
           <p className="settled">
             Settled on
             <CustomLink aria-label="Mavryk Network" to={MAVRYK_NETWORK_URL}>
-              <MavrykMark />
+              <RMavrykMark />
             </CustomLink>
           </p>
         </div>

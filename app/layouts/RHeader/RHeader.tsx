@@ -58,31 +58,52 @@ const menuLinks: RHeaderNavItem[] = [
   { href: EQUITEEZ_CONTACT_PATH, label: "Contact", popup: "contact" },
 ];
 
+/** Where across the bar the page behind it is sampled (fractions of the width). */
+const SAMPLE_POINTS = [0.15, 0.32, 0.5, 0.68, 0.85];
+
+/** Whether `node` or an ancestor is faded out or hidden (not really on screen). */
+function isFadedOut(node: Element): boolean {
+  for (let n: Element | null = node; n; n = n.parentElement) {
+    const style = getComputedStyle(n);
+    if (Number(style.opacity) < 0.5 || style.visibility === "hidden") {
+      return true;
+    }
+  }
+  return false;
+}
+
 /**
- * Whether the page under the header's bar is dark: the first element below
- * it (header excluded) with a mostly opaque background colour decides.
+ * Whether the first visible, opaque background behind (x, y), header
+ * excluded, is dark. Faded-out layers (a stage between scenes) are skipped.
  */
-function isDarkBehind(header: HTMLElement | null): boolean {
-  if (!header) return false;
-  const { bottom } = header.getBoundingClientRect();
-  const y = Math.max(1, bottom - 8);
-  const x = window.innerWidth / 2;
+function isDarkAt(header: HTMLElement, x: number, y: number): boolean {
   for (const element of document.elementsFromPoint(x, y)) {
-    if (header.contains(element)) continue;
-    let node: Element | null = element;
-    while (node && node !== document.documentElement) {
-      const match = getComputedStyle(node).backgroundColor.match(
+    if (header.contains(element) || isFadedOut(element)) continue;
+    for (let n: Element | null = element; n; n = n.parentElement) {
+      const match = getComputedStyle(n).backgroundColor.match(
         /rgba?\(([\d.]+),\s*([\d.]+),\s*([\d.]+)(?:,\s*([\d.]+))?/
       );
       if (match && (match[4] === undefined || Number(match[4]) > 0.5)) {
         const [r, g, b] = match.slice(1, 4).map(Number);
         return 0.2126 * r + 0.7152 * g + 0.0722 * b < 90;
       }
-      node = node.parentElement;
     }
     return false;
   }
   return false;
+}
+
+/**
+ * Whether the page under the header's bar is mostly dark: sampled at five
+ * points across the bar, so a dark card in a light section doesn't flip it.
+ */
+function isDarkBehind(header: HTMLElement | null): boolean {
+  if (!header) return false;
+  const y = Math.max(1, header.getBoundingClientRect().bottom - 8);
+  const dark = SAMPLE_POINTS.filter((f) =>
+    isDarkAt(header, window.innerWidth * f, y)
+  ).length;
+  return dark * 2 > SAMPLE_POINTS.length;
 }
 
 /** Matches the side menu's slide-out transition (.38s). */

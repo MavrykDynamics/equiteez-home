@@ -1,3 +1,5 @@
+import { contactMailto, EQUITEEZ_DOCS_URL } from "~/consts/links";
+
 // Toaster statuses
 export const TOASTER_SUCCESS = "success";
 export const TOASTER_ERROR = "error";
@@ -38,30 +40,19 @@ export const TOASTER_SUBSCRIPTION_ERROR = "TOASTER_SUBSCRIPTION_ERROR";
 
 // Error page default texts
 
-export const errorHeaderDefaultText = "This page is outside the universe";
+export const errorHeaderDefaultText = "Page not found";
 export const errorDescDefaultText = (
-  <>
-    The page you are trying to access doesn’t exist or has been moved.
-    <br /> Try going back to the main page
-  </>
+  <>The page you are looking for does not exist or has moved.</>
 );
 
 // with error in toaster context
-export const errorHeaderDefaultTextWhenError =
-  "Your spaceship has encountered a bug";
+export const errorHeaderDefaultTextWhenError = "Something went wrong";
 export const errorDescDefaultTextWhenError = (
   <>
-    A significant error has been encountered, please take a look at our{" "}
-    <a href="https://docs.mavenfinance.io/" target="_blank" rel="noreferrer">
-      Docs{" "}
-    </a>
-    or reach out to us through our{" "}
-    <a
-      href="https://discord.com/invite/7VXPR4gkT6"
-      target="_blank"
-      rel="noreferrer"
-    >
-      Discord
-    </a>
+    Please refresh the page. If it keeps happening, read the{" "}
+    <a href={EQUITEEZ_DOCS_URL} target="_blank" rel="noreferrer">
+      docs
+    </a>{" "}
+    or <a href={contactMailto("Website error")}>email us</a>.
   </>
 );
