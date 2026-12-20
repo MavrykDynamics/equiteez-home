@@ -1085,6 +1085,10 @@ main:focus {
 .pop .cform textarea:focus-visible {
   box-shadow: inset 0 0 0 2px var(--green);
 }
+.pop .cform [data-slot][aria-invalid="true"],
+.pop .topics[aria-invalid="true"] span {
+  box-shadow: inset 0 0 0 2px #c0392b;
+}
 .pop .send {
   display: flex;
   flex-wrap: wrap;

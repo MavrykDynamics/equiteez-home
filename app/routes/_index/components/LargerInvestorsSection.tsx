@@ -12,7 +12,10 @@ import { BOOKING_URL } from "../home.data";
 
 const AMOUNTS = ["$100K to $250K", "$250K to $1M", "$1M to $5M", "Over $5M"];
 
+const MISSING_MESSAGE = "Add your name, a valid email and an amount.";
+
 type Status = { isError: boolean; text: string } | null;
+type Field = "amount" | "email" | "name";
 
 /**
  * "Talk to our team", the CEO's larger-investor form (plan 5.7) in the
@@ -23,7 +26,7 @@ type Status = { isError: boolean; text: string } | null;
 function InvestorPopup({ onClose }: { onClose: () => void }) {
   const headingId = useId();
   const statusId = useId();
-  const [emailInvalid, setEmailInvalid] = useState(false);
+  const [invalid, setInvalid] = useState<Partial<Record<Field, boolean>>>({});
   const [status, setStatus] = useState<Status>(null);
   const [sentTo, setSentTo] = useState<string | null>(null);
   const [canBook, setCanBook] = useState(false);
@@ -37,11 +40,22 @@ function InvestorPopup({ onClose }: { onClose: () => void }) {
     const email = String(data.get("email") ?? "").trim();
     const amount = String(data.get("amount") ?? "");
 
-    const isEmailBad = !EMAIL_PATTERN.test(email);
-    setEmailInvalid(isEmailBad);
-    if (isEmailBad) {
-      setStatus({ isError: true, text: LEAD_MESSAGES.invalidEmail });
-      form.querySelector<HTMLInputElement>('[name="email"]')?.focus();
+    const bad = {
+      amount: !amount,
+      email: !EMAIL_PATTERN.test(email),
+      name: !name,
+    };
+    setInvalid(bad);
+    const first = (["name", "email", "amount"] as const).find((f) => bad[f]);
+    if (first) {
+      // Only a bad email gets its own message; anything else missing gets the
+      // one that names every field.
+      const onlyEmail = first === "email" && !bad.amount;
+      setStatus({
+        isError: true,
+        text: onlyEmail ? LEAD_MESSAGES.invalidEmail : MISSING_MESSAGE,
+      });
+      form.querySelector<HTMLInputElement>(`[name="${first}"]`)?.focus();
       return;
     }
 
@@ -57,6 +71,12 @@ function InvestorPopup({ onClose }: { onClose: () => void }) {
       Pick a time <Arrow className="arr" />
     </CustomLink>
   );
+
+  /** Drops the red outline from a field as soon as it is edited. */
+  const clearInvalid = (event: FormEvent<HTMLFormElement>) => {
+    const field = (event.target as HTMLInputElement).name as Field;
+    setInvalid((prev) => (prev[field] ? { ...prev, [field]: false } : prev));
+  };
 
   return (
     <CustomPopup
@@ -82,11 +102,19 @@ function InvestorPopup({ onClose }: { onClose: () => void }) {
             <p className="lede">
               Leave your details. Then pick a time for a call with our team.
             </p>
-            <form className="cform" method="post" onSubmit={onSubmit}>
+            <form
+              className="cform"
+              method="post"
+              noValidate
+              onInput={clearInvalid}
+              onSubmit={onSubmit}
+            >
               <div className="row">
                 <label>
                   <span>Your name</span>
                   <input
+                    aria-describedby={statusId}
+                    aria-invalid={invalid.name || undefined}
                     autoComplete="name"
                     data-slot="input"
                     name="name"
@@ -98,7 +126,7 @@ function InvestorPopup({ onClose }: { onClose: () => void }) {
                   <span>Email</span>
                   <input
                     aria-describedby={statusId}
-                    aria-invalid={emailInvalid || undefined}
+                    aria-invalid={invalid.email || undefined}
                     autoComplete="email"
                     data-slot="input"
                     name="email"
@@ -108,7 +136,11 @@ function InvestorPopup({ onClose }: { onClose: () => void }) {
                   />
                 </label>
               </div>
-              <fieldset className="topics">
+              <fieldset
+                aria-describedby={statusId}
+                aria-invalid={invalid.amount || undefined}
+                className="topics"
+              >
                 <legend>How much are you looking to invest?</legend>
                 {AMOUNTS.map((amount) => (
                   <label key={amount}>

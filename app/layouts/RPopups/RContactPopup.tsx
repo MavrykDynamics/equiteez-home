@@ -78,6 +78,12 @@ export function RContactPopup({
       setStatus({ isError: result === "failed", text: LEAD_MESSAGES[result] });
   };
 
+  /** Drops the red outline from a field as soon as it is edited. */
+  const clearInvalid = (event: FormEvent<HTMLFormElement>) => {
+    const field = (event.target as HTMLInputElement).name as Field;
+    setInvalid((prev) => (prev[field] ? { ...prev, [field]: false } : prev));
+  };
+
   return (
     <CustomPopup
       className="pop pop-one"
@@ -108,6 +114,7 @@ export function RContactPopup({
               className="cform"
               method="post"
               noValidate
+              onInput={clearInvalid}
               onSubmit={onSubmit}
             >
               <fieldset className="topics">
