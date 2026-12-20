@@ -1,5 +1,4 @@
 import {
-  useEffect,
   useRef,
   useState,
   type MouseEvent,
@@ -14,6 +13,24 @@ import {
   useIsomorphicLayoutEffect,
 } from "./useMediaQuery";
 import { useUpdatableRef } from "./useUpdatableRef";
+
+/** Who opened each dialog (see returnTarget). */
+const openers = new WeakMap<HTMLDialogElement, HTMLElement>();
+
+/**
+ * Where focus goes when a dialog closes: whatever opened it, or, when that
+ * sat in a dialog that has closed since (a menu link that opened a popup),
+ * whatever opened that dialog.
+ */
+function returnTarget(opener: HTMLElement | null) {
+  let target = opener;
+  for (let hops = 0; target && hops < 5; hops += 1) {
+    const host = target.closest("dialog");
+    if (!host || host.open) break;
+    target = openers.get(host) ?? null;
+  }
+  return target?.isConnected ? target : null;
+}
 
 export type UseModalDialogOptions = {
   /** Whether the dialog should be open. */
@@ -56,9 +73,9 @@ export function useModalDialog({
   const closeNow = (dialog: HTMLDialogElement) => {
     if (dialog.open) dialog.close();
     setIsShown(false);
-    const opener = openerRef.current;
+    const opener = returnTarget(openerRef.current);
     openerRef.current = null;
-    if (opener?.isConnected) opener.focus({ preventScroll: true });
+    opener?.focus({ preventScroll: true });
   };
 
   useIsomorphicLayoutEffect(() => {
@@ -71,6 +88,7 @@ export function useModalDialog({
           document.activeElement instanceof HTMLElement
             ? document.activeElement
             : null;
+        if (openerRef.current) openers.set(dialog, openerRef.current);
         dialog.showModal();
         onShowRef.current?.(dialog);
       }
@@ -89,8 +107,10 @@ export function useModalDialog({
   }, [closeMs, isOpen]);
 
   // The owner unmounting with the dialog open (a popup rendered only while
-  // open): close it and give focus back.
-  useEffect(() => {
+  // open): close it and give focus back. A layout effect, so when one popup
+  // hands over to the next (Stake's button opening the sign-up), focus is
+  // back on the first popup's opener before the next one records its own.
+  useIsomorphicLayoutEffect(() => {
     const dialog = ref.current;
     return () => {
       if (dialog?.open) closeNow(dialog);

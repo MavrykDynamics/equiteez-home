@@ -21,6 +21,8 @@
   }
   html {
     scroll-padding-top: 0 !important;
+    /* a field or link that gets focus scrolls clear of the dock */
+    scroll-padding-bottom: calc(var(--dock) + env(safe-area-inset-bottom));
     scroll-snap-type: y proximity;
   }
   main > section,

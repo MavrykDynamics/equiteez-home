@@ -97,11 +97,17 @@ export function RMailFallback() {
     const onPointer = (event: PointerEvent) => {
       if (!menuRef.current?.contains(event.target as Node)) close(false);
     };
+    // Tabbing out of the menu closes it, as a click elsewhere does.
+    const onFocus = (event: FocusEvent) => {
+      if (!menuRef.current?.contains(event.target as Node)) close(false);
+    };
     document.addEventListener("keydown", onKey);
     document.addEventListener("pointerdown", onPointer);
+    document.addEventListener("focusin", onFocus);
     return () => {
       document.removeEventListener("keydown", onKey);
       document.removeEventListener("pointerdown", onPointer);
+      document.removeEventListener("focusin", onFocus);
     };
   }, [draft]);
 

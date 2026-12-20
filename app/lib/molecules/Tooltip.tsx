@@ -39,7 +39,7 @@ type Placement = { left: number; side: "bottom" | "top"; top: number };
  * viewport, flipping above when there is no room. Uses the browser's top
  * layer (`popover="manual"`), so it is never clipped by a parent, including
  * inside a modal dialog. Closes on Escape (focus returns to the trigger), a
- * click outside, or a second click on the trigger.
+ * click outside, focus moving outside, or a second click on the trigger.
  */
 export function Tooltip({
   children,
@@ -127,14 +127,27 @@ export function Tooltip({
       }
       close(false);
     };
+    // Tabbing past the popover closes it, as a click outside does.
+    const onFocusIn = (event: FocusEvent) => {
+      const target = event.target as Node;
+      if (
+        contentRef.current?.contains(target) ||
+        triggerRef.current?.contains(target)
+      ) {
+        return;
+      }
+      close(false);
+    };
 
     document.addEventListener("keydown", onKeyDown);
     document.addEventListener("pointerdown", onPointerDown);
+    document.addEventListener("focusin", onFocusIn);
     window.addEventListener("resize", place);
     window.addEventListener("scroll", place, { capture: true, passive: true });
     return () => {
       document.removeEventListener("keydown", onKeyDown);
       document.removeEventListener("pointerdown", onPointerDown);
+      document.removeEventListener("focusin", onFocusIn);
       window.removeEventListener("resize", place);
       window.removeEventListener("scroll", place, { capture: true });
     };
