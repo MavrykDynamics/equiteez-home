@@ -6,11 +6,12 @@ import {
   useRef,
   useState,
   type CSSProperties,
-  type MouseEvent as ReactMouseEvent,
+  type ReactNode,
 } from "react";
 
 import { useImperativeSection } from "~/hooks/useImperativeSection";
 import { RSwitch } from "~/lib/atoms/RSwitch";
+import { Tooltip } from "~/lib/molecules/Tooltip";
 import { RSlider } from "~/lib/organisms/RSlider";
 import { RTabSwitcher } from "~/lib/organisms/RTabSwitcher/RTabSwitcher";
 import { prefersReducedMotion, useIsPhone } from "~/lib/ui/hooks/useMediaQuery";
@@ -192,6 +193,48 @@ function AmountField({
   );
 }
 
+/**
+ * One amount (start or monthly) as the full calculator and the sentence's
+ * editors show it: a typed field, the slider and its ticks.
+ */
+function AmountEditor({
+  inputId,
+  label,
+  onSet,
+  onType = onSet,
+  position,
+  scale,
+  sliderId,
+  value,
+}: {
+  inputId: string;
+  label: string;
+  onSet: (value: number, fromSlider?: number) => void;
+  onType?: (value: number) => void;
+  position: number;
+  scale: "m" | "s";
+  sliderId: string;
+  value: number;
+}) {
+  return (
+    <div>
+      <div className="lab">
+        <label htmlFor={inputId}>{label}</label>
+        <AmountField id={inputId} onValue={onType} value={value} />
+      </div>
+      <RSlider
+        aria-label={label}
+        getAriaValueText={() => money(value)}
+        id={sliderId}
+        max={1000}
+        onValueChange={(t) => onSet(toValue(SCALES[scale], t / 1000), t)}
+        value={position}
+      />
+      <Ticks onPick={(v) => onSet(v)} scale={SCALES[scale]} t={scale} />
+    </div>
+  );
+}
+
 const growthOf = (a: CalcAsset) => CALC_ASSETS[a].g;
 
 /**
@@ -366,11 +409,28 @@ export const CalcSection = memo(function CalcSection() {
     setScrub(null);
     if (!prefersReducedMotion()) setCountUp(0);
   };
-  /* the words of the sentence open the calculator once the answer shows */
-  const openFromSentence = (event: ReactMouseEvent<HTMLButtonElement>) => {
-    if (!ref.current?.classList.contains("fin")) return;
-    openCalc(event.currentTarget);
-  };
+  /* the sentence: each answer, once given, opens just its own control */
+  const typeStart = (v: number) => setStart(Math.min(v, SCALES.s.max * 100));
+  const growthSwitch = (id: string) =>
+    canGrow ? (
+      <RSwitch
+        checked={input.growth}
+        id={id}
+        labelClassName="sw"
+        onCheckedChange={(growth) => update({ growth })}
+      >
+        <span>{growthLabel(growthOf(input.a))}</span>
+      </RSwitch>
+    ) : null;
+  const edit = (content: ReactNode, label: string) => (
+    <Tooltip
+      content={<span className="ked">{content}</span>}
+      contentClassName="kedit"
+      triggerClassName="v num"
+    >
+      {label}
+    </Tooltip>
+  );
 
   const lastStep = STOPS.length - 1;
 
@@ -402,41 +462,88 @@ export const CalcSection = memo(function CalcSection() {
             <div className="said" id="said">
               <span className="ph">
                 Start with{" "}
-                <button
-                  className="v num"
-                  onClick={openFromSentence}
-                  type="button"
-                >
-                  {money(input.start)}
-                </button>
+                {edit(
+                  <AmountEditor
+                    inputId="iStart3"
+                    label="Start with"
+                    onSet={setStart}
+                    onType={typeStart}
+                    position={startT}
+                    scale="s"
+                    sliderId="sStart3"
+                    value={input.start}
+                  />,
+                  money(input.start)
+                )}
                 ,
               </span>{" "}
               <span className="ph">
                 add{" "}
-                <button
-                  className="v num"
-                  onClick={openFromSentence}
-                  type="button"
-                >
-                  {money(input.monthly)}
-                </button>{" "}
+                {edit(
+                  <AmountEditor
+                    inputId="iMonthly3"
+                    label="Add each month"
+                    onSet={setMonthly}
+                    position={monthlyT}
+                    scale="m"
+                    sliderId="sMonthly3"
+                    value={input.monthly}
+                  />,
+                  money(input.monthly)
+                )}{" "}
                 a month
               </span>{" "}
               <span className="ph">
                 for{" "}
-                <button className="v" onClick={openFromSentence} type="button">
-                  {yearsText}
-                </button>
+                {edit(
+                  <>
+                    <span className="lab">Invest for</span>
+                    <span className="kseg">
+                      <RTabSwitcher
+                        activeTabId={String(input.years)}
+                        ariaLabel="Invest for"
+                        id="cYears3"
+                        onChange={setYears}
+                        tabs={YEAR_TABS}
+                      />
+                    </span>
+                  </>,
+                  yearsText
+                )}
               </span>{" "}
               <span className="ph">
                 in{" "}
-                <button className="v" onClick={openFromSentence} type="button">
-                  {asset.n}
-                </button>
+                {edit(
+                  <>
+                    <span className="lab">Asset</span>
+                    <span className="tiles">
+                      <RTabSwitcher
+                        activeTabId={input.a}
+                        ariaLabel="Asset type"
+                        id="cAsset3"
+                        onChange={setAsset}
+                        tabs={ASSET_TABS}
+                      />
+                    </span>
+                    {growthSwitch("cGrow3")}
+                  </>,
+                  asset.n
+                )}
                 ,{" "}
-                <button className="v" onClick={openFromSentence} type="button">
-                  {input.reinvest ? "reinvesting" : "keeping"}
-                </button>{" "}
+                {edit(
+                  <RSwitch
+                    checked={input.reinvest}
+                    id="cRe3"
+                    labelClassName="sw"
+                    onCheckedChange={(reinvest) => update({ reinvest })}
+                  >
+                    <span>
+                      Reinvest my income
+                      <small>Buy more tokens each time income arrives</small>
+                    </span>
+                  </RSwitch>,
+                  input.reinvest ? "reinvesting" : "keeping"
+                )}{" "}
                 the income.
               </span>
             </div>
@@ -659,46 +766,25 @@ export const CalcSection = memo(function CalcSection() {
               />
             </div>
           </div>
-          <div>
-            <div className="lab">
-              <label htmlFor="iStart">Start with</label>
-              <AmountField
-                id="iStart"
-                onValue={(v) =>
-                  setStart(Math.min(v, SCALES.s.max * 100), undefined)
-                }
-                value={input.start}
-              />
-            </div>
-            <RSlider
-              aria-label="Starting amount"
-              getAriaValueText={() => money(input.start)}
-              id="sStart2"
-              max={1000}
-              onValueChange={(t) => setStart(toValue(SCALES.s, t / 1000), t)}
-              value={startT}
-            />
-            <Ticks onPick={(v) => setStart(v)} scale={SCALES.s} t="s" />
-          </div>
-          <div>
-            <div className="lab">
-              <label htmlFor="iMonthly">Add each month</label>
-              <AmountField
-                id="iMonthly"
-                onValue={(v) => setMonthly(v)}
-                value={input.monthly}
-              />
-            </div>
-            <RSlider
-              aria-label="Monthly amount"
-              getAriaValueText={() => money(input.monthly)}
-              id="sMonthly2"
-              max={1000}
-              onValueChange={(t) => setMonthly(toValue(SCALES.m, t / 1000), t)}
-              value={monthlyT}
-            />
-            <Ticks onPick={(v) => setMonthly(v)} scale={SCALES.m} t="m" />
-          </div>
+          <AmountEditor
+            inputId="iStart"
+            label="Start with"
+            onSet={setStart}
+            onType={typeStart}
+            position={startT}
+            scale="s"
+            sliderId="sStart2"
+            value={input.start}
+          />
+          <AmountEditor
+            inputId="iMonthly"
+            label="Add each month"
+            onSet={setMonthly}
+            position={monthlyT}
+            scale="m"
+            sliderId="sMonthly2"
+            value={input.monthly}
+          />
           <div>
             <div className="lab">Invest for</div>
             <div className="kseg">
@@ -722,18 +808,7 @@ export const CalcSection = memo(function CalcSection() {
               <small>Buy more tokens each time income arrives</small>
             </span>
           </RSwitch>
-          {canGrow ? (
-            <div>
-              <RSwitch
-                checked={input.growth}
-                id="cGrow2"
-                labelClassName="sw"
-                onCheckedChange={(growth) => update({ growth })}
-              >
-                <span>{growthLabel(growthOf(input.a))}</span>
-              </RSwitch>
-            </div>
-          ) : null}
+          {canGrow ? <div>{growthSwitch("cGrow2")}</div> : null}
         </div>
         <div className="kout">
           <button

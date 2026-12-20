@@ -1635,28 +1635,29 @@
   display: block;
 }
 :where(.page-home) .said button.v {
+  position: relative;
   padding: 0 2px;
   border: 0;
   background: none;
   font: inherit;
   font-weight: 500;
-  color: var(--ink);
-  cursor: default;
-  border-bottom: 2px solid transparent;
-  transition:
-    color 0.5s ease,
-    border-color 0.5s ease;
+  color: var(--green);
+  cursor: pointer;
+  border-bottom: 2px solid var(--green-t);
+  transition: border-color 0.2s ease;
+}
+/* a bigger tap area: the sentence is shrunk while the questions show */
+:where(.page-home) .said button.v::after {
+  content: "";
+  position: absolute;
+  inset: -10px -4px;
+}
+:where(.page-home) .said button.v:hover,
+:where(.page-home) .said button.v[aria-expanded="true"] {
+  border-bottom-color: var(--green);
 }
 :where(.page-home) .kc.fin .said {
   color: var(--ink);
-}
-:where(.page-home) .kc.fin .said button.v {
-  color: var(--green);
-  cursor: pointer;
-  border-bottom-color: var(--green-t);
-}
-:where(.page-home) .kc.fin .said button.v:hover {
-  border-bottom-color: var(--green);
 }
 :where(.page-home) [data-slot="popover-content"] {
   width: min(360px, calc(100vw - 32px));
@@ -1671,6 +1672,24 @@
   letter-spacing: 0;
   line-height: 1.5;
   color: var(--text);
+}
+/* the sentence's editors: one answer's control, as in the full calculator */
+:where(.page-home) [data-slot="popover-content"].kedit {
+  width: min(400px, calc(100vw - 32px));
+}
+:where(.page-home) .kedit .ked {
+  display: grid;
+  gap: 14px;
+}
+:where(.page-home) .kedit .ked > span {
+  display: block;
+}
+/* one column: the editor is narrower than the full calculator */
+:where(.page-home) .kedit .ked .tiles [data-slot="segmented-control"] {
+  grid-template-columns: minmax(0, 1fr);
+}
+:where(.page-home) .kedit .ked > .lab {
+  margin-bottom: 0;
 }
 :where(.page-home) [data-slot="popover-content"] .kk {
   display: block;
@@ -2107,7 +2126,7 @@
   letter-spacing: -0.025em;
   color: var(--ink);
 }
-:where(.page-home) .kalc .lab {
+:where(.page-home) :is(.kalc, .kedit) .lab {
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -2117,28 +2136,31 @@
   font-weight: 500;
   color: var(--ink);
 }
-:where(.page-home) .kalc .tiles [data-slot="segmented-control"] {
+:where(.page-home) :is(.kalc, .kedit) .tiles [data-slot="segmented-control"] {
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 8px;
 }
-:where(.page-home) .kalc .tiles [data-slot="segmented-control-item"] {
+:where(.page-home)
+  :is(.kalc, .kedit)
+  .tiles
+  [data-slot="segmented-control-item"] {
   grid-template-columns: 40px 1fr;
   gap: 10px;
   padding: 8px 10px 8px 8px;
   border-radius: 14px;
 }
-:where(.page-home) .kalc .tiles img {
+:where(.page-home) :is(.kalc, .kedit) .tiles img {
   width: 40px;
   height: 40px;
   border-radius: 9px;
 }
-:where(.page-home) .kalc .tiles b {
+:where(.page-home) :is(.kalc, .kedit) .tiles b {
   font-size: 14px;
 }
-:where(.page-home) .kalc .tiles small {
+:where(.page-home) :is(.kalc, .kedit) .tiles small {
   font-size: 12.5px;
 }
-:where(.page-home) .kalc .uin {
+:where(.page-home) :is(.kalc, .kedit) .uin {
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -2150,7 +2172,7 @@
   box-shadow: inset 0 0 0 1px var(--line);
   color: var(--mute);
 }
-:where(.page-home) .kalc .uin input {
+:where(.page-home) :is(.kalc, .kedit) .uin input {
   width: 100%;
   border: 0;
   background: none;
@@ -2162,21 +2184,24 @@
   color: var(--ink);
   font-variant-numeric: tabular-nums;
 }
-:where(.page-home) .kalc .uin:focus-within {
+:where(.page-home) :is(.kalc, .kedit) .uin:focus-within {
   box-shadow: inset 0 0 0 2px var(--green);
 }
-:where(.page-home) .kalc .kseg [data-slot="segmented-control"] {
+:where(.page-home) :is(.kalc, .kedit) .kseg [data-slot="segmented-control"] {
   background: #fff;
   box-shadow: inset 0 0 0 1px var(--line);
   width: 100%;
 }
-:where(.page-home) .kalc .kseg [data-slot="segmented-control-item"] {
+:where(.page-home)
+  :is(.kalc, .kedit)
+  .kseg
+  [data-slot="segmented-control-item"] {
   flex: 1;
   padding: 0 8px;
   min-height: 40px;
   font-size: 14.5px;
 }
-:where(.page-home) .kalc .sw small {
+:where(.page-home) :is(.kalc, .kedit) .sw small {
   display: block;
   font-weight: 400;
   font-size: 13px;

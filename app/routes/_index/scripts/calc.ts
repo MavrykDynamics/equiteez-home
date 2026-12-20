@@ -183,7 +183,10 @@ export const initCalc: ImperativeInit<CalcScriptState> = (root, initial) => {
     const grow = smooth(ra);
     said.style.transform = `scale(${(s0 + (1 - s0) * grow).toFixed(4)})`;
     phs.forEach((ph, i) => {
-      ph.style.opacity = String(Math.max(grow, smooth((f - i - 0.62) / 0.3)));
+      const o = Math.max(grow, smooth((f - i - 0.62) / 0.3));
+      ph.style.opacity = String(o);
+      /* an answer is editable once it shows (its word opens its control) */
+      setInert(ph, o < 0.5);
     });
     dots.forEach((dot, i) => dot.classList.toggle("on", f >= i - 0.3));
     setInert(res, !fin);
@@ -255,7 +258,7 @@ export const initCalc: ImperativeInit<CalcScriptState> = (root, initial) => {
       window.removeEventListener("resize", onResize);
       skip.removeEventListener("click", onSkip);
       root.classList.remove("fin");
-      [...qs, res, skip].forEach((el) => setInert(el, false));
+      [...qs, ...phs, res, skip].forEach((el) => setInert(el, false));
     },
   };
 };
