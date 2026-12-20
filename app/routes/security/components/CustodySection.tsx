@@ -40,7 +40,7 @@ export const CustodySection = memo(function CustodySection() {
       <div className="w">
         <div className="shead split">
           <h2 id="c1-h">
-            <span className="ln">01 Custody</span>In your wallet, or locked by
+            In your wallet, or locked by
             code. Never held by Equiteez.
           </h2>
           <p className="lede">

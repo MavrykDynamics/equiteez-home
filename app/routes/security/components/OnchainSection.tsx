@@ -39,7 +39,7 @@ export const OnchainSection = memo(function OnchainSection() {
       <div className="w pvgrid">
         <div>
           <h2 id="priv-h">
-            <span className="ln">05 Transparency</span>Privacy protected. Every
+            Privacy protected. Every
             transaction verifiable onchain.
           </h2>
           <p className="lede">

@@ -218,14 +218,6 @@
     display: none;
   }
 }
-:where(.page-security) .ln {
-  display: block;
-  margin-bottom: 14px;
-  font-size: 15px;
-  font-weight: 500;
-  letter-spacing: 0;
-  color: var(--green);
-}
 :where(.page-security) .held {
   justify-self: end;
   width: min(400px, 100%);
@@ -307,14 +299,6 @@
 }
 :where(.page-security) .sidx li + li a {
   padding-left: 20px;
-}
-:where(.page-security) .sidx i {
-  display: block;
-  margin-bottom: 10px;
-  font-style: normal;
-  font-size: 13.5px;
-  font-weight: 500;
-  color: var(--green-t);
 }
 :where(.page-security) .sidx a:hover {
   color: var(--green-t);
@@ -488,9 +472,6 @@
 }
 :where(.page-security) .chk .lede {
   color: rgba(255, 255, 255, 0.72);
-}
-:where(.page-security) .chk .ln {
-  color: var(--green-t);
 }
 :where(.page-security) .dkey {
   height: clamp(380px, 38vw, 500px);
@@ -770,9 +751,6 @@
 }
 :where(.page-security) .aud {
   margin-top: 96px;
-}
-:where(.page-security) .aud .ln {
-  margin-bottom: 10px;
 }
 :where(.page-security) .dflow {
   height: clamp(400px, 37vw, 480px);

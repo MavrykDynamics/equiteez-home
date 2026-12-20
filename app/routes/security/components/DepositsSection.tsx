@@ -25,7 +25,7 @@ export const DepositsSection = memo(function DepositsSection() {
       <div className="w depgrid">
         <div>
           <h2 id="c6-h">
-            <span className="ln">Deposits</span>Fund from any chain. It lands as
+            Fund from any chain. It lands as
             USDT, or it returns.
           </h2>
           <p className="lede">

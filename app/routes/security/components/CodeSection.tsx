@@ -104,7 +104,7 @@ export const CodeSection = memo(function CodeSection() {
         <div className="pgrid2">
           <div>
             <h2 id="c3-h">
-              <span className="ln">03 Code</span>Built to be proven, not just
+              Built to be proven, not just
               tested
             </h2>
             <p className="lede">
@@ -153,7 +153,7 @@ export const CodeSection = memo(function CodeSection() {
         <div className="aud" id="audits">
           <div className="shead split">
             <h3>
-              <span className="ln">The proof</span>Checked line by line before
+              Checked line by line before
               launch
             </h3>
             <p className="lede">

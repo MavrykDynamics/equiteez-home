@@ -3,11 +3,11 @@ import { memo } from "react";
 import { CustomLink } from "~/a11y/CustomLink";
 
 const CHAPTERS = [
-  ["#custody", "01", "Your assets stay under your control"],
-  ["#key", "02", "Your key is never in one place"],
-  ["#code", "03", "The code is proven and audited"],
-  ["#backed", "04", "Every asset is ring-fenced"],
-  ["#onchain", "05", "Everything is verifiable onchain"],
+  ["#custody", "Your assets stay under your control"],
+  ["#key", "Your key is never in one place"],
+  ["#code", "The code is proven and audited"],
+  ["#backed", "Every asset is ring-fenced"],
+  ["#onchain", "Everything is verifiable onchain"],
 ] as const;
 
 /** Hero (`#top`): headline, "Where everything is held" and the chapter index. */
@@ -62,16 +62,13 @@ export const SecurityHero = memo(function SecurityHero() {
             </div>
           </div>
         </div>
-        <ol aria-label="What protects you" className="sidx hcols">
-          {CHAPTERS.map(([href, number, label]) => (
+        <ul aria-label="What protects you" className="sidx hcols">
+          {CHAPTERS.map(([href, label]) => (
             <li key={href}>
-              <CustomLink to={href}>
-                <i>{number}</i>
-                {label}
-              </CustomLink>
+              <CustomLink to={href}>{label}</CustomLink>
             </li>
           ))}
-        </ol>
+        </ul>
       </div>
     </section>
   );

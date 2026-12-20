@@ -101,7 +101,7 @@ export const BackedSection = memo(function BackedSection() {
         />
         <div className="shead split">
           <h2 id="c4-h">
-            <span className="ln">04 Legal structure</span>A real asset behind
+            A real asset behind
             every token
           </h2>
           <p className="lede">

@@ -76,7 +76,7 @@ export const KeySection = memo(function KeySection() {
         />
         <div className="shead split">
           <h2 id="c2-h">
-            <span className="ln">02 Your key</span>Your key is never in one
+            Your key is never in one
             place
           </h2>
           <p className="lede">
