@@ -346,3 +346,44 @@
     inset: -11px -8px;
   }
 }
+
+/* ---------- upright tablets (761px to 1180px, portrait) ----------
+   Same query as the shared block in app/styles/index.css. Phones (760px and
+   below) and desktops and landscape tablets keep their own rules. */
+@media (min-width: 761px) and (max-width: 1180px) and (orientation: portrait) {
+  /* the team: three to a row (nine people, three even rows); photo and
+     LinkedIn on top, name and role below at the card's full width */
+  :where(.page-about) .ateam ul {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  :where(.page-about) .ateam li {
+    display: grid;
+    grid-template-columns: 56px minmax(0, 1fr);
+    align-items: start;
+    align-content: start;
+    gap: 14px 12px;
+    padding: 20px;
+  }
+  :where(.page-about) .ateam li > div {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+  :where(.page-about) .ateam .li {
+    justify-self: end;
+  }
+
+  /* own, earn, trade: three cards in one row instead of three wide strips */
+  :where(.page-about) .apillars ul {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  :where(.page-about) .apillars li {
+    display: block;
+    padding: 24px 24px 28px;
+  }
+  :where(.page-about) .apillars h2 {
+    margin-top: 36px;
+  }
+  :where(.page-about) .apillars p {
+    margin-top: 10px;
+  }
+}

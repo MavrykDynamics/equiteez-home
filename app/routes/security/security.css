@@ -1696,3 +1696,44 @@
     inset: -12px -8px;
   }
 }
+
+/* ---------- upright tablets (761px to 1180px, portrait) ----------
+   Same query as the shared block in app/styles/index.css. Phones (760px and
+   below) and desktops and landscape tablets keep their own rules. */
+@media (min-width: 761px) and (max-width: 1180px) and (orientation: portrait) {
+  /* hero: "where everything is held" spans the width, its three holders
+     side by side instead of a narrow card in half the screen */
+  :where(.page-security) .held {
+    justify-self: stretch;
+    width: auto;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    column-gap: 24px;
+  }
+  :where(.page-security) .held .hh {
+    grid-column: 1 / -1;
+  }
+  :where(.page-security) .hr {
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    gap: 14px;
+  }
+
+  /* section heads: title, then the text under it at a readable width */
+  :where(.page-security) .shead.split {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+  :where(.page-security) .shead.split .lede {
+    max-width: 36em;
+  }
+
+  /* key steps: the text runs under the number and title, not in a thin
+     column beside the number */
+  :where(.page-security) .ksteps i {
+    grid-row: auto;
+  }
+  :where(.page-security) .ksteps span {
+    grid-column: 1 / -1;
+  }
+}

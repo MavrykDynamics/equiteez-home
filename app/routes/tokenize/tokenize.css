@@ -2073,3 +2073,127 @@
     font-size: 14px;
   }
 }
+
+/* ---------- upright tablets (761px to 1180px, portrait) ----------
+   Same query as the shared block in app/styles/index.css. Phones (760px and
+   below) and desktops and landscape tablets keep their own rules. */
+@media (min-width: 761px) and (max-width: 1180px) and (orientation: portrait) {
+  /* hero: the booking form spans the width, name and email side by side */
+  :where(.page-tokenize) .tgrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  :where(.page-tokenize) .book {
+    max-width: none;
+  }
+  :where(.page-tokenize) .book .bf {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: 12px;
+  }
+  :where(.page-tokenize) .book .bf > :not(.fl) {
+    grid-column: 1 / -1;
+  }
+  :where(.page-tokenize) .two {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  /* one asset into tokens: words above the squares, both centred in the
+     tall screen instead of a small strip at the top */
+  :where(.page-tokenize) .spg {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 36px;
+  }
+  :where(.page-tokenize) .spt {
+    min-height: 260px;
+  }
+  :where(.page-tokenize) .tsplit .pin {
+    align-items: center;
+    padding-top: 64px;
+  }
+  :where(.page-tokenize) .stx p:not(.fig) {
+    max-width: 34em;
+  }
+  /* a little side room, so the offered squares can slide right without
+     being cut at the edge; the labels line up with the squares */
+  :where(.page-tokenize) #spc {
+    aspect-ratio: 43/20;
+  }
+  :where(.page-tokenize) .spl {
+    padding: 0 3.5%;
+  }
+
+  /* deal builder: the card titles clear the step number */
+  :where(.page-tokenize) .st h3 {
+    padding-right: 32px;
+  }
+  :where(.page-tokenize) .st .ph ~ h3 {
+    padding-right: 0;
+  }
+
+  /* section heads: title, then the text under it at a readable width */
+  :where(.page-tokenize) .shead.split {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+  :where(.page-tokenize) .shead.split .lede {
+    max-width: 36em;
+  }
+
+  /* process: each stage's name sits above its row, so the weeks get the
+     full panel width and the bars at launch fit inside it */
+  :where(.page-tokenize) .gh,
+  :where(.page-tokenize) .gr {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  :where(.page-tokenize) .gr {
+    row-gap: 12px;
+  }
+  :where(.page-tokenize) .gr .lb {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 2px 12px;
+  }
+  :where(.page-tokenize) .gr .lb span {
+    margin-top: 0;
+  }
+
+  /* ways: the first way across the top, the next two below it */
+  :where(.page-tokenize) .steps3 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  :where(.page-tokenize) .steps3 li {
+    min-height: 220px;
+  }
+  :where(.page-tokenize) .steps3 li:first-child {
+    grid-column: 1 / -1;
+    min-height: 200px;
+  }
+  :where(.page-tokenize) .steps3 li + li::before {
+    display: none;
+  }
+  :where(.page-tokenize) .waysfoot {
+    flex-direction: row;
+    align-items: center;
+  }
+
+  /* FAQ: title and contact box on one row, the questions full width below */
+  :where(.page-tokenize) .faq .grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 32px;
+  }
+  :where(.page-tokenize) .faq .grid > div:first-child {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+  }
+  :where(.page-tokenize) .faq .ask {
+    margin-top: 0;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  :where(.page-tokenize) .faq .ask p {
+    margin-bottom: 0;
+  }
+}

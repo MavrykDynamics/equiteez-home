@@ -989,3 +989,69 @@
     margin-top: 10px;
   }
 }
+
+/* ---------- upright tablets (761px to 1180px, portrait) ----------
+   Same query as the shared block in app/styles/index.css. Phones (760px and
+   below) and desktops and landscape tablets keep their own rules. */
+@media (min-width: 761px) and (max-width: 1180px) and (orientation: portrait) {
+  /* hero: the sample dashboard spans the width under the pitch */
+  :where(.page-affiliates) .dash {
+    max-width: none;
+  }
+
+  /* tiers: all five in one row, rising like the desktop steps, a little
+     taller so every tier's details fit */
+  :where(.page-affiliates) .tiers {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 8px;
+  }
+  :where(.page-affiliates) .tier {
+    padding: 14px;
+  }
+  :where(.page-affiliates) .tier small {
+    font-size: 13px;
+  }
+  :where(.page-affiliates) .tier:nth-child(1) {
+    min-height: 200px !important;
+  }
+  :where(.page-affiliates) .tier:nth-child(2) {
+    min-height: 222px !important;
+  }
+  :where(.page-affiliates) .tier:nth-child(3) {
+    min-height: 244px !important;
+  }
+  :where(.page-affiliates) .tier:nth-child(4) {
+    min-height: 266px !important;
+  }
+  :where(.page-affiliates) .tier:nth-child(5) {
+    min-height: 288px !important;
+  }
+
+  /* how you earn / how you get paid: each label above its line, so the
+     two lists side by side keep a readable width */
+  :where(.page-affiliates) .rl > div {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px;
+  }
+
+  /* FAQ: title and contact box on one row, the questions full width below */
+  :where(.page-affiliates) .faq .grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 32px;
+  }
+  :where(.page-affiliates) .faq .grid > div:first-child {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+  }
+  :where(.page-affiliates) .faq .ask {
+    margin-top: 0;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  :where(.page-affiliates) .faq .ask p {
+    margin-bottom: 0;
+  }
+}
