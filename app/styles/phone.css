@@ -20,7 +20,7 @@
   .pill {
     min-height: 44px;
     padding: 0 18px;
-    font-size: 15px;
+    font-size: 16px;
   }
   :root {
     --dock: 64px;
@@ -107,7 +107,7 @@
   .mbar p {
     flex: 1;
     min-width: 0;
-    font-size: 12.5px;
+    font-size: 12px;
     color: var(--mute);
     white-space: nowrap;
     overflow: hidden;
@@ -116,7 +116,7 @@
   /* A long section name wraps onto a second line rather than being cut. */
   .mbar p b {
     display: block;
-    font-size: 15px;
+    font-size: 16px;
     font-weight: 500;
     line-height: 1.15;
     color: var(--ink);
@@ -205,7 +205,7 @@
   }
   .faq .ask p {
     margin: 0;
-    font-size: 14.5px;
+    font-size: 14px;
   }
   .faq .ask .fine {
     display: none;
@@ -226,7 +226,7 @@
     background: #fff;
     box-shadow: inset 0 0 0 1px var(--line);
     font:
-      500 13.5px "Instrument Sans",
+      500 14px var(--font-body),
       sans-serif;
     color: var(--ink);
     cursor: pointer;
@@ -247,9 +247,9 @@
     display: none;
   }
   .faq [data-slot="accordion-trigger"] {
-    min-height: 46px;
-    padding: 9px 0;
-    font-size: 15px;
+    min-height: 44px;
+    padding: 8px 0;
+    font-size: 16px;
     line-height: 1.25;
   }
   .faq [data-slot="accordion-panel"] > div {

@@ -43,17 +43,17 @@
   color: var(--mute);
 }
 :where(.page-security) .ar b {
-  font-size: 17px;
+  font-size: 16px;
   font-weight: 500;
   color: var(--ink);
 }
 :where(.page-security) .ar p {
-  font-size: 15.5px;
+  font-size: 16px;
   line-height: 1.5;
   color: var(--mute);
 }
 :where(.page-security) .ar .who {
-  font-size: 15.5px;
+  font-size: 16px;
   color: var(--ink);
 }
 :where(.page-security) .st {
@@ -70,7 +70,7 @@
   border-radius: 999px;
   background: var(--green-l);
   color: var(--green);
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 500;
 }
 :where(.page-security) .chip::before {
@@ -112,13 +112,13 @@
 }
 :where(.page-security) .roles b {
   display: block;
-  font-size: 17px;
+  font-size: 16px;
   font-weight: 500;
   color: var(--ink);
 }
 :where(.page-security) .roles p {
   margin-top: 6px;
-  font-size: 14.5px;
+  font-size: 14px;
   line-height: 1.5;
   color: var(--mute);
 }
@@ -138,7 +138,7 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  font-size: 13.5px;
+  font-size: 14px;
   color: rgba(255, 255, 255, 0.6);
   padding-bottom: 12px;
   border-bottom: 1px solid rgba(255, 255, 255, 0.12);
@@ -174,13 +174,13 @@
   }
 }
 :where(.page-security) #cfeed b {
-  font-size: 14.5px;
+  font-size: 14px;
   font-weight: 500;
 }
 :where(.page-security) #cfeed small {
   grid-column: 1;
   font:
-    12.5px ui-monospace,
+    12px ui-monospace,
     SFMono-Regular,
     Menlo,
     monospace;
@@ -190,7 +190,7 @@
   grid-row: 1/3;
   grid-column: 2;
   align-self: center;
-  font-size: 14.5px;
+  font-size: 14px;
   font-weight: 500;
   color: var(--green-t);
 }
@@ -249,7 +249,7 @@
 :where(.page-security) .hr span {
   display: block;
   margin-top: 2px;
-  font-size: 15px;
+  font-size: 16px;
   color: var(--green-t);
 }
 :where(.page-security) .hr.none span {
@@ -291,7 +291,7 @@
   padding: 18px 20px 4px 0;
   color: #fff;
   text-decoration: none;
-  font-size: 17px;
+  font-size: 16px;
   font-weight: 500;
   line-height: 1.25;
   letter-spacing: -0.01em;
@@ -317,7 +317,7 @@
   padding: 4px;
   border-radius: 999px;
   background: var(--gold-l);
-  font-size: 13px;
+  font-size: 14px;
   color: #6b5200;
 }
 :where(.page-security) .rv span {
@@ -366,13 +366,13 @@
   pointer-events: none;
 }
 :where(.page-security) .lb b {
-  font-size: 15.5px;
+  font-size: 16px;
   font-weight: 500;
   letter-spacing: -0.01em;
   color: var(--ink);
 }
 :where(.page-security) .lb small {
-  font-size: 13px;
+  font-size: 14px;
   color: var(--mute);
 }
 :where(.page-security) .lb.gh b {
@@ -391,7 +391,7 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  font-size: 12.5px;
+  font-size: 12px;
   font-weight: 500;
   color: var(--ink);
   padding: 3px 10px 3px 8px;
@@ -416,7 +416,7 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  font-size: 13.5px;
+  font-size: 14px;
   font-weight: 500;
   color: var(--ink);
   padding: 5px 12px 5px 10px;
@@ -457,7 +457,7 @@
 :where(.page-security) .facts3 p,
 :where(.page-security) .feat3 p {
   margin-top: 8px;
-  font-size: 15.5px;
+  font-size: 16px;
   line-height: 1.5;
   color: var(--mute);
 }
@@ -542,7 +542,7 @@
   display: grid;
   place-items: center;
   font-style: normal;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 600;
   background: #fff;
   color: var(--ink);
@@ -555,7 +555,7 @@
 }
 :where(.page-security) .ksteps span {
   grid-column: 2;
-  font-size: 15px;
+  font-size: 16px;
   line-height: 1.5;
   color: rgba(255, 255, 255, 0.7);
 }
@@ -585,7 +585,7 @@
   border: 0;
   cursor: pointer;
   font:
-    500 16px "Instrument Sans",
+    500 16px var(--font-body),
     sans-serif;
   background: rgba(255, 255, 255, 0.1);
   color: #fff;
@@ -623,7 +623,7 @@
   transform: translateX(10px);
 }
 :where(.page-security) .ktry p {
-  font-size: 17px;
+  font-size: 16px;
   color: rgba(255, 255, 255, 0.8);
 }
 :where(.page-security) .kfacts {
@@ -634,13 +634,13 @@
 }
 :where(.page-security) .kfacts b {
   display: block;
-  font-size: 17.5px;
+  font-size: 18px;
   font-weight: 500;
   letter-spacing: -0.01em;
 }
 :where(.page-security) .kfacts p {
   margin-top: 6px;
-  font-size: 15px;
+  font-size: 16px;
   line-height: 1.5;
   color: rgba(255, 255, 255, 0.66);
 }
@@ -703,7 +703,7 @@
   gap: 0;
 }
 :where(.page-security) .dpn small {
-  font-size: 12.5px;
+  font-size: 12px;
   color: rgba(255, 255, 255, 0.55);
 }
 :where(.page-security) .dpn b {
@@ -721,13 +721,13 @@
   height: clamp(220px, 24vw, 320px);
 }
 :where(.page-security) .dpc {
-  font-size: 17px;
+  font-size: 16px;
   font-weight: 500;
   letter-spacing: -0.01em;
 }
 :where(.page-security) .dproof > code {
   font:
-    500 14.5px/1.4 ui-monospace,
+    500 14px/1.4 ui-monospace,
     SFMono-Regular,
     Menlo,
     monospace;
@@ -849,7 +849,7 @@
   padding: 9px 12px;
   border-radius: 12px;
   background: #fff;
-  font-size: 13.5px;
+  font-size: 14px;
   color: var(--ink);
 }
 :where(.page-security) .cell .ce small {
@@ -870,7 +870,7 @@
   border-radius: 999px;
   background: var(--ink);
   color: #fff;
-  font-size: 12.5px;
+  font-size: 12px;
   font-weight: 500;
   display: grid;
   place-items: center;
@@ -928,12 +928,12 @@
   flex-wrap: wrap;
 }
 :where(.page-security) .eqbar b {
-  font-size: 17px;
+  font-size: 16px;
   font-weight: 500;
   color: #8b9094;
 }
 :where(.page-security) .eqbar span {
-  font-size: 15px;
+  font-size: 16px;
   color: var(--mute);
 }
 :where(.page-security) .nodes4 {
@@ -950,7 +950,7 @@
 }
 :where(.page-security) .nodes4 span {
   display: block;
-  font-size: 13.5px;
+  font-size: 14px;
   color: var(--mute);
 }
 :where(.page-security) .nodes4 em {
@@ -969,7 +969,7 @@
 }
 :where(.page-security) .nodes4 p {
   margin-top: 6px;
-  font-size: 15px;
+  font-size: 16px;
   line-height: 1.5;
   color: var(--mute);
 }
@@ -1072,7 +1072,7 @@
     display: none;
   }
   :where(.page-security) .lb b {
-    font-size: 13.5px;
+    font-size: 14px;
   }
   :where(.page-security) .lb small {
     font-size: 12px;
@@ -1128,14 +1128,14 @@
   color: rgba(255, 255, 255, 0.78);
 }
 :where(.page-security) .lb.cst small {
-  font-size: 12.5px;
+  font-size: 12px;
   color: var(--ink);
 }
 :where(.page-security) .dstat.lock i {
   background: var(--ink);
 }
 :where(.page-security) .lb.dch b {
-  font-size: 15px;
+  font-size: 16px;
 }
 
 /* phones */
@@ -1156,7 +1156,7 @@
     margin-top: 10px;
   }
   :where(.page-security) .shero .sub {
-    font-size: 14.5px;
+    font-size: 14px;
     line-height: 1.42;
     margin-top: 10px;
   }
@@ -1171,7 +1171,7 @@
     border-radius: 22px;
   }
   :where(.page-security) .held .hh {
-    font-size: 13px;
+    font-size: 14px;
     margin-bottom: 4px;
   }
   :where(.page-security) .hr {
@@ -1180,10 +1180,10 @@
     padding: 10px 0;
   }
   :where(.page-security) .hr b {
-    font-size: 16.5px;
+    font-size: 16px;
   }
   :where(.page-security) .hr span {
-    font-size: 13.5px;
+    font-size: 14px;
   }
   :where(.page-security) .gl {
     width: 40px;
@@ -1204,7 +1204,7 @@
   }
   :where(.page-security) .rv {
     margin-bottom: 10px;
-    font-size: 11.5px;
+    font-size: 12px;
     padding: 3px;
   }
   :where(.page-security) .rv button {
@@ -1227,10 +1227,10 @@
     border-radius: 22px;
   }
   :where(.page-security) .lb b {
-    font-size: 12.5px;
+    font-size: 12px;
   }
   :where(.page-security) .lb small {
-    font-size: 11.5px;
+    font-size: 12px;
   }
   :where(.page-security) .dgp {
     margin-top: 12px;
@@ -1259,7 +1259,7 @@
   }
   :where(.page-security) .dbar [data-slot="segmented-control"] {
     width: 100%;
-    font-size: 13px;
+    font-size: 14px;
   }
   :where(.page-security) #custody h2 {
     font-size: 25px;
@@ -1281,7 +1281,7 @@
   }
   :where(.page-security) .facts3 p,
   :where(.page-security) .feat3 p {
-    font-size: 13.5px;
+    font-size: 14px;
     line-height: 1.4;
     margin-top: 4px;
   }
@@ -1325,7 +1325,7 @@
     font-size: 16px;
   }
   :where(.page-security) .ksteps span {
-    font-size: 13px;
+    font-size: 14px;
     line-height: 1.38;
   }
   :where(.page-security) .ktry {
@@ -1348,7 +1348,7 @@
     justify-content: center;
   }
   :where(.page-security) .ktry p {
-    font-size: 13.5px;
+    font-size: 14px;
     line-height: 1.35;
     min-height: 2.7em;
   }
@@ -1365,7 +1365,7 @@
     border-top: 1px solid var(--line-dk);
   }
   :where(.page-security) .kfacts b {
-    font-size: 16.5px;
+    font-size: 16px;
   }
   :where(.page-security) .kfacts p {
     font-size: 14px;
@@ -1408,7 +1408,7 @@
     font-size: 18px;
   }
   :where(.page-security) .dpn small {
-    font-size: 11.5px;
+    font-size: 12px;
   }
   :where(.page-security) .dpc {
     font-size: 14px;
@@ -1416,7 +1416,7 @@
     min-height: 2.7em;
   }
   :where(.page-security) .dproof > code {
-    font-size: 11.5px;
+    font-size: 12px;
     padding: 8px 10px;
   }
   :where(.page-security) .prules {
@@ -1435,7 +1435,7 @@
     color: #fff;
   }
   :where(.page-security) .prules p {
-    font-size: 14.5px;
+    font-size: 14px;
   }
   :where(.page-security) .aud {
     margin-top: 36px;
@@ -1458,12 +1458,12 @@
     align-items: center;
   }
   :where(.page-security) .ar b {
-    font-size: 15px;
+    font-size: 16px;
   }
   :where(.page-security) .ar p {
     grid-column: 1/-1;
     grid-row: 2;
-    font-size: 12.5px;
+    font-size: 12px;
     line-height: 1.35;
   }
   :where(.page-security) .ar .who {
@@ -1477,7 +1477,7 @@
   }
   :where(.page-security) .ar .st a,
   :where(.page-security) .ar .st .pend {
-    font-size: 12.5px;
+    font-size: 12px;
   }
   :where(.page-security) .chip {
     padding: 3px 9px;
@@ -1500,7 +1500,7 @@
   }
   :where(.page-security) .lb.sn b::after {
     content: attr(data-s);
-    font-size: 12.5px;
+    font-size: 12px;
   }
   :where(.page-security) .lb.s0 {
     left: 11.5% !important;
@@ -1515,7 +1515,7 @@
     left: 89.5% !important;
   }
   :where(.page-security) .lb.fz small {
-    font-size: 10.5px;
+    font-size: 12px;
     padding: 1px 7px;
   }
   :where(.page-security) .aph {
@@ -1531,7 +1531,7 @@
     left: 31.5% !important;
   }
   :where(.page-security) .lb.cst small {
-    font-size: 10.5px;
+    font-size: 12px;
   }
   :where(.page-security) .cells {
     margin-top: 12px;
@@ -1546,14 +1546,14 @@
     height: clamp(70px, 12svh, 100px);
   }
   :where(.page-security) .cell b {
-    font-size: 15.5px;
+    font-size: 16px;
   }
   :where(.page-security) .cell .ce {
     font-size: 12px;
     padding: 7px 9px;
   }
   :where(.page-security) .cell .ce small {
-    font-size: 11px;
+    font-size: 12px;
   }
   :where(.page-security) .cell .ct {
     height: 22px;
@@ -1565,10 +1565,10 @@
     gap: 2px 12px;
   }
   :where(.page-security) .eqbar b {
-    font-size: 14.5px;
+    font-size: 14px;
   }
   :where(.page-security) .eqbar span {
-    font-size: 12.5px;
+    font-size: 12px;
     line-height: 1.35;
   }
   :where(.page-security) .nodes4 {
@@ -1589,7 +1589,7 @@
     margin-top: 4px;
   }
   :where(.page-security) .nodes4 p {
-    font-size: 13.5px;
+    font-size: 14px;
     line-height: 1.4;
     margin-top: 4px;
   }
@@ -1608,10 +1608,10 @@
     border-radius: 16px;
   }
   :where(.page-security) .roles b {
-    font-size: 14.5px;
+    font-size: 14px;
   }
   :where(.page-security) .roles p {
-    font-size: 12.5px;
+    font-size: 12px;
     line-height: 1.38;
     margin-top: 3px;
   }
@@ -1624,10 +1624,10 @@
     gap: 12px !important;
   }
   :where(.page-security) .priv h2 {
-    font-size: 23px;
+    font-size: 25px;
   }
   :where(.page-security) .priv .lede {
-    font-size: 13.5px;
+    font-size: 14px;
   }
   :where(.page-security) .priv .pill {
     margin-top: 12px !important;
@@ -1644,16 +1644,16 @@
   }
   :where(.page-security) #cfeed b,
   :where(.page-security) #cfeed span {
-    font-size: 13.5px;
+    font-size: 14px;
   }
   :where(.page-security) #cfeed small {
-    font-size: 11.5px;
+    font-size: 12px;
   }
   :where(.page-security) .depgrid {
     gap: 14px !important;
   }
   :where(.page-security) .dep h2 {
-    font-size: 27px;
+    font-size: 25px;
   }
   :where(.page-security) .dep .l2 {
     margin-top: 8px;
@@ -1662,11 +1662,11 @@
     height: clamp(230px, 36svh, 280px);
   }
   :where(.page-security) .ddep .lb b {
-    font-size: 12.5px;
+    font-size: 12px;
     line-height: 1.15;
   }
   :where(.page-security) .ddep .lb small {
-    font-size: 10.5px;
+    font-size: 12px;
   }
   :where(.page-security) .ddep .lb.dvr b {
     white-space: normal;
@@ -1677,7 +1677,7 @@
     width: 86%;
   }
   :where(.page-security) .ddep .lb:last-of-type small {
-    font-size: 11.5px;
+    font-size: 12px;
     line-height: 1.3;
   }
   :where(.page-security) .feat3 {

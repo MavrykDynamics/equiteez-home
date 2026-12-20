@@ -1,7 +1,7 @@
 /* Site footer. The shared .w container comes from app/styles/index.css. */
 .footer {
   padding: 48px 0 40px;
-  font-size: 15px;
+  font-size: 16px;
 }
 .footer .top {
   display: grid;
@@ -24,7 +24,7 @@
   max-width: 22em;
 }
 .footer h2 {
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 500;
   letter-spacing: 0;
   margin-bottom: 12px;
@@ -71,7 +71,7 @@
 }
 .footer .risk {
   margin-top: 16px;
-  font-size: 13px;
+  font-size: 14px;
   color: var(--mute);
 }
 @media (max-width: 880px) {
@@ -105,17 +105,17 @@
     grid-row: 2/4;
   }
   .footer .top h2 {
-    font-size: 13px;
+    font-size: 14px;
     margin-bottom: 6px;
   }
   .footer .top a {
-    font-size: 13.5px;
+    font-size: 14px;
   }
   .footer .top ul {
     gap: 4px;
   }
   .footer .tag2 {
-    font-size: 13px;
+    font-size: 14px;
     margin-top: 6px;
   }
   .footer .base {

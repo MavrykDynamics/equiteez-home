@@ -34,16 +34,19 @@ import {
   errorHeaderDefaultTextWhenError,
 } from "./providers/ToasterProvider/toaster.provider.const";
 
-const FONT_URL = "/fonts/InstrumentSans/InstrumentSans-variable.woff2";
+/** The brand fonts' most used files: body text and headings. */
+const FONT_PRELOADS = [
+  { href: "/fonts/Inter/Inter-Regular.woff2", type: "font/woff2" },
+  { href: "/fonts/GeneralSans/GeneralSans-Medium.woff", type: "font/woff" },
+];
 
 export const links: LinksFunction = () => [
-  {
+  ...FONT_PRELOADS.map((font) => ({
     rel: "preload",
     as: "font",
-    href: FONT_URL,
-    type: "font/woff2",
-    crossOrigin: "anonymous",
-  },
+    crossOrigin: "anonymous" as const,
+    ...font,
+  })),
   { rel: "preload", as: "style", href: stylesheet },
   { rel: "stylesheet", href: stylesheet },
 ];

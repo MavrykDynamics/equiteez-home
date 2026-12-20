@@ -36,7 +36,7 @@
   margin-left: -1px;
   padding: 6px 0 6px 16px;
   border-left: 2px solid transparent;
-  font-size: 14.5px;
+  font-size: 14px;
   line-height: 1.35;
   color: var(--mute);
   text-decoration: none;
@@ -75,7 +75,7 @@
   border-radius: 14px;
   background: var(--gold-l);
   color: #5c4700;
-  font-size: 15px;
+  font-size: 16px;
   line-height: 1.45;
 }
 :where(.page-risk) .rdraft::before {
@@ -109,7 +109,7 @@
   content: counter(risk, decimal-leading-zero);
   grid-row: span 2;
   padding-top: 5px;
-  font-size: 15px;
+  font-size: 16px;
   font-variant-numeric: tabular-nums;
   color: var(--green);
 }
@@ -181,7 +181,7 @@
   }
   :where(.page-risk) .rindex a {
     padding-block: 7px;
-    font-size: 15px;
+    font-size: 16px;
   }
   :where(.page-risk) .rdraft {
     font-size: 14px;
@@ -192,7 +192,7 @@
   }
   :where(.page-risk) .rlist li::before {
     padding-top: 3px;
-    font-size: 13.5px;
+    font-size: 14px;
   }
   :where(.page-risk) .rlist h2 {
     font-size: 21px;
@@ -203,7 +203,7 @@
     line-height: 1.6;
   }
   :where(.page-risk) .rsee {
-    font-size: 15px;
+    font-size: 16px;
   }
   /* long reading text: its sections never snap (phone.css snaps every
      \`main > section\`; this selector is one class stronger) */

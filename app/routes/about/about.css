@@ -32,11 +32,11 @@
   font-size: clamp(48px, 5.4vw, 76px);
   font-weight: 500;
   line-height: 1;
-  letter-spacing: -0.045em;
+  letter-spacing: -0.035em;
 }
 :where(.page-about) .afacts dt {
   margin-top: 14px;
-  font-size: 15px;
+  font-size: 16px;
   line-height: 1.4;
   color: rgba(255, 255, 255, 0.66);
 }
@@ -76,7 +76,7 @@
   margin-top: 28px;
   padding-top: 20px;
   border-top: 1px solid var(--line);
-  font-size: 15px;
+  font-size: 16px;
   color: var(--mute);
 }
 :where(.page-about) .settled a {
@@ -156,14 +156,14 @@
 }
 :where(.page-about) .ateam p {
   margin-top: 2px;
-  font-size: 14.5px;
+  font-size: 14px;
   line-height: 1.4;
   color: var(--mute);
 }
 :where(.page-about) .ateam .li {
   flex: none;
   align-self: flex-start;
-  font-size: 13.5px;
+  font-size: 14px;
   color: var(--mute);
   text-decoration: underline;
   text-underline-offset: 3px;
@@ -214,7 +214,7 @@
 }
 :where(.page-about) .apillars p {
   margin-top: 10px;
-  font-size: 17px;
+  font-size: 16px;
   line-height: 1.55;
   color: var(--mute);
   max-width: 22em;
@@ -288,17 +288,17 @@
     height: 48px;
   }
   :where(.page-about) .ateam h3 {
-    font-size: 16.5px;
+    font-size: 16px;
   }
   :where(.page-about) .ateam p {
-    font-size: 13.5px;
+    font-size: 14px;
   }
   :where(.page-about) .afacts dd {
     font-size: 34px;
   }
   :where(.page-about) .afacts dt {
     margin-top: 8px;
-    font-size: 12.5px;
+    font-size: 12px;
   }
   :where(.page-about) .abuilt {
     padding: 128px 0 48px;
@@ -320,6 +320,7 @@
   }
   :where(.page-about) .abackers h2 {
     margin-top: 14px;
+    font-size: 25px;
   }
   :where(.page-about) .abackers .logos {
     gap: 20px 32px;
@@ -330,10 +331,10 @@
     border-radius: 18px;
   }
   :where(.page-about) .apillars h2 {
-    font-size: 24px;
+    font-size: 25px;
   }
   :where(.page-about) .apillars p {
-    font-size: 15px;
+    font-size: 16px;
   }
   /* a 44px tap area around each small LinkedIn link, same look */
   :where(.page-about) .li {

@@ -90,7 +90,7 @@
   font-size: clamp(50px, 8.2vw, 124px);
   font-weight: 500;
   line-height: 0.96;
-  letter-spacing: -0.045em;
+  letter-spacing: -0.035em;
   text-wrap: balance;
 }
 :where(.page-home) .hero > .w {
@@ -156,7 +156,7 @@
 }
 :where(.page-home) .kseg [data-slot="segmented-control-item"] {
   border-radius: 999px;
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 500;
 }
 :where(.page-home) .classes {
@@ -183,7 +183,7 @@
   border-radius: 999px;
   box-shadow: inset 0 0 0 1px var(--line);
   color: var(--text);
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 500;
 }
 :where(.page-home) .classes [data-slot="segmented-control-item"][data-checked] {
@@ -236,7 +236,7 @@
   mask-composite: intersect;
 }
 :where(.page-home) .explain .k {
-  font-size: 13px;
+  font-size: 14px;
   color: rgba(255, 255, 255, 0.55);
 }
 :where(.page-home) .explain h3 {
@@ -249,7 +249,7 @@
   gap: 14px;
 }
 :where(.page-home) .explain dt {
-  font-size: 13px;
+  font-size: 14px;
   color: rgba(255, 255, 255, 0.55);
 }
 :where(.page-home) .explain dd {
@@ -266,7 +266,7 @@
   padding: 6px 12px;
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.1);
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 500;
 }
 :where(.page-home) .rail {
@@ -411,7 +411,7 @@
 }
 :where(.page-home) .mapwrap text {
   font:
-    500 10px "Instrument Sans",
+    500 10px var(--font-body),
     sans-serif;
   fill: var(--ink);
 }
@@ -550,7 +550,7 @@
   background: rgba(255, 255, 255, 0.1);
   color: #fff;
   font:
-    500 17px/1.2 "Instrument Sans",
+    500 16px/1.2 var(--font-body),
     sans-serif;
   cursor: pointer;
   text-align: left;
@@ -578,7 +578,7 @@
   padding: 22px 24px;
   border-radius: 26px;
   background: rgba(255, 255, 255, 0.1);
-  font-size: 17px;
+  font-size: 16px;
   line-height: 1.5;
   color: rgba(255, 255, 255, 0.72);
   outline: 0;
@@ -657,7 +657,7 @@
   border-radius: 999px;
   background: rgba(143, 188, 174, 0.18);
   color: #bfe0d5;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 500;
 }
 :where(.page-home) .xp-go {
@@ -711,7 +711,7 @@
   border-radius: 999px;
   background: var(--ink);
   color: var(--green-t);
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 500;
 }
 :where(.page-home) .stage:not([data-s="0"]) .ring {
@@ -727,7 +727,7 @@
   justify-content: center;
   opacity: 0;
   transition: opacity 0.5s ease 0.35s;
-  font-size: 15px;
+  font-size: 16px;
   color: rgba(255, 255, 255, 0.6);
 }
 :where(.page-home) .meta b {
@@ -924,7 +924,7 @@
   background: rgba(143, 188, 174, 0.18);
   color: #bfe0d5;
   font-weight: 500;
-  font-size: 13px;
+  font-size: 14px;
 }
 :where(.page-home) #assets .w > .fine {
   margin-top: 14px;
@@ -946,7 +946,7 @@
 }
 @container stage (max-width:439px) {
   :where(.page-home) .meta {
-    font-size: 13px;
+    font-size: 14px;
   }
   :where(.page-home) .meta.l {
     left: calc(27% + 12px);
@@ -1067,7 +1067,7 @@
   font-size: clamp(32px, 3.6vw, 48px);
 }
 :where(.page-home) .oa .lede {
-  font-size: 17px;
+  font-size: 16px;
 }
 :where(.page-home) .osteps {
   list-style: none;
@@ -1087,7 +1087,7 @@
 }
 :where(.page-home) .osteps i {
   font-style: normal;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 500;
   font-variant-numeric: tabular-nums;
   color: var(--mute);
@@ -1123,7 +1123,7 @@
 }
 :where(.page-home) .osteps .d > span {
   overflow: hidden;
-  font-size: 15.5px;
+  font-size: 16px;
   line-height: 1.5;
   color: var(--mute);
 }
@@ -1145,7 +1145,7 @@
   }
   :where(.page-home) .oa .oeq {
     padding: 10px 0;
-    font-size: 14.5px;
+    font-size: 14px;
   }
   :where(.page-home) .oa h2 {
     font-size: clamp(30px, 3.2vw, 42px);
@@ -1157,7 +1157,7 @@
   padding: 18px 0;
   border-top: 1px solid var(--line);
   border-bottom: 1px solid var(--line);
-  font-size: 15.5px;
+  font-size: 16px;
   line-height: 1.5;
   color: var(--mute);
   opacity: 0.32;
@@ -1168,7 +1168,7 @@
 }
 :where(.page-home) .oeq i {
   font-style: normal;
-  font-size: 13px;
+  font-size: 14px;
   color: var(--mute);
   padding-top: 2px;
 }
@@ -1342,7 +1342,7 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
   letter-spacing: 0.01em;
   color: var(--ink);
@@ -1401,7 +1401,7 @@
   width: 0;
   height: 0;
   opacity: 0;
-  font-size: 13px;
+  font-size: 14px;
   color: var(--text);
   pointer-events: none;
 }
@@ -1510,7 +1510,7 @@
   left: 50%;
   bottom: 22px;
   transform: translateX(-50%);
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 500;
   color: var(--mute);
   transition: opacity 0.3s;
@@ -1533,7 +1533,7 @@
     border-radius: 10px;
   }
   :where(.page-home) .odia {
-    font-size: 17px;
+    font-size: 16px;
   }
   :where(.page-home) .odia .ocp {
     width: 124px;
@@ -1544,10 +1544,10 @@
   :where(.page-home) .odia .olb,
   :where(.page-home) .odia .ofl,
   :where(.page-home) .odia .upill {
-    font-size: 15.5px;
+    font-size: 16px;
   }
   :where(.page-home) .odia .oeqn {
-    font-size: 15px;
+    font-size: 16px;
   }
   :where(.page-home) .otag {
     font-size: 9.5px;
@@ -1654,7 +1654,7 @@
   gap: 16px;
 }
 :where(.page-home) .keyebrow {
-  font-size: 17px;
+  font-size: 16px;
   font-weight: 500;
   letter-spacing: -0.01em;
   color: var(--ink);
@@ -1728,7 +1728,7 @@
   box-shadow:
     0 0 0 1px var(--line),
     0 24px 60px -20px rgba(0, 0, 0, 0.3);
-  font-size: 15px;
+  font-size: 16px;
   letter-spacing: 0;
   line-height: 1.5;
   color: var(--text);
@@ -1754,7 +1754,7 @@
 :where(.page-home) [data-slot="popover-content"] .kk {
   display: block;
   margin-bottom: 8px;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 500;
   color: var(--mute);
 }
@@ -1778,10 +1778,10 @@
 :where(.page-home) .q h3 {
   margin: 0;
   max-width: 13em;
-  font-size: clamp(40px, 6.6vw, 96px);
+  font-size: clamp(40px, 5.6vw, 80px);
   font-weight: 500;
   line-height: 1;
-  letter-spacing: -0.04em;
+  letter-spacing: -0.03em;
   color: var(--ink);
   text-wrap: balance;
 }
@@ -1798,7 +1798,7 @@
   position: relative;
   height: 30px;
   margin: 0 13px;
-  font-size: 12.5px;
+  font-size: 12px;
   color: var(--mute);
 }
 :where(.page-home) .ticks button {
@@ -1877,7 +1877,7 @@
   display: flex;
   align-items: center;
   gap: 12px;
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 500;
   color: var(--ink);
   cursor: pointer;
@@ -1888,7 +1888,7 @@
   border: 0;
   background: none;
   font:
-    500 14px "Instrument Sans",
+    500 14px var(--font-body),
     sans-serif;
   color: var(--mute);
   text-decoration: underline;
@@ -1916,13 +1916,13 @@
   pointer-events: auto;
 }
 :where(.page-home) .res .kk {
-  font-size: 15px;
+  font-size: 16px;
   color: var(--mute);
 }
 :where(.page-home) .res .tot {
   font-size: clamp(56px, 7.4vw, 104px);
   font-weight: 500;
-  letter-spacing: -0.045em;
+  letter-spacing: -0.035em;
   line-height: 1;
   color: var(--ink);
 }
@@ -1962,7 +1962,7 @@
   padding: 0;
   display: grid;
   gap: 6px;
-  font-size: 15px;
+  font-size: 16px;
 }
 :where(.page-home) .leg li {
   display: flex;
@@ -2031,7 +2031,7 @@
 }
 :where(.page-home) .tiles b {
   display: block;
-  font-size: 15.5px;
+  font-size: 16px;
   font-weight: 500;
   line-height: 1.2;
   color: var(--ink);
@@ -2039,7 +2039,7 @@
 :where(.page-home) .tiles small {
   display: block;
   margin-top: 2px;
-  font-size: 13.5px;
+  font-size: 14px;
   font-weight: 500;
   color: var(--green);
 }
@@ -2192,7 +2192,7 @@
   align-items: center;
   gap: 12px;
   margin-bottom: 8px;
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 500;
   color: var(--ink);
 }
@@ -2218,7 +2218,7 @@
   font-size: 14px;
 }
 :where(.page-home) :is(.kalc, .kedit) .tiles small {
-  font-size: 12.5px;
+  font-size: 12px;
 }
 :where(.page-home) :is(.kalc, .kedit) .uin {
   display: inline-flex;
@@ -2240,7 +2240,7 @@
   outline: 0;
   text-align: right;
   font:
-    500 17px "Instrument Sans",
+    500 16px var(--font-body),
     sans-serif;
   color: var(--ink);
   font-variant-numeric: tabular-nums;
@@ -2260,12 +2260,12 @@
   flex: 1;
   padding: 0 8px;
   min-height: 40px;
-  font-size: 14.5px;
+  font-size: 14px;
 }
 :where(.page-home) :is(.kalc, .kedit) .sw small {
   display: block;
   font-weight: 400;
-  font-size: 13px;
+  font-size: 14px;
   color: var(--mute);
 }
 :where(.page-home) .kalc .kout {
@@ -2327,14 +2327,14 @@
 :where(.page-home) .rcard .tot {
   font-size: clamp(44px, 5vw, 64px);
   font-weight: 500;
-  letter-spacing: -0.04em;
+  letter-spacing: -0.03em;
   line-height: 1.05;
 }
 :where(.page-home) .rcard .ksub {
   position: relative;
   z-index: 1;
   margin-top: 6px;
-  font-size: 15px;
+  font-size: 16px;
   color: #9fd9c5;
 }
 :where(.page-home) .kalc .split {
@@ -2386,13 +2386,13 @@
 }
 :where(.page-home) .chartw text {
   font:
-    500 12px "Instrument Sans",
+    500 12px var(--font-body),
     sans-serif;
   fill: var(--mute);
 }
 :where(.page-home) .kfine {
   margin-top: 14px;
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.5;
   color: var(--mute);
 }
@@ -2407,14 +2407,14 @@
     font-size: 52px;
   }
   :where(.page-home) .res .kmo {
-    font-size: 15px;
+    font-size: 16px;
     margin-top: 8px;
   }
   :where(.page-home) .split {
     margin-top: 14px;
   }
   :where(.page-home) .leg {
-    font-size: 13.5px;
+    font-size: 14px;
     gap: 3px;
     margin-top: 10px;
   }
@@ -2436,7 +2436,7 @@
     border-radius: 8px;
   }
   :where(.page-home) .tiles b {
-    font-size: 13.5px;
+    font-size: 14px;
   }
   :where(.page-home) .tiles small {
     font-size: 12px;
@@ -2531,7 +2531,7 @@
 }
 :where(.page-home) .ringkey b {
   font-weight: 500;
-  font-size: 17px;
+  font-size: 16px;
   color: var(--ink);
 }
 :where(.page-home) .ringkey small {
@@ -2549,7 +2549,7 @@
 }
 :where(.page-home) .ringkey strong span {
   display: block;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 400;
   color: var(--mute);
   letter-spacing: 0;
@@ -2562,12 +2562,12 @@
 }
 :where(.page-home) .rings text {
   font:
-    500 12px "Instrument Sans",
+    500 12px var(--font-body),
     sans-serif;
   fill: var(--mute);
 }
 :where(.page-home) .rings text.sub {
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 400;
 }
 @media (max-width: 940px) {
@@ -2671,12 +2671,12 @@
   border-radius: 999px;
   background: #fff;
   box-shadow: inset 0 0 0 1px var(--line);
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 500;
 }
 :where(.page-home) .chains em {
   font-style: normal;
-  font-size: 13px;
+  font-size: 14px;
   color: var(--mute);
   align-self: center;
 }
@@ -2772,7 +2772,7 @@
   display: grid;
   place-items: center;
   background: var(--green);
-  font-size: 13px;
+  font-size: 14px;
   font-style: normal;
   font-weight: 600;
 }
@@ -2782,7 +2782,7 @@
 }
 :where(.page-home) .perks span {
   color: rgba(255, 255, 255, 0.65);
-  font-size: 15px;
+  font-size: 16px;
 }
 @media (max-width: 940px) {
   :where(.page-home) .big .box {
@@ -2815,7 +2815,7 @@
 :where(.page-home) .earn .fig {
   font-size: clamp(48px, 6vw, 72px);
   font-weight: 500;
-  letter-spacing: -0.04em;
+  letter-spacing: -0.03em;
   line-height: 1;
   color: var(--green);
 }
@@ -2891,7 +2891,7 @@
   border-radius: 14px;
   background: #fff;
   box-shadow: 0 12px 32px rgba(10, 10, 10, 0.16);
-  font-size: 13px;
+  font-size: 14px;
   color: var(--mute);
   transform: translate(-50%, calc(-100% - 16px));
   pointer-events: none;
@@ -2906,7 +2906,7 @@
   padding-inline: 12px;
 }
 :where(.page-home) .pincard b {
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 600;
   color: var(--ink);
 }
@@ -3124,7 +3124,7 @@
     border: 0;
     background: none;
     font:
-      500 14.5px "Instrument Sans",
+      500 14px var(--font-body),
       sans-serif;
     color: var(--mute);
     text-decoration: underline;
@@ -3222,7 +3222,7 @@
     top: 30px;
   }
   :where(.page-home) #assets .mhead .lede {
-    font-size: 15px;
+    font-size: 16px;
     margin-top: 4px;
   }
   :where(.page-home) #assets .ctrl .pill.out,
@@ -3243,7 +3243,7 @@
   :where(.page-home) #assets .classes [data-slot="segmented-control-item"] {
     min-height: 32px;
     padding: 0 12px;
-    font-size: 13.5px;
+    font-size: 14px;
   }
   :where(.page-home) #assets .mbody {
     margin-top: 12px;
@@ -3271,7 +3271,7 @@
     font-size: 12px;
   }
   :where(.page-home) #assets .explain dd {
-    font-size: 13px;
+    font-size: 14px;
     line-height: 1.35;
     margin: 2px 0 0;
     display: -webkit-box;
@@ -3294,7 +3294,7 @@
     aspect-ratio: 2/1;
   }
   :where(.page-home) #assets .card h3 {
-    font-size: 17px;
+    font-size: 16px;
   }
   :where(.page-home) #assets .card .body {
     padding: 10px 16px 14px;
@@ -3302,7 +3302,7 @@
   :where(.page-home) #assets .card .note {
     margin-top: 8px;
     padding-top: 8px;
-    font-size: 13px;
+    font-size: 14px;
   }
   :where(.page-home) #assets .w > .fine {
     font-size: 11px;
@@ -3329,7 +3329,7 @@
     position: relative;
   }
   :where(.page-home) #how h2 {
-    font-size: 23px;
+    font-size: 25px;
   }
   :where(.page-home) #how .arrows {
     position: absolute;
@@ -3346,7 +3346,7 @@
   }
   :where(.page-home) #how .fcard {
     min-height: 120px;
-    font-size: 15px;
+    font-size: 16px;
     line-height: 1.45;
   }
   :where(.page-home) #how .fcard .chips {
@@ -3374,7 +3374,7 @@
     top: 58% !important;
   }
   :where(.page-home) .oa h2 {
-    font-size: 24px !important;
+    font-size: 25px !important;
     margin-top: 0 !important;
   }
   :where(.page-home) .osteps li,
@@ -3383,13 +3383,13 @@
     padding: 12px 14px 12px 10px;
   }
   :where(.page-home) .osteps .d > span {
-    font-size: 14.5px;
+    font-size: 14px;
   }
   :where(.page-home) .odots {
     margin-top: 0;
   }
   :where(.page-home) .oeq {
-    font-size: 13px;
+    font-size: 14px;
     padding: 10px 0;
   }
   :where(.page-home) .odocs {
@@ -3399,7 +3399,7 @@
      so every one shows in full in two or three lines. */
   :where(.page-home) .docs {
     display: block;
-    font-size: 13px;
+    font-size: 14px;
     line-height: 1.45;
   }
   :where(.page-home) .docs b {
@@ -3411,7 +3411,7 @@
     margin-right: 10px;
     padding: 0;
     background: none;
-    font-size: 13px;
+    font-size: 14px;
     white-space: nowrap;
   }
   :where(.page-home) .odocs .fine {
@@ -3475,7 +3475,7 @@
     gap: 6px;
   }
   :where(.page-home) #sell .lede {
-    font-size: 15.5px;
+    font-size: 16px;
     line-height: 1.45;
     margin-top: 10px;
   }
@@ -3512,7 +3512,7 @@
     padding-bottom: 36px;
   }
   :where(.page-home) #investors .lede {
-    font-size: 15.5px;
+    font-size: 16px;
     line-height: 1.45;
   }
   :where(.page-home) #investors .receipt {
@@ -3533,10 +3533,10 @@
     scroll-snap-align: start;
   }
   :where(.page-home) #investors h2 {
-    font-size: 24px;
+    font-size: 25px;
   }
   :where(.page-home) #investors .lede {
-    font-size: 14.5px !important;
+    font-size: 14px !important;
     margin-top: 8px;
   }
   :where(.page-home) #investors .receipt {
@@ -3548,7 +3548,7 @@
   :where(.page-home) #investors .slip .stake {
     margin-top: 10px;
     padding: 9px 12px;
-    font-size: 12.5px;
+    font-size: 12px;
   }
   :where(.page-home) #investors .receipt .fine {
     font-size: 11px;
@@ -3598,7 +3598,7 @@
     top: 0;
   }
   :where(.page-home) #assets .mhead h2 {
-    font-size: 28px;
+    font-size: 25px;
   }
   :where(.page-home) #assets .mhead .lede {
     font-size: 14px;
@@ -3624,7 +3624,7 @@
     display: none;
   }
   :where(.page-home) #assets .explain h3 {
-    font-size: 15.5px;
+    font-size: 16px;
     flex: none;
   }
   :where(.page-home) #assets .explain .count {
@@ -3639,7 +3639,7 @@
   :where(.page-home) #assets .explain h3::after {
     content: "What you own and how you earn";
     display: block;
-    font-size: 11.5px;
+    font-size: 12px;
     font-weight: 400;
     letter-spacing: 0;
     color: rgba(255, 255, 255, 0.62);
@@ -3663,7 +3663,7 @@
     padding-bottom: 10px;
   }
   :where(.page-home) #how .stage {
-    width: clamp(180px, 37svh, 84%);
+    width: clamp(180px, 34svh, 84%);
     margin: 6px auto;
   }
   :where(.page-home) #how .read {
@@ -3671,23 +3671,23 @@
   }
   :where(.page-home) #how .fcard {
     min-height: 104px;
-    font-size: 14.5px;
+    font-size: 14px;
     padding: 14px 16px;
   }
   :where(.page-home) .own {
     padding-bottom: 12px;
   }
   :where(.page-home) .opin {
-    padding-top: 24px !important;
+    padding-top: 18px !important;
   }
   :where(.page-home) .oscene {
-    height: clamp(130px, 28svh, 230px) !important;
+    height: clamp(130px, 24svh, 230px) !important;
   }
   :where(.page-home) .ostack {
     width: min(150px, 38%) !important;
   }
   :where(.page-home) .oa h2 {
-    font-size: 22px !important;
+    font-size: 25px !important;
   }
   :where(.page-home) .osteps {
     margin-top: 8px;
@@ -3701,7 +3701,7 @@
     font-size: 18px;
   }
   :where(.page-home) .osteps .d > span {
-    font-size: 13.5px;
+    font-size: 14px;
     line-height: 1.4;
   }
   :where(.page-home) .oeq {
@@ -3710,7 +3710,7 @@
     padding: 6px 0;
   }
   :where(.page-home) .docs span {
-    font-size: 12.5px;
+    font-size: 12px;
   }
   :where(.page-home) .odocs .fine {
     font-size: 10.5px;
@@ -3734,7 +3734,7 @@
     padding-bottom: 8px;
   }
   :where(.page-home) .kc .keyebrow {
-    font-size: 14.5px;
+    font-size: 14px;
   }
   /* the title stays on one line: shorter progress marks beside it */
   :where(.page-home) .kc .prog {
@@ -3777,7 +3777,7 @@
     padding: 14px 0 12px;
   }
   :where(.page-home) #sell h2 {
-    font-size: 26px;
+    font-size: 25px;
   }
   :where(.page-home) #sell .lede {
     font-size: 14px;
@@ -3808,10 +3808,10 @@
     padding-bottom: 12px;
   }
   :where(.page-home) #investors h2 {
-    font-size: 22px;
+    font-size: 25px;
   }
   :where(.page-home) #investors .lede {
-    font-size: 13.5px !important;
+    font-size: 14px !important;
     line-height: 1.4;
     margin-top: 6px;
   }
@@ -3850,10 +3850,10 @@
     padding: 20px 18px 16px;
   }
   :where(.page-home) #home-investors h2 {
-    font-size: 26px;
+    font-size: 25px;
   }
   :where(.page-home) #home-investors .lede {
-    font-size: 14.5px;
+    font-size: 14px;
     line-height: 1.4;
     margin-top: 8px;
   }
@@ -3872,7 +3872,7 @@
     font-size: 16px;
   }
   :where(.page-home) #home-investors .perks span {
-    font-size: 13.5px;
+    font-size: 14px;
   }
   :where(.page-home) #home-more {
     padding-bottom: 12px;
@@ -3906,7 +3906,7 @@
     color: #fff;
   }
   :where(.page-home) .msheet .k {
-    font-size: 13px;
+    font-size: 14px;
     color: rgba(255, 255, 255, 0.55);
   }
   :where(.page-home) .msheet dl {
@@ -3915,7 +3915,7 @@
     gap: 14px;
   }
   :where(.page-home) .msheet dt {
-    font-size: 13px;
+    font-size: 14px;
     color: rgba(255, 255, 255, 0.55);
   }
   :where(.page-home) .msheet dd {
@@ -3929,7 +3929,7 @@
     padding: 6px 12px;
     border-radius: 999px;
     background: rgba(255, 255, 255, 0.1);
-    font-size: 13px;
+    font-size: 14px;
     font-weight: 500;
   }
   :where(.page-home) .msheet .sx {
@@ -3988,7 +3988,7 @@
     padding: 7px 12px;
     border-radius: 999px;
     background: #fff;
-    font-size: 13px;
+    font-size: 14px;
     font-weight: 500;
     color: var(--ink);
     text-decoration: none;
@@ -4005,9 +4005,9 @@
     padding: 6px 0 28px;
   }
   :where(.page-home) #home-more h2 {
-    font-size: clamp(34px, 4.4vw, 56px);
+    font-size: 25px;
   }
   :where(.page-home) #early-access h2 {
-    font-size: clamp(42px, 6.2vw, 88px);
+    font-size: 40px;
   }
 }
