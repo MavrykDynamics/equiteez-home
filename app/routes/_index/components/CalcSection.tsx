@@ -44,6 +44,7 @@ import {
   parseAmount,
   shortMoney,
   simulate,
+  stepAmount,
   toPosition,
   toValue,
   type CalcInput,
@@ -254,6 +255,9 @@ function AmountEditor({
         getAriaValueText={() => money(value)}
         id={sliderId}
         max={1000}
+        onArrowKey={(dir, large) =>
+          onSet(stepAmount(SCALES[scale], value, dir, large))
+        }
         onValueChange={(t) => onSet(toValue(SCALES[scale], t / 1000), t)}
         value={position}
       />
@@ -594,6 +598,9 @@ export const CalcSection = memo(function CalcSection() {
                     getAriaValueText={() => money(input.start)}
                     id="sStart"
                     max={1000}
+                    onArrowKey={(dir, large) =>
+                      setStart(stepAmount(SCALES.s, input.start, dir, large))
+                    }
                     onValueChange={(t) =>
                       setStart(toValue(SCALES.s, t / 1000), t)
                     }
@@ -613,6 +620,11 @@ export const CalcSection = memo(function CalcSection() {
                     getAriaValueText={() => money(input.monthly)}
                     id="sMonthly"
                     max={1000}
+                    onArrowKey={(dir, large) =>
+                      setMonthly(
+                        stepAmount(SCALES.m, input.monthly, dir, large)
+                      )
+                    }
                     onValueChange={(t) =>
                       setMonthly(toValue(SCALES.m, t / 1000), t)
                     }

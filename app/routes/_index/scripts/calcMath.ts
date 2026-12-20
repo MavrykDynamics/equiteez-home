@@ -99,6 +99,31 @@ export const toValue = (scale: Scale, t: number) => {
   return Math.min(scale.max, Math.round(v / step) * step);
 };
 
+/**
+ * The amount a key moves to: an arrow goes to the next rounded amount up or
+ * down ($0, $50, $100 ... then $1,000, $1,100 ... on the starting amount);
+ * Page Up / Page Down (`large`) go to the next labelled mark ($1k, $10k ...).
+ * 0 to the slider's top; above the top (a typed amount) up stays put.
+ */
+export const stepAmount = (
+  scale: Scale,
+  v: number,
+  dir: 1 | -1,
+  large = false
+) => {
+  if (dir > 0 && v >= scale.max) return v;
+  if (large) {
+    const marks = dir > 0 ? scale.ticks : [...scale.ticks].reverse();
+    return marks.find((m) => (dir > 0 ? m > v : m < v)) ?? v;
+  }
+  const step = scale.nice(dir > 0 ? v : Math.max(0, v - 1));
+  const next =
+    dir > 0
+      ? (Math.floor(v / step) + 1) * step
+      : (Math.ceil(v / step) - 1) * step;
+  return Math.min(scale.max, Math.max(0, next));
+};
+
 /** Amount to slider position (0 to 1). */
 export const toPosition = (scale: Scale, v: number) =>
   Math.log(

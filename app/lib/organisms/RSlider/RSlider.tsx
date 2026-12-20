@@ -16,6 +16,13 @@ export type RSliderProps = {
   /** Text read out for a value, e.g. "$4,000". Defaults to the number. */
   getAriaValueText?: (value: number) => string;
   id?: string;
+  /**
+   * Arrow and Page keys: when given, a press calls this with the direction
+   * (and `large` for Page Up / Page Down) instead of moving by `step`, e.g.
+   * to jump to the next rounded amount on a curved scale. The owner sets the
+   * new `value`.
+   */
+  onArrowKey?: (direction: 1 | -1, large: boolean) => void;
   /** Page Up / Page Down step. Defaults to 10 steps. */
   largeStep?: number;
   max?: number;
@@ -53,6 +60,7 @@ export function RSlider({
   largeStep,
   max = 100,
   min = 0,
+  onArrowKey,
   onValueChange,
   onValueCommit,
   step = 1,
@@ -101,6 +109,22 @@ export function RSlider({
   };
 
   const onKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
+    const large = event.key === "PageUp" || event.key === "PageDown";
+    const arrow =
+      event.key === "ArrowUp" ||
+      event.key === "ArrowRight" ||
+      event.key === "PageUp"
+        ? 1
+        : event.key === "ArrowDown" ||
+            event.key === "ArrowLeft" ||
+            event.key === "PageDown"
+          ? -1
+          : 0;
+    if (arrow && onArrowKey) {
+      event.preventDefault();
+      if (!disabled) onArrowKey(arrow, large);
+      return;
+    }
     const keys: Record<string, number> = {
       ArrowDown: shown - step,
       ArrowLeft: shown - step,
