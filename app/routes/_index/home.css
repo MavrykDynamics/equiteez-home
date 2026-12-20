@@ -4012,3 +4012,105 @@
     font-size: 40px;
   }
 }
+
+/* Calculator answer on phones and upright tablets: the number, then its
+   chart right under it at full width, a one-line legend, then the actions,
+   with the fine print last. The bar is left out: the chart shows the same
+   split. Placed last so it wins over the earlier phone rules. */
+@media (max-width: 900px), (max-width: 1180px) and (orientation: portrait) {
+  :where(.page-home) .kc .res {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    gap: 0;
+  }
+  :where(.page-home) .kc .res > div:first-child,
+  :where(.page-home) .kc .res > .chartw {
+    display: contents;
+  }
+  :where(.page-home) .kc .res .kk {
+    order: 1;
+  }
+  :where(.page-home) .kc .res .tot {
+    order: 2;
+    margin-top: 2px;
+  }
+  :where(.page-home) .kc .res .kmo {
+    order: 3;
+    margin-top: 6px;
+  }
+  :where(.page-home) .kc .res .split {
+    display: none;
+  }
+  :where(.page-home) .kc .res .chartw svg {
+    order: 4;
+    width: 100%;
+    height: 280px;
+    margin-top: 18px;
+  }
+  :where(.page-home) .kc .res .leg {
+    order: 5;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 18px;
+    margin-top: 10px;
+    font-size: 14px;
+  }
+  :where(.page-home) .kc .res .leg li {
+    justify-content: flex-start;
+    gap: 6px;
+  }
+  :where(.page-home) .kc .res .kacts {
+    order: 6;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    margin-top: 20px;
+  }
+  :where(.page-home) .kc .res .kacts .pill {
+    justify-content: center;
+    width: 100%;
+    padding-inline: 12px;
+  }
+  :where(.page-home) .kc .res .kbig {
+    order: 7;
+    margin-top: 14px;
+  }
+  :where(.page-home) .kc .res .kfine {
+    order: 8;
+    margin-top: 12px;
+  }
+}
+@media (max-width: 760px) {
+  :where(.page-home) .kc.fin .said {
+    font-size: 17px;
+    line-height: 1.4;
+  }
+  :where(.page-home) .kc .res .kk {
+    font-size: 14px;
+  }
+  :where(.page-home) .kc .res .tot {
+    font-size: 44px;
+  }
+  :where(.page-home) .kc .res .kmo {
+    font-size: 14px;
+  }
+  :where(.page-home) .kc .res .chartw svg {
+    height: clamp(100px, calc(100svh - 560px), 200px);
+    margin-top: 12px;
+  }
+  :where(.page-home) .kc .res .leg {
+    font-size: 12px;
+    margin-top: 8px;
+  }
+  :where(.page-home) .kc .res .kacts {
+    margin-top: 14px;
+  }
+  :where(.page-home) .kc .res .kbig {
+    margin-top: 12px;
+  }
+  :where(.page-home) .kc .res .kfine {
+    font-size: 12px;
+    margin-top: 10px;
+  }
+}

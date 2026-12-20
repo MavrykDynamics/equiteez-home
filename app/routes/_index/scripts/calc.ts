@@ -46,13 +46,17 @@ function drawChart(
   svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
   const pts = R.pts;
   const N = pts.length - 1;
-  const padR =
-    Math.max(
-      `Total ${money(R.total)}`.length,
-      `Paid in ${money(R.paid)}`.length
-    ) *
-      6.9 +
-    34;
+  /* narrow charts (phones, upright tablets) drop the end labels: the total
+     and the legend sit right next to the chart there */
+  const compact = W < 560;
+  const padR = compact
+    ? 14
+    : Math.max(
+        `Total ${money(R.total)}`.length,
+        `Paid in ${money(R.paid)}`.length
+      ) *
+        6.9 +
+      34;
   const padB = 26;
   const padT = 14;
   const max = Math.max(1, R.total) * 1.04;
@@ -90,9 +94,11 @@ function drawChart(
   const yT = y(R.total);
   let yP = y(R.paid);
   if (yP - yT < 30) yP = yT + 30;
-  o +=
-    label(yT, `Total ${money(R.total)}`, INK, "#fff") +
-    label(yP, `Paid in ${money(R.paid)}`, GREEN, "#fff");
+  if (!compact) {
+    o +=
+      label(yT, `Total ${money(R.total)}`, INK, "#fff") +
+      label(yP, `Paid in ${money(R.paid)}`, GREEN, "#fff");
+  }
   o += `<g class="mk" opacity="0"><line class="mkl" y1="${padT}" y2="${base}" stroke="${INK}"/><circle class="mkc" r="5" fill="${INK}" stroke="#fff" stroke-width="2"/></g>`;
   svg.innerHTML = o;
   geometry.set(svg, { N, ft, padR, x, y });
