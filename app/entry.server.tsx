@@ -10,6 +10,7 @@ import { isbot } from "isbot";
 import { renderToReadableStream } from "react-dom/server";
 
 import { NonceContext } from "~/lib/utils/nonce";
+import { isProductionHost } from "~/lib/utils/sitePages";
 import {
   contentSecurityPolicy,
   createNonce,
@@ -56,6 +57,10 @@ export default async function handleRequest(
     "Content-Security-Policy-Report-Only",
     contentSecurityPolicy(nonce)
   );
+  // Previews (*.pages.dev) and local dev must never show up in search.
+  if (!isProductionHost(new URL(request.url).hostname)) {
+    responseHeaders.set("X-Robots-Tag", "noindex");
+  }
 
   return new Response(body, {
     headers: responseHeaders,

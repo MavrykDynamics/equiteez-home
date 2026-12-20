@@ -1,6 +1,7 @@
 import type { LinksFunction } from "@remix-run/cloudflare";
 
 import { pageMeta } from "~/lib/utils/pageMeta";
+import { SITE_PAGES } from "~/lib/utils/sitePages";
 import { EQUITEEZ_SITE_URL } from "~/consts/links";
 
 import { FAQ_JSON_LD } from "./components/faq";
@@ -30,9 +31,7 @@ const SERVICE_JSON_LD = {
 };
 
 const page = pageMeta({
-  title: "Tokenize real estate and other assets | Equiteez",
-  description:
-    "Tokenize real estate, private credit, gold and more. Raise capital from investors worldwide and keep control. No upfront platform fee.",
+  ...SITE_PAGES.tokenize,
   jsonLd: [SERVICE_JSON_LD, FAQ_JSON_LD],
 });
 

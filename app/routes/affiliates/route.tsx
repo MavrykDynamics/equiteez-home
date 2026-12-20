@@ -3,6 +3,7 @@ import type { LinksFunction } from "@remix-run/cloudflare";
 import PageLayout from "~/layouts/PageLayout/Pagelayout";
 import type { RPhoneConfig } from "~/layouts/RPhoneDock";
 import { pageMeta } from "~/lib/utils/pageMeta";
+import { SITE_PAGES } from "~/lib/utils/sitePages";
 
 import stylesheet from "./affiliates.css?url";
 import { AFFILIATE_FAQ_JSON_LD } from "./components/affiliatesFaq";
@@ -13,10 +14,8 @@ export const links: LinksFunction = () => [
 ];
 
 const page = pageMeta({
-  description:
-    "Share one link and earn from every trade the users you bring make on the Equiteez secondary market. Paid in USDT and RWA tokens.",
+  ...SITE_PAGES.affiliates,
   jsonLd: AFFILIATE_FAQ_JSON_LD,
-  title: "Affiliate program: earn from every trade | Equiteez",
 });
 
 export const meta = page.meta;

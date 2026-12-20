@@ -3,15 +3,12 @@ import type { LinksFunction } from "@remix-run/cloudflare";
 import PageLayout from "~/layouts/PageLayout/Pagelayout";
 import type { RPhoneConfig } from "~/layouts/RPhoneDock";
 import { pageMeta } from "~/lib/utils/pageMeta";
+import { SITE_PAGES } from "~/lib/utils/sitePages";
 
 import { SecurityPage } from "./components/SecurityPage";
 import stylesheet from "./security.css?url";
 
-const page = pageMeta({
-  description:
-    "Non-custodial wallets, CertiK-audited contracts and ring-fenced assets. Equiteez never holds your funds.",
-  title: "Security: non-custodial by design | Equiteez",
-});
+const page = pageMeta(SITE_PAGES.security);
 
 export const meta = page.meta;
 export const handle = page.handle;
