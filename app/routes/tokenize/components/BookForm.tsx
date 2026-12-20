@@ -56,10 +56,12 @@ type Note = { kind?: "err" | "ok"; text: string };
 export function BookForm() {
   const [invalid, setInvalid] = useState<Partial<Record<Field, boolean>>>({});
   const [note, setNote] = useState<Note>({ text: MESSAGES.initial });
+  const [isSending, setIsSending] = useState(false);
   const isHydrated = useHydrated();
 
   const onSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    if (isSending) return;
     const form = event.currentTarget;
     const data = new FormData(form);
     if (isBotSubmission(data)) return;
@@ -75,7 +77,9 @@ export function BookForm() {
       form.querySelector<HTMLInputElement>(`[name="${bad}"]`)?.focus();
       return;
     }
+    setIsSending(true);
     const result = await submitLead(BOOK_ENDPOINT, Object.fromEntries(data));
+    setIsSending(false);
     setNote(
       result === "failed"
         ? { kind: "err", text: MESSAGES.failed }
@@ -86,10 +90,20 @@ export function BookForm() {
     );
   };
 
-  const clearInvalid = (field: Field) =>
-    setInvalid((prev) =>
-      prev[field] === undefined ? prev : { ...prev, [field]: undefined }
+  /**
+   * Clears a field's red outline once edited; the error then names the field
+   * still marked, or goes back to the first line once none is left.
+   */
+  const clearInvalid = (field: Field) => {
+    if (invalid[field] === undefined) return;
+    const next = { ...invalid, [field]: undefined };
+    setInvalid(next);
+    if (note.kind !== "err") return;
+    const left = next.name ? "name" : next.email ? "email" : null;
+    setNote(
+      left ? { kind: "err", text: MESSAGES[left] } : { text: MESSAGES.initial }
     );
+  };
 
   return (
     <form
@@ -149,7 +163,11 @@ export function BookForm() {
           </label>
         </div>
         <LeadBotTrap />
-        <button className="pill" disabled={!isHydrated} type="submit">
+        <button
+          className="pill"
+          disabled={!isHydrated || isSending}
+          type="submit"
+        >
           Book a free call
         </button>
         <p className={clsx("bnote", note.kind)} id="book-note" role="status">

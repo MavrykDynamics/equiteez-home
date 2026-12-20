@@ -68,11 +68,13 @@ export function REmailSignup({
   const formRef = useRef<HTMLFormElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const [message, setMessage] = useState<Message | null>(null);
+  const [isSending, setIsSending] = useState(false);
   const isHydrated = useHydrated();
   const messageId = `${inputId}-msg`;
 
   const onSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    if (isSending) return;
     const data = new FormData(event.currentTarget);
     if (isBotSubmission(data)) return;
     const email = String(data.get("email") ?? "").trim();
@@ -83,7 +85,9 @@ export function REmailSignup({
       return;
     }
 
+    setIsSending(true);
     const result = await submitLead(endpoint, { email });
+    setIsSending(false);
     setMessage({ isInvalid: false, text: RESULT_MESSAGES[result] });
     if (result === "ok") {
       formRef.current?.reset();
@@ -98,6 +102,7 @@ export function REmailSignup({
         className={clsx("signup", className)}
         data-signup=""
         method="post"
+        noValidate
         onSubmit={onSubmit}
         ref={formRef}
       >
@@ -108,6 +113,9 @@ export function REmailSignup({
           id={inputId}
           label="Email"
           name="email"
+          onInput={() => {
+            if (message?.isInvalid) setMessage(null);
+          }}
           placeholder={placeholder}
           ref={inputRef}
           required
@@ -117,7 +125,7 @@ export function REmailSignup({
         <LeadBotTrap />
         <button
           className={submitClassName}
-          disabled={!isHydrated}
+          disabled={!isHydrated || isSending}
           type="submit"
         >
           {submitLabel}

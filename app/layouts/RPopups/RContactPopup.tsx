@@ -47,10 +47,13 @@ export function RContactPopup({
   const [status, setStatus] = useState<Status>(null);
   const [isSent, setIsSent] = useState(false);
   const [invalid, setInvalid] = useState<Partial<Record<Field, boolean>>>({});
+  const [isSending, setIsSending] = useState(false);
 
   const onSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    const data = new FormData(event.currentTarget);
+    if (isSending) return;
+    const form = event.currentTarget;
+    const data = new FormData(form);
     if (isBotSubmission(data)) return;
     const name = String(data.get("name") ?? "").trim();
     const email = String(data.get("email") ?? "").trim();
@@ -62,26 +65,41 @@ export function RContactPopup({
       name: !name,
     };
     setInvalid(bad);
-    if (bad.name || bad.email || bad.message) {
-      setStatus({ isError: true, text: MISSING_MESSAGE });
+    const first = (["name", "email", "message"] as const).find((f) => bad[f]);
+    if (first) {
+      // As in the larger-investor form: only a bad email gets its own message.
+      const onlyEmail = first === "email" && !bad.message;
+      setStatus({
+        isError: true,
+        text: onlyEmail ? LEAD_MESSAGES.invalidEmail : MISSING_MESSAGE,
+      });
+      form.querySelector<HTMLElement>(`[name="${first}"]`)?.focus();
       return;
     }
 
+    setIsSending(true);
     const result = await submitLead(CONTACT_ENDPOINT, {
       email,
       message,
       name,
       topic,
     });
+    setIsSending(false);
     if (result === "ok") setIsSent(true);
     else
       setStatus({ isError: result === "failed", text: LEAD_MESSAGES[result] });
   };
 
-  /** Drops the red outline from a field as soon as it is edited. */
+  /**
+   * Drops the red outline from a field as soon as it is edited, and the error
+   * line once every marked field has been edited.
+   */
   const clearInvalid = (event: FormEvent<HTMLFormElement>) => {
     const field = (event.target as HTMLInputElement).name as Field;
-    setInvalid((prev) => (prev[field] ? { ...prev, [field]: false } : prev));
+    if (!invalid[field]) return;
+    const next = { ...invalid, [field]: false };
+    setInvalid(next);
+    if (!Object.values(next).some(Boolean)) setStatus(null);
   };
 
   return (
@@ -182,7 +200,7 @@ export function RContactPopup({
               </label>
               <LeadBotTrap />
               <div className="send">
-                <button className="pill" type="submit">
+                <button className="pill" disabled={isSending} type="submit">
                   Send message
                 </button>
                 <p className="fine">

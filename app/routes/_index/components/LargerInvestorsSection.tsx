@@ -30,9 +30,11 @@ function InvestorPopup({ onClose }: { onClose: () => void }) {
   const [status, setStatus] = useState<Status>(null);
   const [sentTo, setSentTo] = useState<string | null>(null);
   const [canBook, setCanBook] = useState(false);
+  const [isSending, setIsSending] = useState(false);
 
   const onSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    if (isSending) return;
     const form = event.currentTarget;
     const data = new FormData(form);
     if (isBotSubmission(data)) return;
@@ -59,7 +61,9 @@ function InvestorPopup({ onClose }: { onClose: () => void }) {
       return;
     }
 
+    setIsSending(true);
     const result = await submitLead(INVESTOR_ENDPOINT, { amount, email, name });
+    setIsSending(false);
     if (result === "ok") setSentTo(email);
     else
       setStatus({ isError: result === "failed", text: LEAD_MESSAGES[result] });
@@ -72,10 +76,16 @@ function InvestorPopup({ onClose }: { onClose: () => void }) {
     </CustomLink>
   );
 
-  /** Drops the red outline from a field as soon as it is edited. */
+  /**
+   * Drops the red outline from a field as soon as it is edited, and the error
+   * line once every marked field has been edited.
+   */
   const clearInvalid = (event: FormEvent<HTMLFormElement>) => {
     const field = (event.target as HTMLInputElement).name as Field;
-    setInvalid((prev) => (prev[field] ? { ...prev, [field]: false } : prev));
+    if (!invalid[field]) return;
+    const next = { ...invalid, [field]: false };
+    setInvalid(next);
+    if (!Object.values(next).some(Boolean)) setStatus(null);
   };
 
   return (
@@ -151,7 +161,7 @@ function InvestorPopup({ onClose }: { onClose: () => void }) {
               </fieldset>
               <LeadBotTrap />
               <div className="send">
-                <button className="pill" type="submit">
+                <button className="pill" disabled={isSending} type="submit">
                   Book a call
                 </button>
                 {canBook ? book : null}
