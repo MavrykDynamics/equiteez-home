@@ -113,9 +113,12 @@ export { formatDollars as money } from "~/lib/utils/money";
 export const shortMoney = (v: number) =>
   v >= 1000 ? `$${v / 1000}k` : `$${v}`;
 
-/** Typed amounts: digits only, 0 to 10,000,000. */
+/** Typed amounts: whole dollars (cents dropped), digits only, 0 to 10,000,000. */
 export const parseAmount = (value: string) =>
   Math.max(
     0,
-    Math.min(10000000, parseInt(value.replace(/[^0-9]/g, ""), 10) || 0)
+    Math.min(
+      10000000,
+      parseInt(value.split(".")[0].replace(/[^0-9]/g, ""), 10) || 0
+    )
   );

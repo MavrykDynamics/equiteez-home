@@ -2164,7 +2164,8 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  width: 132px;
+  /* fits the largest typed amount, $10,000,000 */
+  width: 146px;
   height: 42px;
   padding: 0 14px;
   border-radius: 12px;
@@ -2812,12 +2813,13 @@
 :where(.page-home) .mapbox {
   position: relative;
 }
-:where(.page-home) .pin {
+/* .mapbox inside :where: the calculator's sticky wrapper is a .pin too */
+:where(.page-home .mapbox) .pin {
   cursor: pointer;
   outline: none;
   text-decoration: none;
 }
-:where(.page-home) .pin:focus-visible circle:nth-child(2) {
+:where(.page-home .mapbox) .pin:focus-visible circle:nth-child(2) {
   stroke: var(--ink);
   stroke-width: 2;
 }

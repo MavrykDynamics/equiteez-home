@@ -7,6 +7,7 @@ import {
   useState,
   type CSSProperties,
   type ReactNode,
+  type RefObject,
 } from "react";
 
 import { useImperativeSection } from "~/hooks/useImperativeSection";
@@ -14,7 +15,11 @@ import { RSwitch } from "~/lib/atoms/RSwitch";
 import { Tooltip } from "~/lib/molecules/Tooltip";
 import { RSlider } from "~/lib/organisms/RSlider";
 import { RTabSwitcher } from "~/lib/organisms/RTabSwitcher/RTabSwitcher";
-import { prefersReducedMotion, useIsPhone } from "~/lib/ui/hooks/useMediaQuery";
+import {
+  prefersReducedMotion,
+  useIsomorphicLayoutEffect,
+  useIsPhone,
+} from "~/lib/ui/hooks/useMediaQuery";
 import { useModalDialog } from "~/lib/ui/hooks/useModalDialog";
 import { Arrow, CloseIcon } from "~/lib/atoms/RIcons";
 
@@ -83,6 +88,28 @@ const isCalcAsset = (value: string): value is CalcAsset =>
 const fmt = (v: number) => v.toLocaleString("en-US");
 const toSlider = (scale: Scale, v: number) =>
   Math.round(toPosition(scale, v) * 1000);
+/**
+ * Shrinks a total that is wider than its column (large or typed amounts), so
+ * it never runs into the chart. Re-fits when the text or its column's size
+ * changes (a window resize, a hidden panel or dialog being shown).
+ */
+function useFitWidth(ref: RefObject<HTMLElement>, text: string) {
+  useIsomorphicLayoutEffect(() => {
+    const element = ref.current;
+    if (!element) return;
+    const fit = () => {
+      element.style.zoom = "";
+      const { clientWidth, scrollWidth } = element;
+      if (clientWidth && scrollWidth > clientWidth) {
+        element.style.zoom = String(clientWidth / scrollWidth);
+      }
+    };
+    fit();
+    const observer = new ResizeObserver(fit);
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, [ref, text]);
+}
 
 /** What the result panels show: the estimate, or a chart reading. */
 type Readout = {
@@ -376,6 +403,11 @@ export const CalcSection = memo(function CalcSection() {
       tot: money(value),
     };
   }
+  const dialogTot = countUp != null ? money(countUp) : shown.tot;
+  const totRef = useRef<HTMLParagraphElement>(null);
+  const dialogTotRef = useRef<HTMLParagraphElement>(null);
+  useFitWidth(totRef, shown.tot);
+  useFitWidth(dialogTotRef, dialogTot);
   const barStyle = (grow: number, hidden = false): CSSProperties => ({
     display: hidden ? "none" : undefined,
     flexGrow: grow,
@@ -411,6 +443,8 @@ export const CalcSection = memo(function CalcSection() {
   };
   /* the sentence: each answer, once given, opens just its own control */
   const typeStart = (v: number) => setStart(Math.min(v, SCALES.s.max * 100));
+  const typeMonthly = (v: number) =>
+    setMonthly(Math.min(v, SCALES.m.max * 100));
   const growthSwitch = (id: string) =>
     canGrow ? (
       <RSwitch
@@ -484,6 +518,7 @@ export const CalcSection = memo(function CalcSection() {
                     inputId="iMonthly3"
                     label="Add each month"
                     onSet={setMonthly}
+                    onType={typeMonthly}
                     position={monthlyT}
                     scale="m"
                     sliderId="sMonthly3"
@@ -642,7 +677,7 @@ export const CalcSection = memo(function CalcSection() {
               <div className="res">
                 <div>
                   <p className="kk">{shown.lead}</p>
-                  <p className="tot num" id="rTot">
+                  <p className="tot num" id="rTot" ref={totRef}>
                     {shown.tot}
                   </p>
                   <p className="kmo num">
@@ -780,6 +815,7 @@ export const CalcSection = memo(function CalcSection() {
             inputId="iMonthly"
             label="Add each month"
             onSet={setMonthly}
+            onType={typeMonthly}
             position={monthlyT}
             scale="m"
             sliderId="sMonthly2"
@@ -822,8 +858,8 @@ export const CalcSection = memo(function CalcSection() {
           </button>
           <div className="rcard">
             <p className="kk">{shown.lead}</p>
-            <p className="tot num">
-              {countUp != null ? money(countUp) : shown.tot}
+            <p className="tot num" ref={dialogTotRef}>
+              {dialogTot}
             </p>
             <p className="ksub num">{subText(shown.sub)}</p>
           </div>
