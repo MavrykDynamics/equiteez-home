@@ -125,7 +125,7 @@ export const CodeSection = memo(function CodeSection() {
             </ol>
           </div>
           <div className="dproof">
-            <div className="dph">
+            <div className="dph seg light">
               <RTabSwitcher
                 activeTabId={mode}
                 ariaLabel="Tested or proven"

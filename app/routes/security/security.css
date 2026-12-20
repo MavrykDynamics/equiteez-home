@@ -697,19 +697,6 @@
   align-items: center;
   gap: 16px;
 }
-:where(.page-security) .dph [data-slot="segmented-control"] {
-  background: rgba(255, 255, 255, 0.1);
-  border-radius: 999px;
-  color: #fff;
-}
-:where(.page-security) .dph [data-slot="segmented-control-item"] {
-  color: rgba(255, 255, 255, 0.7);
-}
-:where(.page-security)
-  .dph
-  [data-slot="segmented-control-item"][aria-checked="true"] {
-  color: var(--ink);
-}
 :where(.page-security) .dpn {
   display: grid;
   justify-items: end;
@@ -1120,10 +1107,6 @@
 :where(.page-security) .dbar .dleg {
   margin-right: auto;
 }
-:where(.page-security) .dbar [data-slot="segmented-control"] {
-  background: #fff;
-  border-radius: 999px;
-}
 :where(.page-security) .dtrade {
   height: clamp(330px, 33vw, 430px);
 }
@@ -1181,11 +1164,6 @@
     margin-top: 16px;
     flex-wrap: nowrap;
     gap: 8px;
-  }
-  :where(.page-security) .shero .acts .pill {
-    padding: 0 16px;
-    font-size: 14.5px;
-    white-space: nowrap;
   }
   :where(.page-security) .held {
     width: 100%;
@@ -1653,7 +1631,6 @@
   }
   :where(.page-security) .priv .pill {
     margin-top: 12px !important;
-    min-height: 44px;
   }
   :where(.page-security) .chainfeed {
     padding: 12px 14px;
@@ -1708,9 +1685,6 @@
   }
   :where(.page-security) .easy .acts {
     margin-top: 12px;
-  }
-  :where(.page-security) .easy .acts .pill {
-    min-height: 44px;
   }
   /* a 44px tap area around each audit's small "Report" link, same look */
   :where(.page-security) .st a {

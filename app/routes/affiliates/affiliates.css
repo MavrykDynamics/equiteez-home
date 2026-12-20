@@ -751,11 +751,6 @@
     flex-wrap: nowrap;
     gap: 8px;
   }
-  :where(.page-affiliates) .ahero .acts .pill {
-    padding: 0 16px;
-    font-size: 14.5px;
-    white-space: nowrap;
-  }
   :where(.page-affiliates) .dash {
     scroll-snap-align: start;
     margin-top: 14px;

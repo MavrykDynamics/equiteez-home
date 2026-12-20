@@ -16,6 +16,12 @@
   display: none;
 }
 @media (max-width: 760px) {
+  /* The pill's one phone size. Pages set where a pill goes, not its size. */
+  .pill {
+    min-height: 44px;
+    padding: 0 18px;
+    font-size: 15px;
+  }
   :root {
     --dock: 64px;
   }
@@ -118,9 +124,6 @@
     text-wrap: balance;
   }
   .mbar .pill {
-    min-height: 44px;
-    padding: 0 18px;
-    font-size: 15px;
     flex: none;
   }
   .mbar button {
@@ -206,11 +209,6 @@
   }
   .faq .ask .fine {
     display: none;
-  }
-  .faq .ask .pill {
-    min-height: 40px;
-    padding: 0 16px;
-    font-size: 14.5px;
   }
   /* Tabs wrap onto a second line rather than run off the screen. */
   .qtabs {

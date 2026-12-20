@@ -71,7 +71,7 @@ export const CustodySection = memo(function CustodySection() {
               <b>Orderbook contract</b>
             </span>
           </div>
-          <div className="dbar">
+          <div className="dbar seg dark">
             <TradeStat />
             <p className="dleg">
               <em className="t">Asset token</em>

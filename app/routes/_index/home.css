@@ -136,38 +136,23 @@
   gap: 10px;
   align-items: center;
 }
-/* the pill segmented controls: .seg here and the calculator's .kseg */
-:where(.page-home) :is(.seg, .kseg) [data-slot="segmented-control"] {
+/* the calculator's pill segmented controls (.seg, the shared pill switch, is
+   in index.css) */
+:where(.page-home) .kseg [data-slot="segmented-control"] {
   border-radius: 999px;
   padding: 4px;
   border: 0;
   background: var(--panel);
   gap: 2px;
 }
-:where(.page-home) :is(.seg, .kseg) [data-slot="segmented-control-indicator"] {
+:where(.page-home) .kseg [data-slot="segmented-control-indicator"] {
   border-radius: 999px;
   border: 0;
 }
-:where(.page-home) :is(.seg, .kseg) [data-slot="segmented-control-item"] {
+:where(.page-home) .kseg [data-slot="segmented-control-item"] {
   border-radius: 999px;
   font-size: 15px;
   font-weight: 500;
-}
-:where(.page-home) .seg [data-slot="segmented-control-indicator"] {
-  background: #fff;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
-}
-:where(.page-home) .seg [data-slot="segmented-control-item"] {
-  min-height: 40px;
-  padding: 0 18px;
-}
-:where(.page-home) .seg.dark [data-slot="segmented-control-indicator"] {
-  background: var(--ink);
-}
-:where(.page-home)
-  .seg.dark
-  [data-slot="segmented-control-item"][data-checked] {
-  color: #fff;
 }
 :where(.page-home) .classes {
   margin-top: 34px;
@@ -2361,11 +2346,6 @@
   :where(.page-home) .kacts {
     margin-top: 14px;
   }
-  :where(.page-home) .kacts .pill {
-    min-height: 42px;
-    padding: 0 16px;
-    font-size: 14.5px;
-  }
   :where(.page-home) .tiles [data-slot="segmented-control"] {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 8px;
@@ -3061,13 +3041,9 @@
     position: relative;
     z-index: 5;
   }
-  :where(.page-home) .knav .pill {
-    min-height: 48px;
-    padding: 0 22px;
-  }
   :where(.page-home) .knav #kNext {
     margin-left: auto;
-    min-width: 120px;
+    min-width: 96px;
   }
   :where(.page-home) .knav #kSkip {
     border: 0;
@@ -3806,12 +3782,6 @@
     margin-top: 14px;
     flex-wrap: nowrap;
     gap: 8px;
-  }
-  :where(.page-home) #home-investors .acts .pill {
-    min-height: 44px;
-    padding: 0 14px;
-    font-size: 14px;
-    white-space: nowrap;
   }
   :where(.page-home) #home-investors .perks {
     margin-top: 14px;

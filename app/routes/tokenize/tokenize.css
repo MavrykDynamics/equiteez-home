@@ -689,6 +689,10 @@
   gap: 24px;
   margin-top: 28px;
 }
+/* the button keeps its size; the note beside it wraps instead */
+:where(.page-tokenize) .cmpfoot .pill {
+  flex: none;
+}
 :where(.page-tokenize) .cmpfoot .fine {
   max-width: 46em;
 }

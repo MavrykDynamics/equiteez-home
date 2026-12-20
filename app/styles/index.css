@@ -227,6 +227,7 @@ a {
   text-decoration: none;
   cursor: pointer;
   white-space: nowrap;
+  user-select: none;
   transition:
     background 0.2s,
     transform 0.2s;
@@ -252,6 +253,50 @@ a {
 .pill .arr {
   width: 16px;
   height: 16px;
+}
+/* The pill switch (RTabSwitcher): put `.seg` on a wrapper. `.seg.dark` has a
+   black thumb, for white sections; `.seg.light` a white thumb, for black
+   cards (as with .pill and .pill.light). */
+.seg [data-slot="segmented-control"] {
+  border-radius: 999px;
+  padding: 4px;
+  border: 0;
+  background: var(--panel);
+  gap: 2px;
+}
+.seg [data-slot="segmented-control-indicator"] {
+  border-radius: 999px;
+  border: 0;
+  background: #fff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+.seg [data-slot="segmented-control-item"] {
+  min-height: 40px;
+  padding: 0 18px;
+  border-radius: 999px;
+  font-size: 15px;
+  font-weight: 500;
+}
+.seg.dark [data-slot="segmented-control-indicator"] {
+  background: var(--ink);
+}
+.seg.dark [data-slot="segmented-control-item"][data-checked] {
+  color: #fff;
+}
+.seg.light [data-slot="segmented-control"] {
+  background: rgba(255, 255, 255, 0.1);
+}
+.seg.light [data-slot="segmented-control-indicator"] {
+  box-shadow: none;
+}
+.seg.light [data-slot="segmented-control-item"] {
+  color: rgba(255, 255, 255, 0.7);
+}
+.seg.light [data-slot="segmented-control-item"]:hover {
+  color: #fff;
+}
+.seg.light [data-slot="segmented-control-item"][data-checked] {
+  color: var(--ink);
 }
 .tag {
   display: inline-flex;
