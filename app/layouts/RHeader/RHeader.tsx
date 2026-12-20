@@ -24,13 +24,17 @@ export type RHeaderNavItem = {
   popup?: string;
 };
 
+/** How far the page scrolls before the header turns to glass (px). */
+const SCROLLED_PX = 8;
+
 export type RHeaderProps = {
   /** Page links, in order, shown in the header and the side menu. */
   navItems?: RHeaderNavItem[];
   /**
    * Keep the header solid from the first paint. For pages whose top is light
    * (/about, error pages). Pages with a dark hero leave it off: the header is
-   * transparent over the hero and turns solid after 55% of the viewport.
+   * transparent over the hero at the very top and turns solid as soon as the
+   * page scrolls, so no text ever slides under a see-through bar.
    */
   solid?: boolean;
   /**
@@ -132,7 +136,7 @@ export function RHeader({
     let frame = 0;
     const measure = () => {
       frame = 0;
-      const scrolled = window.scrollY > window.innerHeight * 0.55;
+      const scrolled = window.scrollY > SCROLLED_PX;
       setIsScrolled(scrolled);
       // Only the glass bar uses the tint, and only while it is on screen
       // (on phones the header scrolls away).
