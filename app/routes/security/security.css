@@ -1712,4 +1712,13 @@
   :where(.page-security) .easy .acts .pill {
     min-height: 44px;
   }
+  /* a 44px tap area around each audit's small "Report" link, same look */
+  :where(.page-security) .st a {
+    position: relative;
+  }
+  :where(.page-security) .st a::after {
+    content: "";
+    position: absolute;
+    inset: -12px -8px;
+  }
 }

@@ -129,4 +129,23 @@
     line-height: 1.35;
     margin-top: 8px;
   }
+  /* bigger tap areas, same look: an invisible pad around each small link,
+     half the gap to its neighbours (the lists sit 12px apart, the legal
+     row 6px) */
+  .footer ul a,
+  .footer .base a,
+  .footer .base button {
+    position: relative;
+  }
+  .footer ul a::after,
+  .footer .base a::after,
+  .footer .base button::after {
+    content: "";
+    position: absolute;
+    inset: -6px -10px;
+  }
+  .footer .base a::after,
+  .footer .base button::after {
+    inset: -3px -8px;
+  }
 }

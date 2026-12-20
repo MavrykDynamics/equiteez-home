@@ -335,4 +335,13 @@
   :where(.page-about) .apillars p {
     font-size: 15px;
   }
+  /* a 44px tap area around each small LinkedIn link, same look */
+  :where(.page-about) .li {
+    position: relative;
+  }
+  :where(.page-about) .li::after {
+    content: "";
+    position: absolute;
+    inset: -11px -8px;
+  }
 }
