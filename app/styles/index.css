@@ -1450,3 +1450,21 @@ input[type="number"] {
   line-height: normal;
   text-align: left;
 }
+
+/* ---------- upright tablets (761px to 1180px, portrait) ----------
+   The same query is used at the end of each page stylesheet. Phones (760px
+   and below) and desktops keep their own rules. */
+@media (min-width: 761px) and (max-width: 1180px) and (orientation: portrait) {
+  /* closing sign-up: heading on top, the form below at a usable width, so
+     the email field is never cut short */
+  .tcta .w.in {
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+  }
+  .tcta h2 {
+    max-width: none;
+  }
+  .tcta .signup {
+    max-width: 560px;
+  }
+}

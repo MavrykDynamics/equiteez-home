@@ -3342,6 +3342,9 @@
   }
   :where(.page-home) #how .xp-ctrl {
     margin-top: 12px;
+    /* the arrows float top right here, so the step card takes the full row
+       (521px to 760px kept an empty 44px column for them) */
+    grid-template-columns: minmax(0, 1fr);
   }
   :where(.page-home) #how .fcard {
     min-height: 120px;
@@ -4112,5 +4115,65 @@
   :where(.page-home) .kc .res .kfine {
     font-size: 12px;
     margin-top: 10px;
+  }
+}
+
+/* ---------- upright tablets (761px to 1180px, portrait) ----------
+   Tall screens: the pinned sections use the height instead of sitting in
+   the top half. Phones and desktops keep their own rules. */
+@media (min-width: 761px) and (max-width: 1180px) and (orientation: portrait) {
+  /* A real asset behind every token: the drawing on top at a size that
+     reads, the steps under it, the pair centred in the screen */
+  :where(.page-home) .oa .opin {
+    align-items: center;
+    padding-top: 76px;
+  }
+  :where(.page-home) .oa .ogrid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+  :where(.page-home) .oscene {
+    order: -1;
+    height: min(46vh, 600px);
+    min-height: 360px;
+  }
+  :where(.page-home) .ostack {
+    width: min(320px, 40%);
+    top: 56%;
+  }
+  :where(.page-home) .otag {
+    font-size: 12px;
+  }
+  /* one step at a time under the drawing, as on narrower screens, so the
+     pair fits the screen; the intro line stays */
+  :where(.page-home) .oa h2 {
+    font-size: 32px;
+    margin-top: 8px;
+  }
+  :where(.page-home) .oa .lede {
+    display: block;
+  }
+  :where(.page-home) .osteps {
+    margin-top: 16px;
+  }
+  :where(.page-home) .osteps li:not(.open) {
+    display: none;
+  }
+  /* the calculator questions: centred a little above the middle, larger,
+     with controls across the width */
+  :where(.page-home) .q {
+    justify-content: center;
+    padding-top: 0;
+    padding-bottom: 12vh;
+  }
+  :where(.page-home) .q h3 {
+    font-size: clamp(52px, 7vw, 80px);
+  }
+  :where(.page-home) .q .ctl {
+    max-width: none;
+  }
+  /* the closing sign-up form at a comfortable width */
+  :where(.page-home) #early-access .signup {
+    max-width: 560px;
   }
 }
