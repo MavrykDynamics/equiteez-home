@@ -14,6 +14,12 @@ import {
 } from "./useMediaQuery";
 import { useUpdatableRef } from "./useUpdatableRef";
 
+/**
+ * A backdrop click this soon after opening is the second click of a
+ * double-click on the link that opened the dialog, not a request to close.
+ */
+const OPEN_GRACE_MS = 300;
+
 /** Who opened each dialog (see returnTarget). */
 const openers = new WeakMap<HTMLDialogElement, HTMLElement>();
 
@@ -66,6 +72,7 @@ export function useModalDialog({
 }: UseModalDialogOptions) {
   const ref = useRef<HTMLDialogElement>(null);
   const openerRef = useRef<HTMLElement | null>(null);
+  const openedAtRef = useRef(0);
   const onShowRef = useUpdatableRef(onShow);
   const [isIn, setIsIn] = useState(false);
   const [isShown, setIsShown] = useState(false);
@@ -90,6 +97,7 @@ export function useModalDialog({
             : null;
         if (openerRef.current) openers.set(dialog, openerRef.current);
         dialog.showModal();
+        openedAtRef.current = performance.now();
         onShowRef.current?.(dialog);
       }
       setIsShown(true);
@@ -125,7 +133,9 @@ export function useModalDialog({
     },
     onClick: (event: MouseEvent<HTMLDialogElement>) => {
       // Clicks on the backdrop land on the dialog itself.
-      if (isBackdropClick(event)) onClose();
+      if (!isBackdropClick(event)) return;
+      if (performance.now() - openedAtRef.current < OPEN_GRACE_MS) return;
+      onClose();
     },
     onPointerDown: (event: PointerEvent<HTMLDialogElement>) =>
       markBackdropPress(event),
