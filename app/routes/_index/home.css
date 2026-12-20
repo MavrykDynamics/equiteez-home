@@ -744,12 +744,25 @@
 :where(.page-home) .stage:not([data-s="0"]) .meta {
   opacity: 1;
 }
+:where(.page-home) .meta.r b {
+  /* 80 and 70 share one spot and cross-fade; "+ USDT" opens beside them */
+  display: grid;
+  grid-template-columns: auto auto;
+  justify-content: end;
+  align-items: baseline;
+}
+:where(.page-home) .meta .n80,
+:where(.page-home) .meta .n70 {
+  grid-area: 1 / 1;
+  justify-self: end;
+  transition: opacity 0.45s ease 0.2s;
+}
 :where(.page-home) .meta .n70,
 :where(.page-home) .stage[data-s="3"] .meta .n80 {
-  display: none;
+  opacity: 0;
 }
 :where(.page-home) .stage[data-s="3"] .meta .n70 {
-  display: inline;
+  opacity: 1;
 }
 :where(.page-home) .tdots {
   position: absolute;
@@ -785,13 +798,24 @@
   justify-content: flex-end;
 }
 :where(.page-home) .meta .usd {
-  display: none;
+  grid-area: 1 / 2;
+  max-width: 0;
+  margin-left: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  opacity: 0;
   color: var(--gold);
   font-size: 0.62em;
-  margin-left: 0.5em;
+  transition:
+    max-width 0.6s cubic-bezier(0.4, 0, 0.2, 1),
+    margin-left 0.6s cubic-bezier(0.4, 0, 0.2, 1),
+    opacity 0.4s ease 0.25s;
 }
 :where(.page-home) .stage[data-s="3"] .meta .usd {
-  display: inline;
+  /* just wider than "+ USDT", so the slide uses its whole time */
+  max-width: 3.6em;
+  margin-left: 0.5em;
+  opacity: 1;
 }
 :where(.page-home) .stage[data-s="3"] .tdots .ghost {
   opacity: 1;
@@ -940,6 +964,11 @@
   }
   :where(.page-home) .meta.r b {
     line-height: 1.1;
+    justify-content: start;
+  }
+  :where(.page-home) .meta .n80,
+  :where(.page-home) .meta .n70 {
+    justify-self: start;
   }
 }
 @container read (max-width:559px) {
