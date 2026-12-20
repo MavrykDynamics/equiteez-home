@@ -17,23 +17,7 @@ import { WhySection } from "./WhySection";
 
 /** The page's phone layer, from the design's m.js. */
 const PHONE: RPhoneConfig = {
-  cta: ["Book a call", "#book"],
   swipe: ["#spt", ".flow", ".cmp", ".cols", ".caps", ".pl", ".steps3"],
-  names: [
-    ["#top", "Tokenize"],
-    ["#book", "Book a call"],
-    ["#how", "How it works"],
-    ["#deal", "Your deal"],
-    [".flow", "The three steps"],
-    ["#why", "Why Equiteez"],
-    ["#what", "What we tokenize"],
-    ["#platform", "For investors"],
-    [".portal", "Company Portal"],
-    ["#process", "The process"],
-    ["#ways", "Ways to work"],
-    ["#faq", "Questions"],
-    ["#talk", "Talk to us"],
-  ],
 };
 
 const TALK_ACTIONS = [

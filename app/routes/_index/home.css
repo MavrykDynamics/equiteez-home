@@ -1144,19 +1144,17 @@
     padding: 10px 0;
   }
   :where(.page-home) .oa .oeq {
-    padding: 10px 0;
+    margin-top: 12px;
     font-size: 14px;
   }
   :where(.page-home) .oa h2 {
     font-size: clamp(30px, 3.2vw, 42px);
   }
 }
+/* a closing note under the four steps, not a fifth step */
 :where(.page-home) .oeq {
-  display: grid;
-  grid-template-columns: 44px 1fr;
-  padding: 18px 0;
-  border-top: 1px solid var(--line);
-  border-bottom: 1px solid var(--line);
+  margin-top: 16px;
+  padding: 0 0 0 44px;
   font-size: 16px;
   line-height: 1.5;
   color: var(--mute);
@@ -1165,12 +1163,6 @@
 }
 :where(.page-home) .oeq.on {
   opacity: 1;
-}
-:where(.page-home) .oeq i {
-  font-style: normal;
-  font-size: 14px;
-  color: var(--mute);
-  padding-top: 2px;
 }
 :where(.page-home) .oeq b {
   font-weight: 500;
@@ -1571,7 +1563,7 @@
   }
   :where(.page-home) .oeq {
     font-size: 14px;
-    padding: 14px 0;
+    margin-top: 12px;
   }
 }
 :where(.page-home) .own {
@@ -1582,6 +1574,13 @@
 }
 :where(.page-home) .odocs {
   padding-top: 8px;
+}
+/* sits just under the steps, not a half-screen below them (own.ts sets the tail) */
+@media (min-width: 761px) {
+  :where(.page-home) .own .odocs {
+    position: relative;
+    margin-top: calc(32px - var(--own-tail, 0px));
+  }
 }
 :where(.page-home) .docs {
   display: flex;
@@ -3390,7 +3389,8 @@
   }
   :where(.page-home) .oeq {
     font-size: 14px;
-    padding: 10px 0;
+    margin-top: 10px;
+    padding: 0;
   }
   :where(.page-home) .odocs {
     padding-top: 0;
@@ -3586,7 +3586,7 @@
   :where(.page-home) .hero {
     height: 100svh !important;
     min-height: 520px !important;
-    padding: 96px 0 calc(var(--dock) + 86px) !important;
+    padding: 96px 0 150px !important;
   }
   :where(.page-home) #assets {
     padding: 14px 0 12px;
@@ -3707,7 +3707,8 @@
   :where(.page-home) .oeq {
     font-size: 12px;
     line-height: 1.35;
-    padding: 6px 0;
+    margin: 6px 0 12px;
+    padding: 0;
   }
   :where(.page-home) .docs span {
     font-size: 12px;
@@ -3722,7 +3723,7 @@
   }
   :where(.page-home) .kc .pin,
   :where(.page-home) .kc.fin .pin {
-    height: calc(100svh - var(--dock));
+    height: calc(100svh - var(--mhead));
     min-height: 500px;
     max-height: 720px;
     padding-top: 16px;

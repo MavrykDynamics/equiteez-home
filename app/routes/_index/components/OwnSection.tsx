@@ -140,7 +140,6 @@ export const OwnSection = memo(function OwnSection() {
               </div>
               {/* Plan 6.2: the sentence about Equiteez stopping is removed; nothing alarming outside /risk. */}
               <p className="oeq" id="o_eq">
-                <i>&mdash;</i>
                 <span>
                   <b>Equiteez is not in the stack.</b>
                 </span>

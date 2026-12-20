@@ -13,7 +13,7 @@ type SiteMenuContextValue = {
 
 const SiteMenuContext = createContext<SiteMenuContextValue | null>(null);
 
-/** Open state of the side menu, shared by the header (burger and menu) and the phone dock. */
+/** Open state of the side menu, shared by the header (burger and menu). */
 export function SiteMenuProvider({ children }: { children: ReactNode }) {
   const [isOpen, setIsOpen] = useState(false);
   const value = useMemo(() => ({ isOpen, setIsOpen }), [isOpen]);

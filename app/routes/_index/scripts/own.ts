@@ -14,8 +14,10 @@ const ease = (input: number) => {
   const t = clamp(input);
   return t * t * t * (t * (t * 6 - 15) + 10);
 };
-/* poses: closed 0, fanned .3, presented .62, hold to .8, flat diagram 1 */
-const POSES = [0, 0.3, 0.62, 0.8, 1];
+/* poses: closed 0, fanned .25, presented .5, hold to .56, flat diagram .74;
+   "The manager" opens only once the diagram is complete (DONE) */
+const POSES = [0, 0.25, 0.5, 0.56, 0.74];
+const DONE = 0.74;
 const pose = (p: number, v: readonly number[]) => {
   const w = [v[0], v[1], v[2], v[2], v[3]];
   for (let i = 0; i < 4; i += 1) {
@@ -29,7 +31,7 @@ const pose = (p: number, v: readonly number[]) => {
   return w[4];
 };
 /** Phones: where each of the four swipe cards puts the drawing. */
-const PHONE_POSES = [0.14, 0.4, 0.68, 1];
+const PHONE_POSES = [0.12, 0.33, 0.53, 1];
 
 type Bounds = { left: number; right: number };
 
@@ -57,8 +59,12 @@ export const initOwn: ImperativeInit<undefined> = (root) => {
   const pA = q("#o_pA");
   const tags = [q("#o_tT"), q("#o_tC"), q("#o_tP"), q("#o_tA")];
   const scene = stack?.parentElement;
+  const box = q(".opin");
+  const grid = q(".ogrid");
   if (
     !pin ||
+    !box ||
+    !grid ||
     !stack ||
     !list ||
     !dia ||
@@ -99,6 +105,18 @@ export const initOwn: ImperativeInit<undefined> = (root) => {
   let sw = 0;
   let u = 1;
   let wide = false;
+  let shownStep = -1;
+
+  /* the pinned box is one screen tall with its content centred; the space left
+     under the content would sit between the steps and the documents row, so
+     the row is pulled up by that much (CSS reads --own-tail) */
+  const fitTail = () => {
+    const tail = Math.max(
+      0,
+      box.getBoundingClientRect().bottom - grid.getBoundingClientRect().bottom
+    );
+    root.style.setProperty("--own-tail", `${Math.round(tail)}px`);
+  };
 
   const measure = () => {
     sh = scene.clientHeight;
@@ -112,12 +130,12 @@ export const initOwn: ImperativeInit<undefined> = (root) => {
     if (visible && !frame) frame = requestAnimationFrame(draw);
   };
 
-  /* the diagram is complete at 80% of the scroll; the last 20% holds it on screen before the page moves on */
+  /* the timeline ends at 92% of the scroll; the rest holds the diagram on screen before the page moves on */
   const read = () => {
     if (phoneTarget != null) {
       target = phoneTarget;
     } else {
-      target = pinProgress(pin, 0.8);
+      target = pinProgress(pin, 0.92);
     }
     kick();
   };
@@ -217,51 +235,56 @@ export const initOwn: ImperativeInit<undefined> = (root) => {
     cy = jump || near(cy, my, 1e-4) ? my : cy + (my - cy) * 0.05;
     jump = false;
     const m = Math.min(1.15, sh / 640, sw / 450);
-    const flat = ease((p - 0.8) / 0.2);
+    const flat = ease((p - 0.56) / 0.18);
     const live = 1 - flat;
     const d = m / u;
-    stack.style.transform = `translate(-50%,-50%) translateY(${-0.125 * sh * flat}px) rotateX(${pose(p, [61, 61, 47, 0]) - cy * 3 * live}deg) rotateZ(${pose(p, [-38, -33, -25, 0]) + cx * 4 * live}deg) scale(${pose(p, [1, 0.95, 1, 1])})`;
-    pT.style.transform = `translate3d(${pose(p, [0, 12 * u, 40 * u, -90 * m])}px,${pose(p, [0, -16 * u, -58 * u, -250 * m])}px,${pose(p, [15, 300, 330, 0]) * u}px) rotateZ(${pose(p, [0, 5, 8, 0])}deg) rotateX(${pose(p, [0, -3, -1, 0])}deg) scale(${pose(p, [1, 1, 1, 0.5 * d])})`;
-    pC.style.transform = `translate3d(${pose(p, [0, 6 * u, 24 * u, 0])}px,${pose(p, [0, -8 * u, -34 * u, 60 * m])}px,${pose(p, [10, 196, 218, 0]) * u}px) rotateZ(${pose(p, [0, 2.5, 4, 0])}deg) scale(${pose(p, [1, 1, 1, 1.3 * d])},${pose(p, [1, 1, 1, 1.38 * d])})`;
-    pC.style.opacity = String(ease((p - 0.08) / 0.18));
-    pP.style.transform = `translate3d(${pose(p, [0, 2 * u, 8 * u, -90 * m])}px,${pose(p, [0, -2 * u, -12 * u, -20 * m])}px,${pose(p, [5, 96, 108, 1]) * u}px) rotateZ(${pose(p, [0, -1.5, -2.5, 0])}deg) scale(${pose(p, [1, 1, 1, 0.5 * d])})`;
-    pA.style.transform = `translate3d(${pose(p, [0, -6 * u, -14 * u, -90 * m])}px,${pose(p, [0, 8 * u, 24 * u, 130 * m])}px,${flat}px) rotateZ(${pose(p, [0, -3.5, -5.5, 0])}deg) scale(${pose(p, [1, 1.02, 1.12, 0.5 * d])})`;
+    stack.style.transform = `translate(-50%,-50%) translateY(${-0.125 * sh * flat}px) rotateX(${pose(p, [61, 61, 40, 0]) - cy * 3 * live}deg) rotateZ(${pose(p, [-38, -33, -20, 0]) + cx * 4 * live}deg) scale(${pose(p, [1, 0.95, 0.92, 1])})`;
+    pT.style.transform = `translate3d(${pose(p, [0, 12 * u, 56 * u, -90 * m])}px,${pose(p, [0, -16 * u, -76 * u, -250 * m])}px,${pose(p, [15, 300, 350, 0]) * u}px) rotateZ(${pose(p, [0, 5, 8, 0])}deg) rotateX(${pose(p, [0, -3, -1, 0])}deg) scale(${pose(p, [1, 1, 1, 0.5 * d])})`;
+    pC.style.transform = `translate3d(${pose(p, [0, 6 * u, 34 * u, 0])}px,${pose(p, [0, -8 * u, -50 * u, 60 * m])}px,${pose(p, [10, 196, 236, 0]) * u}px) rotateZ(${pose(p, [0, 2.5, 4, 0])}deg) scale(${pose(p, [1, 1, 1, 1.3 * d])},${pose(p, [1, 1, 1, 1.38 * d])})`;
+    pC.style.opacity = String(ease((p - 0.06) / 0.15));
+    pP.style.transform = `translate3d(${pose(p, [0, 2 * u, 14 * u, -90 * m])}px,${pose(p, [0, -2 * u, -32 * u, -20 * m])}px,${pose(p, [5, 96, 132, 1]) * u}px) rotateZ(${pose(p, [0, -1.5, -2.5, 0])}deg) scale(${pose(p, [1, 1, 1, 0.5 * d])})`;
+    pA.style.transform = `translate3d(${pose(p, [0, -6 * u, -26 * u, -90 * m])}px,${pose(p, [0, 8 * u, 50 * u, 130 * m])}px,${flat}px) rotateZ(${pose(p, [0, -3.5, -7, 0])}deg) scale(${pose(p, [1, 1.02, 1.28, 0.5 * d])})`;
     stack.style.setProperty("--sb", `${16 + p * 26}px`);
     stack.style.setProperty("--so", String((0.45 - p * 0.2) * live));
-    dia.style.opacity = String(ease((p - 0.93) / 0.07));
+    dia.style.opacity = String(ease((p - 0.69) / 0.05));
     dia.style.transform = `scale(${m})`;
     const step =
       phoneStep != null
         ? phoneStep
-        : p < 0.24
+        : p < 0.19
           ? 0
-          : p < 0.52
+          : p < 0.4
             ? 1
-            : p < 0.8
+            : p < DONE
               ? 2
               : 3;
     items.forEach((item, i) => {
-      item.classList.toggle("on", (wide && p > 0.8) || i === step);
+      item.classList.toggle("on", (wide && p >= DONE) || i === step);
       item.classList.toggle("open", i === step);
     });
-    eq.classList.toggle("on", p > 0.8);
+    if (step !== shownStep) {
+      shownStep = step;
+      fitTail();
+    }
+    eq.classList.toggle("on", p >= DONE);
     hint.style.opacity = p > 0.03 ? "0" : "1";
-    const showTags = p < 0.76;
+    const showTags = p < 0.54;
     const S = scene.getBoundingClientRect();
     const rects = cards.map((card) => card.getBoundingClientRect());
     const U = {
       left: Math.min(...rects.map((r) => r.left)),
       right: Math.max(...rects.map((r) => r.right)),
     };
-    place(tT, pT, showTags && p > 0.06, 1, U, S);
-    place(tC, pC, showTags && p > 0.24, -1, U, S);
-    place(tP, pP, showTags && p > 0.38, 1, U, S);
-    place(tA, pA, showTags && p > 0.52, -1, U, S);
+    place(tT, pT, showTags && p > 0.05, 1, U, S);
+    place(tC, pC, showTags && p > 0.19, -1, U, S);
+    place(tP, pP, showTags && p > 0.3, 1, U, S);
+    place(tA, pA, showTags && p > 0.4, -1, U, S);
     if (p !== target || cx !== mx || cy !== my) kick();
   };
 
   const onResize = () => {
     measure();
+    fitTail();
     read();
   };
   const sized = new ResizeObserver(() => {

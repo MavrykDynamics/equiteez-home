@@ -3,20 +3,11 @@ import { useEffect, useState } from "react";
 import { CustomLink } from "~/a11y/CustomLink";
 import { EQUITEEZ_PRIVACY_URL, EQUITEEZ_TERMS_URL } from "~/consts/links";
 import PageLayout from "~/layouts/PageLayout/Pagelayout";
-import type { RPhoneConfig } from "~/layouts/RPhoneDock";
 import { RPageHero } from "~/templates/RPageHero";
 
 import { RISKS } from "./risks";
 
 const anchorId = (id: string) => `risk-${id}`;
-
-/** Phone dock: names the risk being read, "n of 16". */
-const PHONE: RPhoneConfig = {
-  names: [
-    ["#top", "Risk disclosure"],
-    ...RISKS.map((risk) => [`#${anchorId(risk.id)}`, risk.title] as const),
-  ],
-};
 
 /**
  * The list of risks as links: sticky beside the text on desktop, a plain
@@ -73,7 +64,7 @@ function RiskIndex() {
  */
 export function RRiskPage() {
   return (
-    <PageLayout mainClassName="page-risk" phone={PHONE}>
+    <PageLayout mainClassName="page-risk">
       <RPageHero
         heading="Risk disclosure"
         sub="Tokenized assets can lose value. Read these risks, and each offering's documents, before you invest."

@@ -18,26 +18,9 @@ import { OwnSection } from "./OwnSection";
 import { SellSection } from "./SellSection";
 
 /**
- * The home page's phone layer: the dock names its sections, three grids
- * become swipe rows, and (as in the design) the dock shows after a third of
- * the hero and hides over the sign-up and the footer.
+ * The home page's phone layer: three grids become swipe rows.
  */
 const phone: RPhoneConfig = {
-  hideNear: ["#early-access", "footer"],
-  names: [
-    ["#top", "Equiteez"],
-    ["#assets", "Real assets"],
-    ["#how", "How it works"],
-    ["#own", "What you own"],
-    ["#home-calc", "Calculator"],
-    ["#sell", "Selling"],
-    ["#investors", "Your account"],
-    ["#home-investors", "Larger investors"],
-    ["#home-more", "More ways to earn"],
-    ["#faq", "Questions"],
-    ["#early-access", "Join the list"],
-  ],
-  showWhen: ({ hero, scrollY }) => !!hero && scrollY > hero.offsetHeight * 0.35,
   swipe: ["#investors .receipt", "#home-investors .perks", "#home-more .grid"],
 };
 

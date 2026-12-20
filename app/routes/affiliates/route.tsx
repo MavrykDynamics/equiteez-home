@@ -23,19 +23,6 @@ export const handle = page.handle;
 
 /** The design's phone layer (handoff/source/affiliates/m.js). */
 const phone: RPhoneConfig = {
-  cta: ["Get your link", "#join"],
-  ctaPopup: "affiliate",
-  names: [
-    ["#top", "Affiliates"],
-    [".dash", "How it works"],
-    ["#per", "Per user"],
-    ["#calc", "What you could earn"],
-    [".unit", "From trade to payout"],
-    ["#rules", "How you earn"],
-    [".rgrid>div+div", "How you get paid"],
-    ["#faq", "Questions"],
-    ["#join", "Get your link"],
-  ],
   swipe: [".how3", ".tiers"],
 };
 

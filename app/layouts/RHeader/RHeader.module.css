@@ -327,11 +327,8 @@ dialog.menu.in::backdrop {
   }
 }
 
-/* ---------- phones: the header scrolls away and the dock carries the pill ---------- */
+/* ---------- phones: the header stays pinned with the logo and the menu only ---------- */
 @media (max-width: 760px) {
-  .header {
-    position: absolute !important;
-  }
   .header .pill {
     display: none;
   }

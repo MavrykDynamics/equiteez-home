@@ -1,9 +1,5 @@
 export { RPhoneDock } from "./RPhoneDock";
-export type {
-  RPhoneConfig,
-  RPhoneDockProps,
-  RPhoneDockState,
-} from "./RPhoneDock";
+export type { RPhoneConfig, RPhoneDockProps } from "./RPhoneDock";
 export {
   attachSwipeRow,
   resolvePhoneTarget,

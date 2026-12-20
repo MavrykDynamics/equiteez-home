@@ -14,7 +14,7 @@ const CHAINS = [
 
 /**
  * Own it in your account (`#investors`): an example order preview and three
- * notes. On phones the notes are a swipe row (see the dock's `swipe`).
+ * notes. On phones the notes are a swipe row (see the page's phone `swipe` rows).
  */
 export const InvestorsSection = memo(function InvestorsSection() {
   return (

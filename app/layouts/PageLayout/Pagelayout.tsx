@@ -16,10 +16,10 @@ export type PageLayoutProps = {
   headerSolid?: boolean;
   /** Optional class on `<main>`. */
   mainClassName?: string;
-  /** The page's phone layer: dock button, section names, swipe rows. */
+  /** The page's phone layer: swipe rows. */
   phone?: RPhoneConfig;
   /**
-   * Where every "Get early access" pill (header, side menu, default dock button)
+   * Where every "Get early access" pill (header, side menu)
    * goes without JavaScript; with it they open the sign-up popup.
    * `#early-access` on Home, `/#early-access` on Tokenize, `#join` on
    * Affiliates and Security. Defaults to the home page's sign-up.
@@ -29,7 +29,7 @@ export type PageLayoutProps = {
 
 /**
  * Page shell used by every page: a "Skip to content" link, the header (with
- * its side menu), `<main id="main">`, the footer and the phone dock. The
+ * its side menu), `<main id="main">`, the footer and the phone layer. The
  * cookie banner and popups are site-wide and live in root.tsx.
  */
 const PageLayout = ({
@@ -48,7 +48,7 @@ const PageLayout = ({
       {children}
     </main>
     <RFooter />
-    <RPhoneDock config={phone} waitlistHref={waitlistHref} />
+    <RPhoneDock config={phone} />
   </SiteMenuProvider>
 );
 

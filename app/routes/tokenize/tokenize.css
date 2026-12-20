@@ -1601,7 +1601,7 @@
   }
   :where(.page-tokenize) .book {
     scroll-snap-align: start;
-    margin: 14px 0 calc(var(--dock) + 14px);
+    margin: 14px 0 14px;
     max-width: none;
     border-radius: 24px;
   }

@@ -114,12 +114,12 @@ const MENU_BREAKPOINT = 880;
 /**
  * Fixed 56px site header plus the side menu it opens. The current page link
  * gets `aria-current="page"` from the route. Below 880px the links give way
- * to the burger; at 760px and below the header scrolls away and its pill
- * hides (the phone dock carries it).
+ * to the burger; at 760px and below the header stays pinned with the logo
+ * and the burger only.
  *
  * The side menu is a native modal `<dialog>`, so focus is trapped and the page
- * behind is inert while it is open. Opened by the burger or the phone dock
- * (shared state in PageLayout); closed by the X, Escape, a backdrop click, any
+ * behind is inert while it is open. Opened by the burger (shared state in
+ * PageLayout); closed by the X, Escape, a backdrop click, any
  * link click, or the window growing past 880px.
  */
 export function RHeader({

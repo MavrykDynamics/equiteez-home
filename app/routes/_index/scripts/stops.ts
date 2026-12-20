@@ -2,7 +2,7 @@ import type { ImperativeInit } from "~/hooks/useImperativeSection";
 import { REDUCED_MOTION_QUERY } from "~/lib/ui/hooks/useMediaQuery";
 
 /** Stops of "A real asset behind every token", one per step. */
-export const OWN_STOPS = [0, 0.24, 0.5, 0.84] as const;
+export const OWN_STOPS = [0, 0.27, 0.5, 0.84] as const;
 
 /** The two pinned sections and their stops (fractions of their scroll length). */
 const SECTIONS: ReadonlyArray<readonly [string, readonly number[]]> = [

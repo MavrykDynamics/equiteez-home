@@ -83,11 +83,11 @@
   }
 }
 
-/* phones: the footer fits one screen above the dock */
+/* phones: the footer fits one screen below the header */
 @media (max-width: 760px) {
   .footer {
     scroll-snap-align: start;
-    padding: 18px 0 calc(var(--dock) + 14px);
+    padding: 18px 0 calc(env(safe-area-inset-bottom) + 14px);
   }
   .footer .top {
     display: grid;

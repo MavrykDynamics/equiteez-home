@@ -1,16 +1,14 @@
 /**
- * Shared phone layer (760px and below): the dock, swipe rows, FAQ tabs, and
- * the phone size of the closing section (the header and footer carry their
- * own phone rules in their module CSS). Every section
- * fits one phone screen (about 402 x 681 visible on an iPhone 16 Pro, less the
- * 64px dock).
+ * Shared phone layer (760px and below): swipe rows, FAQ tabs, and the phone
+ * size of the closing section (the header and footer carry their own phone
+ * rules in their module CSS). Every section fits one phone screen (about
+ * 402 x 681 visible on an iPhone 16 Pro, less the 64px pinned header).
  *
  * Linked from root.tsx AFTER all route stylesheets, so these overrides win
  * over page styles of equal specificity, as in the approved design. A page's
  * own phone stylesheet (its m.css) goes in that route's `links`.
  */
-/* phones: every section fits one screen (about 402 x 681 visible on a 16 Pro, less a 64px dock) */
-.mbar,
+/* phones: every section fits one screen (about 402 x 681 visible on a 16 Pro, less the 64px header) */
 .qtabs,
 .mdots {
   display: none;
@@ -23,12 +21,12 @@
     font-size: 16px;
   }
   :root {
-    --dock: 64px;
+    /* the pinned glass header covers this much of the top of the screen */
+    --mhead: 64px;
   }
   html {
-    scroll-padding-top: 0 !important;
-    /* a field or link that gets focus scrolls clear of the dock */
-    scroll-padding-bottom: calc(var(--dock) + env(safe-area-inset-bottom));
+    /* sections snap, and focused fields scroll, clear of the header */
+    scroll-padding-top: var(--mhead) !important;
     scroll-snap-type: y proximity;
   }
   main > section,
@@ -81,79 +79,6 @@
   /* RPageHero (About, Risk): a plain reading hero below the header */
   .phero.page-hero {
     padding: 92px 0 44px !important;
-  }
-  /* dock */
-  .mbar {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    position: fixed;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    z-index: 60;
-    height: var(--dock);
-    padding: 0 10px env(safe-area-inset-bottom) 16px;
-    background: rgba(255, 255, 255, 0.94);
-    -webkit-backdrop-filter: blur(14px);
-    backdrop-filter: blur(14px);
-    box-shadow: 0 -1px 0 var(--line);
-    transform: translateY(110%);
-    transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
-  }
-  .mbar.show {
-    transform: none;
-  }
-  .mbar p {
-    flex: 1;
-    min-width: 0;
-    font-size: 12px;
-    color: var(--mute);
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-  /* A long section name wraps onto a second line rather than being cut. */
-  .mbar p b {
-    display: block;
-    font-size: 16px;
-    font-weight: 500;
-    line-height: 1.15;
-    color: var(--ink);
-    white-space: normal;
-    text-wrap: balance;
-  }
-  .mbar .pill {
-    flex: none;
-  }
-  .mbar button {
-    flex: none;
-    width: 44px;
-    height: 44px;
-    border: 0;
-    border-radius: 50%;
-    background: var(--panel);
-    color: var(--ink);
-    cursor: pointer;
-    display: grid;
-    place-items: center;
-  }
-  .mbar button i {
-    display: block;
-    width: 18px;
-    height: 1.5px;
-    background: currentColor;
-    box-shadow: 0 6px 0 currentColor;
-    transform: translateY(-3px);
-  }
-  .mbar .mprog {
-    position: absolute;
-    left: 0;
-    top: 0;
-    height: 2px;
-    background: var(--ink);
-    width: 0;
-    transition: width 0.3s;
   }
   .mdots {
     display: flex;
@@ -264,14 +189,9 @@
     margin-top: 150px;
   }
   .tcta .w.in {
-    padding-block: 20px calc(var(--dock) + 56px);
+    padding-block: 20px calc(env(safe-area-inset-bottom) + 56px);
   }
   .tcta h2 {
     font-size: 40px;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .mbar {
-    transition: none;
   }
 }

@@ -17,24 +17,8 @@ export const links: LinksFunction = () => [
   { rel: "stylesheet", href: stylesheet },
 ];
 
-/** Phone layer: dock button, swipe rows and dock section names, as in the design. */
+/** Phone layer: swipe rows. */
 const phone: RPhoneConfig = {
-  cta: ["Get early access", "#join"],
-  ctaPopup: "early",
-  names: [
-    ["#top", "Security"],
-    ["#custody", "Custody"],
-    ["#key", "Your key"],
-    [".kfacts", "Your wallet's key"],
-    ["#code", "Code"],
-    ["#audits", "The proof"],
-    ["#backed", "Legal structure"],
-    [".rolesp", "Who does what"],
-    ["#onchain", "Transparency"],
-    ["#deposits", "Deposits"],
-    ["#easy", "Your wallet"],
-    ["#join", "Join the list"],
-  ],
   swipe: [".facts3", ".ksteps", ".prules", ".cells", ".nodes4", ".feat3"],
 };
 
