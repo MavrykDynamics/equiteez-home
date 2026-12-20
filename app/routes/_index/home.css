@@ -549,7 +549,6 @@
     sans-serif;
   cursor: pointer;
   text-align: left;
-  transition: background 0.2s;
 }
 :where(.page-home) .fbtn:hover {
   background: rgba(255, 255, 255, 0.16);
@@ -569,7 +568,7 @@
   height: 12px;
 }
 :where(.page-home) .fcard {
-  display: none;
+  transform-origin: left top;
   max-width: 420px;
   padding: 22px 24px;
   border-radius: 26px;
@@ -583,12 +582,54 @@
   color: #fff;
   font-weight: 600;
 }
-:where(.page-home) .feat.on .fbtn {
-  display: none;
+/* Switching steps: the pill folds away as its card unfolds, and the open
+   card folds back into its pill, together, so the list glides instead of
+   jumping. Each part is a one-row grid whose row eases between 1fr and 0fr. */
+:where(.page-home) .feat {
+  --fold: 0.55s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
-:where(.page-home) .feat.on .fcard {
-  display: block;
-  animation: open 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
+:where(.page-home) .ffold {
+  display: grid;
+  grid-template-rows: 1fr;
+  transition: grid-template-rows var(--fold);
+}
+:where(.page-home) .feat.on .ffold:first-child,
+:where(.page-home) .feat:not(.on) .ffold:last-child {
+  grid-template-rows: 0fr;
+}
+:where(.page-home) .ffold > div {
+  min-height: 0;
+  overflow: hidden;
+  /* room for the focus ring, which overflow would otherwise clip */
+  margin: -3px;
+  padding: 3px;
+}
+:where(.page-home) .fbtn,
+:where(.page-home) .fcard {
+  transition:
+    background 0.2s,
+    opacity 0.3s ease,
+    transform var(--fold),
+    visibility 0s;
+}
+/* what is folding away fades first, then leaves the tab order */
+:where(.page-home) .feat.on .fbtn,
+:where(.page-home) .feat:not(.on) .fcard {
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    background 0.2s,
+    opacity 0.2s ease,
+    transform var(--fold),
+    visibility 0s 0.55s;
+}
+:where(.page-home) .feat:not(.on) .fcard {
+  transform: scale(0.97);
+}
+/* what is unfolding fades in once there is room for it */
+:where(.page-home) .feat.on .fcard,
+:where(.page-home) .feat:not(.on) .fbtn {
+  transition-delay: 0s, 0.12s, 0s, 0s;
 }
 @keyframes open {
   from {
@@ -3104,6 +3145,10 @@
   }
   :where(.page-home) .feats .feat:not(.on) {
     display: none;
+  }
+  /* one step at a time here: the new card fades in where the old one was */
+  :where(.page-home) .feats .feat.on .fcard {
+    animation: open 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
   }
   :where(.page-home) .xp-ctrl {
     margin-top: 18px;

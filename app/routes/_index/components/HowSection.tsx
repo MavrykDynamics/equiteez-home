@@ -169,18 +169,30 @@ export const HowSection = memo(function HowSection() {
                       className={clsx("feat", index === step && "on")}
                       key={feature.title}
                     >
-                      <button
-                        aria-controls={`fc${index}`}
-                        aria-expanded={index === step}
-                        className="fbtn"
-                        onClick={() => go(index, true)}
-                        type="button"
-                      >
-                        <Plus />
-                        {feature.title}
-                      </button>
-                      <div className="fcard" id={`fc${index}`} tabIndex={-1}>
-                        {feature.body}
+                      <div className="ffold">
+                        <div>
+                          <button
+                            aria-controls={`fc${index}`}
+                            aria-expanded={index === step}
+                            className="fbtn"
+                            onClick={() => go(index, true)}
+                            type="button"
+                          >
+                            <Plus />
+                            {feature.title}
+                          </button>
+                        </div>
+                      </div>
+                      <div className="ffold">
+                        <div>
+                          <div
+                            className="fcard"
+                            id={`fc${index}`}
+                            tabIndex={-1}
+                          >
+                            {feature.body}
+                          </div>
+                        </div>
                       </div>
                     </li>
                   ))}
