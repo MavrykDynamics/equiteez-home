@@ -1,10 +1,12 @@
 import type { ImperativeInit } from "~/hooks/useImperativeSection";
-import { pinProgress } from "~/lib/utils/scroll";
+import { pinProgress, scrollPinTo } from "~/lib/utils/scroll";
 import { swipePosition } from "~/layouts/RPhoneDock/phoneLayer";
 import {
   PHONE_QUERY,
   REDUCED_MOTION_QUERY,
 } from "~/lib/ui/hooks/useMediaQuery";
+
+import { OWN_STOPS } from "./stops";
 
 const clamp = (t: number) => (t < 0 ? 0 : t > 1 ? 1 : t);
 /** Smootherstep. */
@@ -147,6 +149,16 @@ export const initOwn: ImperativeInit<undefined> = (root) => {
       behavior: "smooth",
     });
   };
+  /* keyboard: a term in a closed step gets focus, so the page moves to that
+     step (phones need nothing: focus already scrolls the swipe row) */
+  const onFocusIn = (event: FocusEvent) => {
+    if (phone.matches) return;
+    const i = items.findIndex((item) => item.contains(event.target as Node));
+    if (i < 0 || items[i].classList.contains("open")) return;
+    scrollPinTo(pin, OWN_STOPS[i]);
+    jump = true;
+    read();
+  };
   const onPointerMove = (event: PointerEvent) => {
     const r = scene.getBoundingClientRect();
     mx = (event.clientX - r.left) / r.width - 0.5;
@@ -278,6 +290,7 @@ export const initOwn: ImperativeInit<undefined> = (root) => {
   window.addEventListener("resize", onResize);
   list.addEventListener("scroll", syncPhone, { passive: true });
   dotsBox.addEventListener("click", onDot);
+  list.addEventListener("focusin", onFocusIn);
   scene.addEventListener("pointermove", onPointerMove);
   scene.addEventListener("pointerleave", onPointerLeave);
   phone.addEventListener("change", syncPhone);
@@ -296,6 +309,7 @@ export const initOwn: ImperativeInit<undefined> = (root) => {
       window.removeEventListener("resize", onResize);
       list.removeEventListener("scroll", syncPhone);
       dotsBox.removeEventListener("click", onDot);
+      list.removeEventListener("focusin", onFocusIn);
       scene.removeEventListener("pointermove", onPointerMove);
       scene.removeEventListener("pointerleave", onPointerLeave);
       phone.removeEventListener("change", syncPhone);

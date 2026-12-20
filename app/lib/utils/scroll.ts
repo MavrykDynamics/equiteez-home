@@ -9,3 +9,15 @@ export function pinProgress(el: HTMLElement, end = 1) {
   const t = -r.top / (r.height - window.innerHeight) / end;
   return t < 0 ? 0 : t > 1 ? 1 : t;
 }
+
+/**
+ * Moves the page at once to `fraction` (0 to 1) of a pinned section's scroll
+ * length, the same measure the scroll stops use.
+ */
+export function scrollPinTo(el: HTMLElement, fraction: number) {
+  const top = el.getBoundingClientRect().top + window.scrollY;
+  window.scrollTo({
+    top: Math.round(top + (el.offsetHeight - window.innerHeight) * fraction),
+    behavior: "instant",
+  });
+}

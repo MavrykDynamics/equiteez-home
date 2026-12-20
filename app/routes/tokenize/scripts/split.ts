@@ -1,5 +1,5 @@
 import type { ImperativeInit } from "~/hooks/useImperativeSection";
-import { pinProgress } from "~/lib/utils/scroll";
+import { pinProgress, scrollPinTo } from "~/lib/utils/scroll";
 import { swipePosition } from "~/layouts/RPhoneDock/phoneLayer";
 import {
   PHONE_QUERY,
@@ -15,6 +15,8 @@ const GOLD = [233, 179, 8];
 const HI = [Math.floor(C * 0.38), Math.floor(R * 0.45)];
 /** The photo the solid block starts as (the building on Home). */
 const PHOTO = "/images/v3/how-building.webp";
+/** Desktop: the middle of each of the three stages, as scroll fractions. */
+const STAGE_MIDDLES = [0.165, 0.5, 0.83];
 /** Phones: canvas progress at each of the three swipe cards. */
 const PHONE_STOPS = [0.12, 0.5, 0.95];
 
@@ -173,6 +175,15 @@ export const initSplit: ImperativeInit<undefined> = (root) => {
       read();
     }
   };
+  /* keyboard: a term in a stage that isn't showing gets focus, so the page
+     moves to that stage (phones need nothing: focus scrolls the swipe row) */
+  const onFocusIn = (event: FocusEvent) => {
+    if (phone.matches) return;
+    const k = tx.findIndex((e) => e.contains(event.target as Node));
+    if (k < 0 || tx[k].classList.contains("on")) return;
+    scrollPinTo(sp, STAGE_MIDDLES[k]);
+    read();
+  };
   const onRowScroll = () => {
     if (phone.matches) syncSwipe();
   };
@@ -201,6 +212,7 @@ export const initSplit: ImperativeInit<undefined> = (root) => {
   resize.observe(cv);
   window.addEventListener("scroll", read, { passive: true });
   row.addEventListener("scroll", onRowScroll, { passive: true });
+  row.addEventListener("focusin", onFocusIn);
   phone.addEventListener("change", onBreakpoint);
   onBreakpoint();
 
@@ -212,6 +224,7 @@ export const initSplit: ImperativeInit<undefined> = (root) => {
       img.onload = null;
       window.removeEventListener("scroll", read);
       row.removeEventListener("scroll", onRowScroll);
+      row.removeEventListener("focusin", onFocusIn);
       phone.removeEventListener("change", onBreakpoint);
     },
   };
