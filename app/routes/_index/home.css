@@ -2217,8 +2217,10 @@
 }
 :where(.page-home) .kalc .kx {
   position: absolute;
-  right: 18px;
-  top: 18px;
+  /* inside the black result card's corner (the panel's 32px padding plus
+     14px), not straddling its rounded edge */
+  right: 46px;
+  top: 46px;
   z-index: 2;
   width: 40px;
   height: 40px;
