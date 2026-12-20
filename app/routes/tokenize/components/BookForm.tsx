@@ -1,11 +1,18 @@
 import clsx from "clsx";
-import { useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 
-import { BOOK_ENDPOINT } from "~/consts/links";
+import { EQUITEEZ_BOOKING_URL } from "~/consts/links";
+import { FIELD_LIMITS } from "~/lib/apis/enquiries/enquiry";
 import { LeadBotTrap } from "~/lib/molecules/RFormControls";
+import { useBotCheck } from "~/lib/ui/hooks/useBotCheck";
 import { useHydrated } from "~/lib/ui/hooks/useHydrated";
 import { EMAIL_PATTERN } from "~/lib/utils/email";
-import { isBotSubmission, submitLead } from "~/lib/utils/lead";
+import {
+  isBotSubmission,
+  LEAD_MESSAGES,
+  sendingLabel,
+  submitLead,
+} from "~/lib/utils/lead";
 
 const ASSET_TYPES = [
   "Real estate",
@@ -39,16 +46,18 @@ const MESSAGES = {
   name: "Enter your name.",
   preview:
     "Preview build: this form is not connected to the booking calendar yet.",
-  success: "Thanks. Pick a time on the next step.",
+  success: "Thanks. Now pick a time that suits you.",
 } as const;
 
 type Field = "email" | "name";
 type Note = { kind?: "err" | "ok"; text: string };
 
 /**
- * "Book a free call" (`#book`). Checks name and email in the browser. While
- * BOOK_ENDPOINT is empty it only shows the preview line; otherwise it POSTs
- * the fields as JSON. `method="post"` and no `action`: without JavaScript
+ * "Book a free call" (`#book`). Checks name and email in the browser, runs
+ * the bot check and sends the lead (submitLead), then swaps the button for
+ * "Pick a time" (the booking page, in a new tab). With nothing set up on
+ * the server (local dev) it shows the preview line. `method="post"` and no
+ * `action`: without JavaScript
  * nothing goes into a URL or to a third party, and the button stays disabled
  * until the page has hydrated. The hidden "Website" field (LeadBotTrap)
  * catches bots (a filled one is ignored).
@@ -57,7 +66,15 @@ export function BookForm() {
   const [invalid, setInvalid] = useState<Partial<Record<Field, boolean>>>({});
   const [note, setNote] = useState<Note>({ text: MESSAGES.initial });
   const [isSending, setIsSending] = useState(false);
+  const [isBooked, setIsBooked] = useState(false);
+  const bookingLinkRef = useRef<HTMLAnchorElement>(null);
+
+  // The submit button turns into the booking link: keep keyboard focus on it.
+  useEffect(() => {
+    if (isBooked) bookingLinkRef.current?.focus();
+  }, [isBooked]);
   const isHydrated = useHydrated();
+  const bot = useBotCheck();
 
   const onSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -78,15 +95,29 @@ export function BookForm() {
       return;
     }
     setIsSending(true);
-    const result = await submitLead(BOOK_ENDPOINT, Object.fromEntries(data));
+    const turnstile = await bot.getToken();
+    const result = await submitLead({
+      fields: {
+        amount: String(data.get("value") ?? ""),
+        assetType: String(data.get("type") ?? ""),
+        email: value("email"),
+        name: value("name"),
+      },
+      kind: "tokenize",
+      source: "tokenize-book",
+      turnstile,
+    });
+    bot.reset();
     setIsSending(false);
+    if (result === "ok") setIsBooked(true);
     setNote(
-      result === "failed"
-        ? { kind: "err", text: MESSAGES.failed }
-        : {
-            kind: "ok",
-            text: result === "ok" ? MESSAGES.success : MESSAGES.preview,
-          }
+      result === "ok"
+        ? { kind: "ok", text: MESSAGES.success }
+        : result === "preview"
+          ? { kind: "ok", text: MESSAGES.preview }
+          : result === "invalid"
+            ? { kind: "err", text: LEAD_MESSAGES.invalid }
+            : { kind: "err", text: MESSAGES.failed }
     );
   };
 
@@ -112,6 +143,7 @@ export function BookForm() {
       id="book"
       method="post"
       noValidate
+      onFocus={bot.onFormFocus}
       onSubmit={onSubmit}
     >
       <div className="bh">
@@ -125,6 +157,7 @@ export function BookForm() {
             aria-describedby="book-note"
             aria-invalid={invalid.name}
             autoComplete="name"
+            maxLength={FIELD_LIMITS.name}
             name="name"
             onInput={() => clearInvalid("name")}
             placeholder="Full name"
@@ -137,6 +170,7 @@ export function BookForm() {
             aria-describedby="book-note"
             aria-invalid={invalid.email}
             autoComplete="email"
+            maxLength={FIELD_LIMITS.email}
             name="email"
             onInput={() => clearInvalid("email")}
             placeholder="name@company.com"
@@ -163,17 +197,30 @@ export function BookForm() {
           </label>
         </div>
         <LeadBotTrap />
-        <button
-          className="pill"
-          disabled={!isHydrated || isSending}
-          type="submit"
-        >
-          Book a free call
-        </button>
+        {isBooked ? (
+          <a
+            className="pill"
+            href={EQUITEEZ_BOOKING_URL}
+            ref={bookingLinkRef}
+            rel="noopener noreferrer"
+            target="_blank"
+          >
+            Pick a time
+          </a>
+        ) : (
+          <button
+            className="pill"
+            disabled={!isHydrated || isSending}
+            type="submit"
+          >
+            {isSending ? sendingLabel(bot.isAsking) : "Book a free call"}
+          </button>
+        )}
         <p className={clsx("bnote", note.kind)} id="book-note" role="status">
           {note.text}
         </p>
       </div>
+      <div className="botcheck" ref={bot.slotRef} />
     </form>
   );
 }

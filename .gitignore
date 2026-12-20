@@ -29,3 +29,6 @@ Screen Shot*.png
 
 # IDE
 /.idea/
+
+# Local Cloudflare secrets for `npm run dev` (never commit)
+.dev.vars

@@ -7,8 +7,9 @@
  *
  * The Content Security Policy is report-only for now (plan 4.4): it logs what
  * it would block without blocking it. Scripts need the per-request nonce or
- * come from our own origin, Google Tag Manager (after consent) or Cloudflare
- * Web Analytics. The Google hosts follow Google's CSP guide for Analytics 4.
+ * come from our own origin, Google Tag Manager (after consent), Cloudflare
+ * Web Analytics or Cloudflare's bot check on the lead forms (Turnstile, which
+ * also runs in a frame). The Google hosts follow Google's CSP guide for Analytics 4.
  */
 
 export const SECURITY_HEADERS: Readonly<Record<string, string>> = {
@@ -23,15 +24,17 @@ export const SECURITY_HEADERS: Readonly<Record<string, string>> = {
 const GOOGLE_HOSTS =
   "https://*.googletagmanager.com https://*.google-analytics.com https://*.analytics.google.com";
 
+const TURNSTILE_HOST = "https://challenges.cloudflare.com";
+
 export function contentSecurityPolicy(nonce: string) {
   return [
     "default-src 'self'",
-    `script-src 'self' 'nonce-${nonce}' https://*.googletagmanager.com https://static.cloudflareinsights.com`,
+    `script-src 'self' 'nonce-${nonce}' https://*.googletagmanager.com https://static.cloudflareinsights.com ${TURNSTILE_HOST}`,
     "style-src 'self' 'unsafe-inline'",
     "font-src 'self'",
     `img-src 'self' data: ${GOOGLE_HOSTS}`,
     `connect-src 'self' ${GOOGLE_HOSTS} https://cloudflareinsights.com`,
-    "frame-src 'self'",
+    `frame-src 'self' ${TURNSTILE_HOST}`,
     "object-src 'none'",
     "frame-ancestors 'none'",
     "base-uri 'self'",

@@ -30,7 +30,11 @@ export function RAffiliatesPage() {
         id="join"
         image="/images/v3/photo-office.webp"
       >
-        <REmailSignup inputId="email-aff" submitLabel="Get your link" />
+        <REmailSignup
+          inputId="email-aff"
+          kind="affiliate"
+          submitLabel="Get your link"
+        />
       </RMarketingCtaSection>
     </>
   );

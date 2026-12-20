@@ -1,11 +1,17 @@
 import clsx from "clsx";
 import { useRef, useState, type FormEvent } from "react";
 
-import { EARLY_ACCESS_ENDPOINT } from "~/consts/links";
 import { LeadBotTrap, RTextControl } from "~/lib/molecules/RFormControls";
+import { FIELD_LIMITS } from "~/lib/apis/enquiries/enquiry";
+import { useBotCheck } from "~/lib/ui/hooks/useBotCheck";
 import { useHydrated } from "~/lib/ui/hooks/useHydrated";
 import { EMAIL_PATTERN } from "~/lib/utils/email";
-import { isBotSubmission, LEAD_MESSAGES, submitLead } from "~/lib/utils/lead";
+import {
+  isBotSubmission,
+  LEAD_MESSAGES,
+  sendingLabel,
+  submitLead,
+} from "~/lib/utils/lead";
 import { rememberSignup } from "~/lib/utils/signupMemory";
 
 const ERROR_COLOR = "#ffb4a8";
@@ -18,9 +24,18 @@ export const SIGNUP_MESSAGES = {
   success: "You're on the list. We'll email you when the first assets open.",
 } as const;
 
+/** The success line for each list. */
+const SUCCESS_BY_KIND = {
+  affiliate:
+    "You're on the affiliate list. We'll email your link the day the program opens.",
+  notify: "You're signed up. We'll email you before it opens.",
+  waitlist: SIGNUP_MESSAGES.success,
+} as const;
+
 /** The line shown after a submit, by how it went. */
 const RESULT_MESSAGES = {
   failed: SIGNUP_MESSAGES.failed,
+  invalid: SIGNUP_MESSAGES.invalid,
   ok: SIGNUP_MESSAGES.success,
   preview: SIGNUP_MESSAGES.preview,
 } as const;
@@ -28,10 +43,12 @@ const RESULT_MESSAGES = {
 export type REmailSignupProps = {
   /** Extra class on the `<form class="signup">`. */
   className?: string;
-  /** Endpoint override (tests, previews). Defaults to EARLY_ACCESS_ENDPOINT. */
-  endpoint?: string;
+  /** The asset a "Notify me" sign-up is for. */
+  asset?: string;
   /** Unique id of the email field, e.g. "email-top", "email-end", "email-pop". */
   inputId: string;
+  /** Which list: early access (default), an asset's "Notify me", or affiliates. */
+  kind?: "affiliate" | "notify" | "waitlist";
   placeholder?: string;
   /**
    * Called after the endpoint accepted the address (never in preview mode),
@@ -48,9 +65,9 @@ type Message = { isInvalid: boolean; text: string };
 
 /**
  * Early access sign-up (`form.signup[data-signup]` + `p.signup-msg`, styles
- * in app/styles/index.css). Validates the address in the browser; while
- * EARLY_ACCESS_ENDPOINT is empty it only shows the preview line, otherwise it
- * POSTs `{ email }` as JSON and shows success or failure. A success is
+ * in app/styles/index.css). Validates the address in the browser, runs the
+ * bot check and sends the lead (submitLead); with nothing set up on the
+ * server (local dev) it shows the preview line. A success is
  * remembered (`eqz_signed`), which stops the exit popup and the dock's
  * sign-up button. `method="post"` and no `action`: without JavaScript the
  * address never ends up in a URL or goes to a third party, and the button
@@ -58,8 +75,9 @@ type Message = { isInvalid: boolean; text: string };
  */
 export function REmailSignup({
   className,
-  endpoint = EARLY_ACCESS_ENDPOINT,
+  asset,
   inputId,
+  kind = "waitlist",
   onSuccess,
   placeholder = "Enter your email",
   submitClassName = "pill light",
@@ -70,6 +88,7 @@ export function REmailSignup({
   const [message, setMessage] = useState<Message | null>(null);
   const [isSending, setIsSending] = useState(false);
   const isHydrated = useHydrated();
+  const bot = useBotCheck();
   const messageId = `${inputId}-msg`;
 
   const onSubmit = async (event: FormEvent<HTMLFormElement>) => {
@@ -86,9 +105,19 @@ export function REmailSignup({
     }
 
     setIsSending(true);
-    const result = await submitLead(endpoint, { email });
+    const turnstile = await bot.getToken();
+    const result = await submitLead({
+      fields: { asset, email },
+      kind,
+      source: inputId,
+      turnstile,
+    });
+    bot.reset();
     setIsSending(false);
-    setMessage({ isInvalid: false, text: RESULT_MESSAGES[result] });
+    setMessage({
+      isInvalid: result === "invalid",
+      text: result === "ok" ? SUCCESS_BY_KIND[kind] : RESULT_MESSAGES[result],
+    });
     if (result === "ok") {
       formRef.current?.reset();
       rememberSignup();
@@ -103,6 +132,7 @@ export function REmailSignup({
         data-signup=""
         method="post"
         noValidate
+        onFocus={bot.onFormFocus}
         onSubmit={onSubmit}
         ref={formRef}
       >
@@ -112,6 +142,7 @@ export function REmailSignup({
           autoComplete="email"
           id={inputId}
           label="Email"
+          maxLength={FIELD_LIMITS.email}
           name="email"
           onInput={() => {
             if (message?.isInvalid) setMessage(null);
@@ -128,9 +159,10 @@ export function REmailSignup({
           disabled={!isHydrated || isSending}
           type="submit"
         >
-          {submitLabel}
+          {isSending ? sendingLabel(bot.isAsking) : submitLabel}
         </button>
       </form>
+      <div className="botcheck" ref={bot.slotRef} />
       <p
         className="signup-msg"
         id={messageId}

@@ -130,6 +130,9 @@
   display: grid;
   gap: 16px;
 }
+:where(.page-tokenize) .book .botcheck[data-asking] {
+  margin: -6px 30px 26px;
+}
 :where(.page-tokenize) .fl {
   display: grid;
   gap: 7px;

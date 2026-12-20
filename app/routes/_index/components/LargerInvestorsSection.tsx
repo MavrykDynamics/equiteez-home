@@ -1,11 +1,18 @@
 import { memo, useId, useState, type FormEvent } from "react";
 
 import { CustomLink } from "~/a11y/CustomLink";
-import { contactMailto, INVESTOR_ENDPOINT } from "~/consts/links";
+import { contactMailto } from "~/consts/links";
+import { FIELD_LIMITS } from "~/lib/apis/enquiries/enquiry";
 import { LeadBotTrap } from "~/lib/molecules/RFormControls";
 import CustomPopup from "~/lib/organisms/CustomPopup/CustomPopup";
+import { useBotCheck } from "~/lib/ui/hooks/useBotCheck";
 import { EMAIL_PATTERN } from "~/lib/utils/email";
-import { isBotSubmission, LEAD_MESSAGES, submitLead } from "~/lib/utils/lead";
+import {
+  isBotSubmission,
+  LEAD_MESSAGES,
+  sendingLabel,
+  submitLead,
+} from "~/lib/utils/lead";
 import { Arrow } from "~/lib/atoms/RIcons";
 
 import { BOOKING_URL } from "../home.data";
@@ -20,8 +27,9 @@ type Field = "amount" | "email" | "name";
 /**
  * "Talk to our team", the CEO's larger-investor form (plan 5.7) in the
  * site's popup style: name, email and an amount band, then a time with the
- * team. Preview mode while INVESTOR_ENDPOINT is empty: the form then offers
- * the booking link.
+ * team. Sent with submitLead after the bot check. With nothing set up on the
+ * server (local dev) the form shows the preview line and offers the booking
+ * link.
  */
 function InvestorPopup({ onClose }: { onClose: () => void }) {
   const headingId = useId();
@@ -31,6 +39,7 @@ function InvestorPopup({ onClose }: { onClose: () => void }) {
   const [sentTo, setSentTo] = useState<string | null>(null);
   const [canBook, setCanBook] = useState(false);
   const [isSending, setIsSending] = useState(false);
+  const bot = useBotCheck();
 
   const onSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -62,11 +71,18 @@ function InvestorPopup({ onClose }: { onClose: () => void }) {
     }
 
     setIsSending(true);
-    const result = await submitLead(INVESTOR_ENDPOINT, { amount, email, name });
+    const turnstile = await bot.getToken();
+    const result = await submitLead({
+      fields: { amount, email, name },
+      kind: "investor",
+      source: "home-investors",
+      turnstile,
+    });
+    bot.reset();
     setIsSending(false);
     if (result === "ok") setSentTo(email);
     else
-      setStatus({ isError: result === "failed", text: LEAD_MESSAGES[result] });
+      setStatus({ isError: result !== "preview", text: LEAD_MESSAGES[result] });
     if (result === "preview") setCanBook(true);
   };
 
@@ -116,6 +132,7 @@ function InvestorPopup({ onClose }: { onClose: () => void }) {
               className="cform"
               method="post"
               noValidate
+              onFocus={bot.onFormFocus}
               onInput={clearInvalid}
               onSubmit={onSubmit}
             >
@@ -127,6 +144,7 @@ function InvestorPopup({ onClose }: { onClose: () => void }) {
                     aria-invalid={invalid.name || undefined}
                     autoComplete="name"
                     data-slot="input"
+                    maxLength={FIELD_LIMITS.name}
                     name="name"
                     placeholder="Full name"
                     required
@@ -139,6 +157,7 @@ function InvestorPopup({ onClose }: { onClose: () => void }) {
                     aria-invalid={invalid.email || undefined}
                     autoComplete="email"
                     data-slot="input"
+                    maxLength={FIELD_LIMITS.email}
                     name="email"
                     placeholder="name@mail.com"
                     required
@@ -162,7 +181,7 @@ function InvestorPopup({ onClose }: { onClose: () => void }) {
               <LeadBotTrap />
               <div className="send">
                 <button className="pill" disabled={isSending} type="submit">
-                  Book a call
+                  {isSending ? sendingLabel(bot.isAsking) : "Book a call"}
                 </button>
                 {canBook ? book : null}
               </div>
@@ -175,6 +194,7 @@ function InvestorPopup({ onClose }: { onClose: () => void }) {
                 {status?.text}
               </p>
             </form>
+            <div className="botcheck" ref={bot.slotRef} />
           </>
         )}
       </div>

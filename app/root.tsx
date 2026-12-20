@@ -59,11 +59,14 @@ export const loader = async ({ context, request }: LoaderFunctionArgs) => {
     | Record<string, unknown>
     | undefined;
   const runtimeGtmId = runtimeEnv?.GOOGLE_TAG_MANAGER_ID;
+  const siteKey = runtimeEnv?.TURNSTILE_SITE_KEY;
 
   return json({
     consent: parseConsent(request.headers.get("Cookie")),
     googleTagManagerId:
       typeof runtimeGtmId === "string" && runtimeGtmId ? runtimeGtmId : null,
+    // Cloudflare's bot check on the lead forms (public by design).
+    turnstileSiteKey: typeof siteKey === "string" && siteKey ? siteKey : null,
   });
 };
 

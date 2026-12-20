@@ -644,6 +644,11 @@ section {
   height: 1px;
   overflow: hidden;
 }
+/* Cloudflare's bot check on the lead forms: takes no space unless it asks the
+   visitor to tick its box (useBotCheck sets data-asking) */
+.botcheck[data-asking] {
+  margin-top: 12px;
+}
 /* an empty message stays in the accessibility tree (so a new one is announced) but takes no space */
 .signup-msg:empty {
   position: absolute;

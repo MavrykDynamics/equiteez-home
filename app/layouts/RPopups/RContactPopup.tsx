@@ -2,15 +2,21 @@ import { useId, useState, type FormEvent } from "react";
 
 import { CustomLink } from "~/a11y/CustomLink";
 import {
-  CONTACT_ENDPOINT,
   EQUITEEZ_DOCS_URL,
   EQUITEEZ_LINKEDIN_URL,
   EQUITEEZ_X_URL,
 } from "~/consts/links";
+import { FIELD_LIMITS } from "~/lib/apis/enquiries/enquiry";
 import { LeadBotTrap } from "~/lib/molecules/RFormControls";
 import CustomPopup from "~/lib/organisms/CustomPopup/CustomPopup";
+import { useBotCheck } from "~/lib/ui/hooks/useBotCheck";
 import { EMAIL_PATTERN } from "~/lib/utils/email";
-import { isBotSubmission, LEAD_MESSAGES, submitLead } from "~/lib/utils/lead";
+import {
+  isBotSubmission,
+  LEAD_MESSAGES,
+  sendingLabel,
+  submitLead,
+} from "~/lib/utils/lead";
 
 import type { ContactTopic } from "./popupStore";
 
@@ -35,7 +41,8 @@ export type RContactPopupProps = {
  * "Let's talk", the CEO's contact popup in the zip's popup style: a topic,
  * name, email and message. Opened by the footer and menu "Contact" links and
  * the FAQ "Contact us" button (`data-popup="contact"`, their `mailto:` stays
- * as the no-JS fallback). Preview mode while CONTACT_ENDPOINT is empty.
+ * as the no-JS fallback). Sent with submitLead after the bot check; preview
+ * line when the server has nothing set up (local dev).
  */
 export function RContactPopup({
   onClose,
@@ -48,6 +55,7 @@ export function RContactPopup({
   const [isSent, setIsSent] = useState(false);
   const [invalid, setInvalid] = useState<Partial<Record<Field, boolean>>>({});
   const [isSending, setIsSending] = useState(false);
+  const bot = useBotCheck();
 
   const onSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -78,16 +86,23 @@ export function RContactPopup({
     }
 
     setIsSending(true);
-    const result = await submitLead(CONTACT_ENDPOINT, {
-      email,
-      message,
-      name,
-      topic,
+    const turnstile = await bot.getToken();
+    const result = await submitLead({
+      fields: {
+        email,
+        message,
+        name,
+        topic: TOPICS.find(([key]) => key === topic)?.[1],
+      },
+      kind: "contact",
+      source: "contact-popup",
+      turnstile,
     });
+    bot.reset();
     setIsSending(false);
     if (result === "ok") setIsSent(true);
     else
-      setStatus({ isError: result === "failed", text: LEAD_MESSAGES[result] });
+      setStatus({ isError: result !== "preview", text: LEAD_MESSAGES[result] });
   };
 
   /**
@@ -132,6 +147,7 @@ export function RContactPopup({
               className="cform"
               method="post"
               noValidate
+              onFocus={bot.onFormFocus}
               onInput={clearInvalid}
               onSubmit={onSubmit}
             >
@@ -167,6 +183,7 @@ export function RContactPopup({
                     aria-invalid={invalid.name || undefined}
                     autoComplete="name"
                     data-slot="input"
+                    maxLength={FIELD_LIMITS.name}
                     name="name"
                     placeholder="Full name"
                     required
@@ -179,6 +196,7 @@ export function RContactPopup({
                     aria-invalid={invalid.email || undefined}
                     autoComplete="email"
                     data-slot="input"
+                    maxLength={FIELD_LIMITS.email}
                     name="email"
                     placeholder="name@mail.com"
                     required
@@ -192,6 +210,7 @@ export function RContactPopup({
                   aria-describedby={statusId}
                   aria-invalid={invalid.message || undefined}
                   data-slot="textarea"
+                  maxLength={FIELD_LIMITS.message}
                   name="message"
                   placeholder="How can we help?"
                   required
@@ -201,7 +220,7 @@ export function RContactPopup({
               <LeadBotTrap />
               <div className="send">
                 <button className="pill" disabled={isSending} type="submit">
-                  Send message
+                  {isSending ? sendingLabel(bot.isAsking) : "Send message"}
                 </button>
                 <p className="fine">
                   We use your details only to reply to this message.
@@ -216,6 +235,7 @@ export function RContactPopup({
                 {status?.text}
               </p>
             </form>
+            <div className="botcheck" ref={bot.slotRef} />
             <p className="find">
               Or find us on <CustomLink to={EQUITEEZ_X_URL}>X</CustomLink>
               <CustomLink to={EQUITEEZ_LINKEDIN_URL}>LinkedIn</CustomLink>

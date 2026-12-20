@@ -16,6 +16,12 @@ NODE_VERSION="22.11.0"
 GRAPHQL_API="https://api.equiteez.com/v1/graphql"
 GRAPHQL_WSS_API="wss://api.equiteez.com/v1/graphql"
 REACT_APP_MAINTANCE_MODE="off"
+# Lead forms (app/routes/api.enquiry.ts). Only public values here: the keys
+# and internal ids (Monday board and people, Notion list) are encrypted
+# secrets in the Cloudflare dashboard, never in this file.
+EMAIL_FROM="Equiteez <hello@equiteez.com>"
+LEADS_TO="info@mavryk.io"
+TURNSTILE_SITE_KEY="0x4AAAAAAGyQIxfhG91perNj"
 # No GOOGLE_TAG_MANAGER_ID here: Google Tag Manager runs on production only.
 
 [env.production.vars]
@@ -29,3 +35,9 @@ GRAPHQL_WSS_API="wss://api.equiteez.com/v1/graphql"
 NODE_VERSION="22.11.0"
 REACT_APP_MAINTANCE_MODE="off"
 GOOGLE_TAG_MANAGER_ID="GTM-K48WDFKS"
+# Lead forms (app/routes/api.enquiry.ts). Only public values here: the keys
+# and internal ids (Monday board and people, Notion list) are encrypted
+# secrets in the Cloudflare dashboard, never in this file.
+EMAIL_FROM="Equiteez <hello@equiteez.com>"
+LEADS_TO="info@mavryk.io"
+TURNSTILE_SITE_KEY="0x4AAAAAAGyQIxfhG91perNj"

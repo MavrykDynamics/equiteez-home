@@ -86,6 +86,13 @@ const SIGNUP_COPY: Record<SignupMode, SignupCopy> = {
   },
 };
 
+/** Which list each popup mode signs up to. */
+const SIGNUP_KIND = {
+  affiliate: "affiliate",
+  early: "waitlist",
+  notify: "notify",
+} as const satisfies Record<SignupMode, string>;
+
 /** The zip's own "Before you go" popup (`#pop`), shown on exit intent. */
 const LEAVING_COPY = {
   heading: "Be first in when the first assets open",
@@ -170,13 +177,14 @@ export function RSignupPopup({
             </h2>
             <p className="lede">{leaving ? LEAVING_COPY.lede : copy.lede}</p>
             <REmailSignup
+              asset={mode === "notify" ? asset : undefined}
               inputId="email-pop"
+              kind={SIGNUP_KIND[mode]}
               onSuccess={setDoneEmail}
               placeholder="Your email"
               submitClassName="pill"
               submitLabel={copy.submit}
             />
-            {/* production: mount the human check (Cloudflare Turnstile) here, before the fine print */}
             <p className="fine">
               By continuing you agree to the{" "}
               <CustomLink to={EQUITEEZ_TERMS_URL}>Terms</CustomLink> and{" "}

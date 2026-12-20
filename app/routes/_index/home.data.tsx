@@ -7,7 +7,7 @@ import { EQUITEEZ_SITE_URL } from "~/consts/links";
 export const IMG = "/images/v3";
 
 /** Booking calendar for larger investors (the design's "Book a call"). */
-export const BOOKING_URL = "https://calendly.com/mavryk-core";
+export { EQUITEEZ_BOOKING_URL as BOOKING_URL } from "~/consts/links";
 
 /* ---------- hero ---------- */
 
