@@ -75,10 +75,7 @@ export const KeySection = memo(function KeySection() {
           value={opt}
         />
         <div className="shead split">
-          <h2 id="c2-h">
-            Your key is never in one
-            place
-          </h2>
+          <h2 id="c2-h">Your key is never in one place</h2>
           <p className="lede">
             Your wallet&apos;s key is made as separate shares that never meet.
             They sign together without being joined, so the whole key does not

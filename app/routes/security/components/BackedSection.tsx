@@ -100,10 +100,7 @@ export const BackedSection = memo(function BackedSection() {
           value={opt}
         />
         <div className="shead split">
-          <h2 id="c4-h">
-            A real asset behind
-            every token
-          </h2>
+          <h2 id="c4-h">A real asset behind every token</h2>
           <p className="lede">
             Each asset sits in its own legal entity,{" "}
             <RTerm term="Ring-fenced">ring-fenced</RTerm> from Equiteez and

@@ -40,8 +40,7 @@ export const CustodySection = memo(function CustodySection() {
       <div className="w">
         <div className="shead split">
           <h2 id="c1-h">
-            In your wallet, or locked by
-            code. Never held by Equiteez.
+            In your wallet, or locked by code. Never held by Equiteez.
           </h2>
           <p className="lede">
             Your tokens and <RTerm term="USDT" /> sit in a wallet only you
