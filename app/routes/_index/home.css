@@ -3677,6 +3677,27 @@
   :where(.page-home) .kc .keyebrow {
     font-size: 14.5px;
   }
+  /* the title stays on one line: shorter progress marks beside it */
+  :where(.page-home) .kc .prog {
+    gap: 4px;
+  }
+  :where(.page-home) .kc .prog i {
+    width: 12px;
+  }
+  /* the result: Back takes the progress marks' place, level with the
+     title and inside the page margins */
+  :where(.page-home) .kc.fin .prog {
+    display: none;
+  }
+  :where(.page-home) .kc.fin .knav {
+    top: 22px;
+    right: clamp(18px, 4vw, 40px);
+    height: 23px; /* the title row */
+    align-items: center;
+  }
+  :where(.page-home) .kc.fin .knav .pill {
+    min-height: 34px;
+  }
   :where(.page-home) .kc .said {
     font-size: 19px;
     margin-top: 8px;
