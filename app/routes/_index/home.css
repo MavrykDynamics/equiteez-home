@@ -2,8 +2,13 @@
 :where(.page-home) .hero {
   position: relative;
   /* Dark under the sky photos: shows while they load, and tells the header
-     it sits over a dark section. */
-  background-color: var(--ink);
+     it sits over a dark section. It stops where the halftone edge starts
+     (the sky's mask, 143px up), so the photo's dots fade out into white. */
+  background: linear-gradient(
+    to bottom,
+    var(--ink) calc(100% - 143px),
+    transparent calc(100% - 143px)
+  );
   min-height: calc(max(680px, 100svh) + 150px);
   display: flex;
   flex-direction: column;
