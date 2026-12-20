@@ -103,10 +103,7 @@ export const CodeSection = memo(function CodeSection() {
       <div className="w">
         <div className="pgrid2">
           <div>
-            <h2 id="c3-h">
-              Built to be proven, not just
-              tested
-            </h2>
+            <h2 id="c3-h">Built to be proven, not just tested</h2>
             <p className="lede">
               Tests check the cases someone thought of. The codebase is written
               in a language built for formal verification, so its core rules can
@@ -115,7 +112,11 @@ export const CodeSection = memo(function CodeSection() {
             <ol className="prules" id="prules">
               {RULES.map(([text, code], index) => (
                 <li className={index === rule ? "on" : undefined} key={code}>
-                  <button onClick={() => setRule(index)} type="button">
+                  <button
+                    aria-pressed={index === rule}
+                    onClick={() => setRule(index)}
+                    type="button"
+                  >
                     <p>{text}</p>
                     <code>{code}</code>
                   </button>
@@ -152,10 +153,7 @@ export const CodeSection = memo(function CodeSection() {
         </div>
         <div className="aud" id="audits">
           <div className="shead split">
-            <h3>
-              Checked line by line before
-              launch
-            </h3>
+            <h3>Checked line by line before launch</h3>
             <p className="lede">
               Each core contract is reviewed by an outside auditor before
               launch, and every report is public.

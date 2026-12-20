@@ -75,6 +75,8 @@ export const DealSection = memo(function DealSection() {
               key={d.tab}
               onClick={() => pick(i)}
               role="radio"
+              // One tab stop for the group, as in the site's other radio groups.
+              tabIndex={i === index ? 0 : -1}
               type="button"
             >
               <img
