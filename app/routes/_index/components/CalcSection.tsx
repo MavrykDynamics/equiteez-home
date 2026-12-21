@@ -50,11 +50,11 @@ import {
   type CalcInput,
   type Scale,
 } from "../scripts/calcMath";
-import { initStops } from "../scripts/stops";
-import { pinProgress, scrollPinTo } from "~/lib/utils/scroll";
+import { CALC_STOPS, STOP_STEP_EVENT, initStops } from "../scripts/stops";
+import { scrollPinTo } from "~/lib/utils/scroll";
 
 /** Scroll stops of the pinned section; phones tap through the same stops. */
-const STOPS = [0, 0.2128, 0.4255, 0.6383, 0.89];
+const STOPS = CALC_STOPS;
 
 const YEAR_TABS = [1, 3, 5, 10].map((years) => ({
   id: String(years),
@@ -473,21 +473,14 @@ export const CalcSection = memo(function CalcSection() {
 
   const lastStep = STOPS.length - 1;
   /* Phones tap through the questions. Wider screens scroll through them, and
-     Back and Next glide the page to the previous or next question, so moving
-     on does not rely on knowing to scroll. */
+     Back and Next move one stop with the same glide as a wheel gesture, so
+     moving on does not rely on knowing to scroll. */
   const step = (dir: 1 | -1) => {
     if (isPhone) {
       setPhoneStep((s) => Math.max(0, Math.min(lastStep, s + dir)));
       return;
     }
-    const el = ref.current;
-    if (!el) return;
-    const p = pinProgress(el);
-    const to =
-      dir > 0
-        ? (STOPS.find((stop) => stop > p + 0.02) ?? STOPS[lastStep])
-        : ([...STOPS].reverse().find((stop) => stop < p - 0.02) ?? 0);
-    scrollPinTo(el, to, prefersReducedMotion() ? "instant" : "smooth");
+    window.dispatchEvent(new CustomEvent(STOP_STEP_EVENT, { detail: dir }));
   };
 
   return (

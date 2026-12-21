@@ -1641,7 +1641,9 @@
   }
 }
 :where(.page-home) .kc {
-  height: 760vh;
+  /* four moves of one screen each (question to question, then the answer),
+     and the screen the frame itself fills */
+  height: 500vh;
   position: relative;
   margin-bottom: clamp(110px, 16vh, 200px);
 }

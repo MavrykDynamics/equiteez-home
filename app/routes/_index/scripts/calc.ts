@@ -39,6 +39,9 @@ const LONGEST_ANSWERS = [
 ];
 const ASSET_NAMES = Object.values(CALC_ASSETS).map((asset) => asset.n);
 
+/** How far the text trails the scroll, as a time constant in milliseconds. */
+const FOLLOW_MS = 90;
+
 const clamp = (t: number) => (t < 0 ? 0 : t > 1 ? 1 : t);
 const smooth = (input: number) => {
   const t = clamp(input);
@@ -145,6 +148,7 @@ export const initCalc: ImperativeInit<CalcScriptState> = (root, initial) => {
   let jump = true;
   let wasFin = false;
   let frame = 0;
+  let last = 0;
   /* until the observer first reports, so the first frame always draws */
   let visible = true;
   /* sizes read once per change, not every frame: the question box (fonts, longer amounts and the settled answer on phones resize it) and the sentence's font size */
@@ -205,22 +209,29 @@ export const initCalc: ImperativeInit<CalcScriptState> = (root, initial) => {
     kick();
   };
 
-  const tick = () => {
+  const tick = (now: number) => {
     frame = 0;
-    /* the last step snaps to the target, then the loop rests until the next scroll */
+    /* follows the scroll with a short lag that is the same on every screen
+       refresh rate; the last step snaps to the target, then the loop rests
+       until the next scroll */
+    const dt = Math.min(50, last ? now - last : 16.7);
+    last = now;
     p =
       reduced.matches || jump || Math.abs(target - p) < 5e-5
         ? target
-        : p + (target - p) * 0.1;
+        : p + (target - p) * (1 - Math.exp(-dt / FOLLOW_MS));
     jump = false;
-    const f = p * 4.7;
+    const f = p * 4;
     /* like scrolling a page: each line comes up from below, holds, then leaves through the top as the next one arrives */
     qs.forEach((q, i) => {
       const d = f - i;
-      const a = i === 0 ? 1 : clamp((d + 0.5) / 0.5);
-      const b = clamp((d - 0.5) / 0.5);
-      const o =
-        (i === 0 ? 1 : smooth((a - 0.3) / 0.6)) * (1 - smooth(b / 0.55));
+      /* a line rests for a short stretch around its stop, starts to leave
+         almost as soon as the scroll moves, and the next one has arrived
+         just before its own stop; the two fade across each other so the
+         box is never empty between them */
+      const a = i === 0 ? 1 : clamp((d + 0.86) / 0.78);
+      const b = clamp((d - 0.1) / 0.6);
+      const o = (i === 0 ? 1 : smooth(a / 0.9)) * (1 - smooth(b));
       const y = (1 - smooth(a)) * T - smooth(b) * T * 0.8;
       q.style.opacity = String(o);
       q.style.transform = `translate3d(0,${y.toFixed(1)}px,0)`;
@@ -228,8 +239,8 @@ export const initCalc: ImperativeInit<CalcScriptState> = (root, initial) => {
       setInert(q, o <= 0.6);
     });
     const fin = f >= 3.95;
-    const ra = clamp((f - 3.5) / 0.5);
-    res.style.opacity = String(smooth((ra - 0.3) / 0.6));
+    const ra = clamp((f - 3.14) / 0.78);
+    res.style.opacity = String(smooth(ra / 0.9));
     res.style.transform = `translate3d(0,${((1 - smooth(ra)) * T).toFixed(1)}px,0)`;
     const grow = smooth(ra);
     said.style.transform = `scale(${(s0 + (1 - s0) * grow).toFixed(4)})`;
@@ -247,6 +258,7 @@ export const initCalc: ImperativeInit<CalcScriptState> = (root, initial) => {
       setInert(skip, fin);
     }
     if (p !== target) kick();
+    else last = 0;
   };
 
   const onResize = () => {

@@ -4,11 +4,20 @@ import { REDUCED_MOTION_QUERY } from "~/lib/ui/hooks/useMediaQuery";
 /** Stops of "A real asset behind every token", one per step. */
 export const OWN_STOPS = [0, 0.27, 0.5, 0.84] as const;
 
+/** Stops of the calculator: its four questions, then the answer, evenly
+ *  spaced. The answer sits at the very end of the pinned scroll, so the next
+ *  scroll after it moves straight on to the next section. */
+export const CALC_STOPS = [0, 0.25, 0.5, 0.75, 1] as const;
+
 /** The two pinned sections and their stops (fractions of their scroll length). */
 const SECTIONS: ReadonlyArray<readonly [string, readonly number[]]> = [
   ["#o_a", OWN_STOPS],
-  ["#home-calc", [0, 0.2128, 0.4255, 0.6383, 0.89]],
+  ["#home-calc", CALC_STOPS],
 ];
+
+/** Fired on `window` with detail 1 or -1 to move one stop, the way a wheel
+ *  gesture does (the calculator's Back and Next buttons). */
+export const STOP_STEP_EVENT = "stops:step";
 
 const KEYS_INSIDE =
   "input,textarea,select,button,a,[role=slider],[tabindex],[data-slot=slider] *,[data-slot=segmented-control] *,[data-slot=switch]";
@@ -18,8 +27,9 @@ const KEYS_INSIDE =
  * gesture, short or long, moves exactly one stop; the rest of that gesture
  * is ignored. Arrow, Page and Space keys do the same. Outside them the page
  * scrolls normally. Touch screens use CSS scroll snapping on the `.stop`
- * markers instead. Ported from the design's page script, same timing and
- * easing. `root` is any element inside the page's `<main>`.
+ * markers instead. The glide starts at full speed and eases out, so the
+ * page answers a gesture at once (the sections smooth the start themselves).
+ * `root` is any element inside the page's `<main>`.
  */
 export const initStops: ImperativeInit<undefined> = (root) => {
   const page = root.closest("main") ?? root.ownerDocument.body;
@@ -28,6 +38,7 @@ export const initStops: ImperativeInit<undefined> = (root) => {
   let anim = 0;
   let busy = false;
   let lastWheel = 0;
+  let lastDelta = 0;
   let consumed = false;
 
   const measure = () => {
@@ -49,11 +60,11 @@ export const initStops: ImperativeInit<undefined> = (root) => {
       return;
     }
     busy = true;
-    const duration = Math.min(1000, 520 + Math.abs(dist) * 0.28);
+    const duration = Math.min(760, 440 + Math.abs(dist) * 0.2);
     const t0 = performance.now();
     const step = (now: number) => {
       const t = Math.min(1, (now - t0) / duration);
-      const e = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+      const e = 1 - Math.pow(1 - t, 3);
       window.scrollTo({ top: from + dist * e, behavior: "instant" });
       if (t < 1) anim = requestAnimationFrame(step);
       else busy = false;
@@ -90,8 +101,12 @@ export const initStops: ImperativeInit<undefined> = (root) => {
       return;
     }
     const now = performance.now();
-    const fresh = now - lastWheel > 160;
+    const size = Math.abs(event.deltaY);
+    /* a new gesture: a pause, or a push clearly stronger than the fading
+       tail of the last one (a second flick while a trackpad still coasts) */
+    const fresh = now - lastWheel > 160 || size > lastDelta * 1.6 + 8;
     lastWheel = now;
+    lastDelta = size;
     if (fresh) consumed = false;
     if (busy) {
       event.preventDefault();
@@ -132,12 +147,19 @@ export const initStops: ImperativeInit<undefined> = (root) => {
     go(to);
   };
 
+  const onStep = (event: Event) => {
+    if (busy) return;
+    const to = targetFor((event as CustomEvent<number>).detail);
+    if (to != null) go(to);
+  };
+
   measure();
   const late = window.setTimeout(measure, 1500);
   window.addEventListener("resize", measure);
   window.addEventListener("load", measure);
   window.addEventListener("wheel", onWheel, { passive: false });
   window.addEventListener("keydown", onKey);
+  window.addEventListener(STOP_STEP_EVENT, onStep);
 
   return {
     cleanup() {
@@ -147,6 +169,7 @@ export const initStops: ImperativeInit<undefined> = (root) => {
       window.removeEventListener("load", measure);
       window.removeEventListener("wheel", onWheel);
       window.removeEventListener("keydown", onKey);
+      window.removeEventListener(STOP_STEP_EVENT, onStep);
     },
   };
 };
