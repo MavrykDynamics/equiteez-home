@@ -49,7 +49,10 @@ export const HowSection = memo(function HowSection() {
                 <p>
                   Investors worldwide buy the share you offer, any amount from
                   any wallet. The capital comes back to you, and they receive
-                  40% of the rent, paid monthly in <RTerm term="USDT" />.
+                  40% of the rent, paid monthly in{" "}
+                  <span className="whitespace-nowrap">
+                    <RTerm term="USDT" />.
+                  </span>
                 </p>
               </div>
             </div>

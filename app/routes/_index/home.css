@@ -1046,7 +1046,8 @@
 :where(.page-home) .oa .opin {
   position: sticky;
   top: 0;
-  height: 100vh;
+  /* the visible height, so tablet Safari's toolbars never hide the bottom */
+  height: 100svh;
   min-height: 680px;
   padding-top: 76px;
   display: grid;
@@ -1059,7 +1060,7 @@
 :where(.page-home) .oa .ogrid {
   display: grid;
   grid-template-columns: minmax(0, 440px) minmax(0, 1fr);
-  gap: clamp(24px, 5vw, 80px);
+  gap: 16px clamp(24px, 5vw, 80px);
   align-items: center;
 }
 :where(.page-home) .oa h2 {
@@ -1170,7 +1171,8 @@
 }
 :where(.page-home) .oscene {
   position: relative;
-  height: min(82vh, 720px);
+  /* leaves room in the pinned frame for the documents row under it */
+  height: min(calc(100svh - 230px), 720px);
   perspective: 2200px;
   perspective-origin: 50% 42%;
 }
@@ -1575,11 +1577,23 @@
 :where(.page-home) .odocs {
   padding-top: 8px;
 }
-/* sits just under the steps, not a half-screen below them (own.ts sets the tail) */
+/* The documents row and small print sit in the pinned frame, across both
+   columns under the steps and the diagram, and light up with the last step
+   (own.ts toggles .on), like the closing note. */
+:where(.page-home) .ogrid > .odocs {
+  grid-column: 1 / -1;
+  opacity: 0.32;
+  transition: opacity 0.5s;
+}
+:where(.page-home) .ogrid > .odocs.on {
+  opacity: 1;
+}
 @media (min-width: 761px) {
-  :where(.page-home) .own .odocs {
-    position: relative;
-    margin-top: calc(32px - var(--own-tail, 0px));
+  :where(.page-home) .ogrid > .odocs {
+    padding-top: 0;
+  }
+  :where(.page-home) .ogrid > .odocs .fine {
+    margin-top: 8px;
   }
 }
 :where(.page-home) .docs {
@@ -1632,7 +1646,8 @@
 :where(.page-home) .kc .pin {
   position: sticky;
   top: 0;
-  height: 100vh;
+  /* the visible height, so tablet Safari's toolbars never hide Back and Next */
+  height: 100svh;
   min-height: 700px;
   padding-top: 76px;
   overflow: hidden;
@@ -1983,9 +1998,14 @@
 }
 :where(.page-home) .kacts {
   display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
+  flex-wrap: nowrap;
+  gap: 8px;
   margin-top: 26px;
+}
+/* both actions on one line in the 380px answer column */
+:where(.page-home) .kacts .pill {
+  padding-inline: 20px;
+  white-space: nowrap;
 }
 :where(.page-home) .tiles [data-slot="segmented-control"] {
   display: grid;
@@ -2483,7 +2503,7 @@
 @media (min-width: 761px) {
   :where(.page-home) .oa .opin {
     align-items: start;
-    padding-top: calc(56px + clamp(28px, 7vh, 72px));
+    padding-top: calc(56px + clamp(8px, 2vh, 32px));
   }
   :where(.page-home) .q {
     justify-content: flex-start;
@@ -2997,11 +3017,61 @@
 }
 
 /* ---- reference lines 1356-1406 ---- */
-:where(.page-home) .knav,
 :where(.page-home) .odots,
 :where(.page-home) .xbar {
   display: none;
 }
+/* Back, Skip and Next under the questions at every size: phones tap through
+   them, wider screens glide between the scroll stops (CalcSection). */
+:where(.page-home) .kc .kskip {
+  display: none;
+}
+:where(.page-home) .knav {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 0 28px;
+  position: relative;
+  z-index: 5;
+}
+:where(.page-home) .knav #kNext {
+  margin-left: auto;
+  min-width: 96px;
+}
+:where(.page-home) .knav #kSkip {
+  border: 0;
+  background: none;
+  font:
+    500 14px var(--font-body),
+    sans-serif;
+  color: var(--mute);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  padding: 12px 8px;
+  cursor: pointer;
+}
+:where(.page-home) .knav #kBack[disabled],
+:where(.page-home) .kc:has(.q[data-q="0"].on) .knav #kBack {
+  opacity: 0.35;
+  pointer-events: none;
+}
+:where(.page-home) .knav #kSkip {
+  white-space: nowrap;
+}
+:where(.page-home) .knav #kSkip[hidden] {
+  display: none;
+}
+:where(.page-home) .kc.fin .knav #kNext,
+:where(.page-home) .kc.fin .knav #kSkip {
+  display: none;
+}
+/* wider screens: the answer stands on its own; scrolling up goes back */
+@media (min-width: 761px) {
+  :where(.page-home) .kc.fin .knav {
+    display: none;
+  }
+}
+
 @media (max-width: 760px) {
   :where(.page-home) .oa {
     height: auto;
@@ -3104,45 +3174,8 @@
     min-height: 600px;
     padding-top: 28px;
   }
-  :where(.page-home) .kc .kskip {
-    display: none;
-  }
   :where(.page-home) .knav {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    padding: 12px 0 86px;
-    position: relative;
-    z-index: 5;
-  }
-  :where(.page-home) .knav #kNext {
-    margin-left: auto;
-    min-width: 96px;
-  }
-  :where(.page-home) .knav #kSkip {
-    border: 0;
-    background: none;
-    font:
-      500 14px var(--font-body),
-      sans-serif;
-    color: var(--mute);
-    text-decoration: underline;
-    text-underline-offset: 4px;
-    padding: 12px 8px;
-    cursor: pointer;
-  }
-  :where(.page-home) .knav #kBack[disabled] {
-    opacity: 0.35;
-  }
-  :where(.page-home) .knav #kSkip {
-    white-space: nowrap;
-  }
-  :where(.page-home) .knav #kSkip[hidden] {
-    display: none;
-  }
-  :where(.page-home) .kc.fin .knav #kNext,
-  :where(.page-home) .kc.fin .knav #kSkip {
-    display: none;
+    padding-bottom: 86px;
   }
   :where(.page-home) .kc.fin .knav {
     padding: 14px 0 0;
@@ -3677,14 +3710,16 @@
     font-size: 14px;
     padding: 14px 16px;
   }
+  /* the documents row now sits in the pinned frame, so the frame gives up
+     its bottom padding and a little diagram height to stay one screen tall */
   :where(.page-home) .own {
-    padding-bottom: 12px;
+    padding-bottom: 0;
   }
   :where(.page-home) .opin {
     padding-top: 18px !important;
   }
   :where(.page-home) .oscene {
-    height: clamp(130px, 24svh, 230px) !important;
+    height: clamp(130px, 22svh, 230px) !important;
   }
   :where(.page-home) .ostack {
     width: min(150px, 38%) !important;
@@ -4159,12 +4194,15 @@
   :where(.page-home) .osteps li:not(.open) {
     display: none;
   }
-  /* the calculator questions: centred a little above the middle, larger,
-     with controls across the width */
+  :where(.page-home) .ogrid > .odocs {
+    margin-top: 16px;
+  }
+  /* the calculator questions: just under the section label (not floating
+     mid-screen under a gap), larger, with controls across the width */
   :where(.page-home) .q {
-    justify-content: center;
-    padding-top: 0;
-    padding-bottom: 12vh;
+    justify-content: flex-start;
+    padding-top: clamp(32px, 5vh, 72px);
+    padding-bottom: 0;
   }
   :where(.page-home) .q h3 {
     font-size: clamp(52px, 7vw, 80px);
@@ -4175,5 +4213,22 @@
   /* the closing sign-up form at a comfortable width */
   :where(.page-home) #early-access .signup {
     max-width: 560px;
+  }
+}
+
+/* Phones: the calculator question sits just under the section label
+   instead of in the middle of the screen with a gap above it. */
+@media (max-width: 760px) {
+  :where(.page-home) .q {
+    justify-content: flex-start;
+    padding-top: 20px;
+  }
+}
+/* The calculator frame keeps its own room for the header, so a link to it
+   lands with the frame flush at the top and Back and Next in view. */
+@media (min-width: 761px) {
+  :where(.page-home) #home-calc {
+    /* cancels the page's 84px link offset (index.css scroll-padding-top) */
+    scroll-margin-top: -84px;
   }
 }

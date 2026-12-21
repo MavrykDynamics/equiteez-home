@@ -58,7 +58,13 @@
   .plat,
   .proc,
   .ways {
-    padding: 18px 0 12px !important;
+    /* room under the pinned header so a heading never sits tight against it */
+    padding: 28px 0 12px !important;
+  }
+  /* "Why tokenize" is the fullest of these; it gives back the extra top room
+     at its bottom so it still fits one screen */
+  .why {
+    padding-bottom: 0 !important;
   }
   main h2 {
     font-size: 25px;
@@ -193,5 +199,11 @@
   }
   .tcta h2 {
     font-size: 40px;
+  }
+  /* three or more closing links stack at full width instead of wrapping
+     raggedly; a pair (Book a call, Email) stays side by side */
+  .tcta .acts:has(> :nth-child(3)) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
   }
 }

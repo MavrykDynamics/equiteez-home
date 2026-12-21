@@ -44,7 +44,9 @@ const FEATURES: readonly Feature[] = [
       <>
         <b>Get paid every month.</b> The asset earns its income and pays its
         costs. Your share of what is left goes straight to your wallet in{" "}
-        <RTerm term="USDT" />.
+        <span className="whitespace-nowrap">
+          <RTerm term="USDT" />.
+        </span>
         <span className="chips">
           <span>Every month</span>
           <span>Paid in USDT</span>
@@ -58,8 +60,10 @@ const FEATURES: readonly Feature[] = [
     body: (
       <>
         <b>Sell any hour, get paid in USDT.</b> List on the 24/7{" "}
-        <RTerm term="Orderbook">orderbook</RTerm>. When a buyer matches your
-        price, the cash lands in your wallet.
+        <span className="whitespace-nowrap">
+          <RTerm term="Orderbook">orderbook</RTerm>.
+        </span>{" "}
+        When a buyer matches your price, the cash lands in your wallet.
         <span className="chips">
           <span>Any hour, any day</span>
           <span>Paid in USDT</span>

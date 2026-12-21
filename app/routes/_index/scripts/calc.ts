@@ -1,7 +1,8 @@
 import type { ImperativeInit } from "~/hooks/useImperativeSection";
 import { pinProgress } from "~/lib/utils/scroll";
 
-import { money, type CalcPoint, type CalcResult } from "./calcMath";
+import { money, SCALES, type CalcPoint, type CalcResult } from "./calcMath";
+import { CALC_ASSETS } from "../home.data";
 import { REDUCED_MOTION_QUERY } from "~/lib/ui/hooks/useMediaQuery";
 import { GOLD, GREEN, INK } from "~/consts/colors";
 
@@ -26,6 +27,17 @@ type ChartGeometry = {
   x: (i: number) => number;
   y: (v: number) => number;
 };
+
+/* the running sentence's answers at their longest: the biggest amounts, the
+   longest period and income choice; every asset name is tried (see initCalc) */
+const LONGEST_ANSWERS = [
+  money(SCALES.s.max),
+  money(SCALES.m.max),
+  "10 years",
+  "",
+  "reinvesting",
+];
+const ASSET_NAMES = Object.values(CALC_ASSETS).map((asset) => asset.n);
 
 const clamp = (t: number) => (t < 0 ? 0 : t > 1 ? 1 : t);
 const smooth = (input: number) => {
@@ -139,7 +151,40 @@ export const initCalc: ImperativeInit<CalcScriptState> = (root, initial) => {
   let T = 0;
   let s0 = 1;
 
+  /* The sentence wraps to more or fewer lines as answers change (an asset
+     with a longer name, a bigger amount), and the questions under it would
+     move. It keeps the height of its longest version instead, measured on a
+     hidden copy carrying the longest answers. */
+  const holdSentence = () => {
+    const probe = said.cloneNode(true) as HTMLElement;
+    probe.removeAttribute("id");
+    probe.setAttribute("aria-hidden", "true");
+    probe.querySelectorAll("[id]").forEach((el) => el.removeAttribute("id"));
+    const answers = probe.querySelectorAll<HTMLElement>(".v");
+    answers.forEach((v, i) => {
+      if (LONGEST_ANSWERS[i]) v.textContent = LONGEST_ANSWERS[i];
+    });
+    Object.assign(probe.style, {
+      position: "absolute",
+      visibility: "hidden",
+      left: "0",
+      top: "0",
+      width: `${said.offsetWidth}px`,
+      minHeight: "0",
+      transform: "none",
+    });
+    said.insertAdjacentElement("afterend", probe);
+    let tallest = 0;
+    for (const name of ASSET_NAMES) {
+      if (answers[3]) answers[3].textContent = name;
+      tallest = Math.max(tallest, probe.offsetHeight);
+    }
+    said.style.minHeight = `${tallest}px`;
+    probe.remove();
+  };
+
   const measure = () => {
+    holdSentence();
     T = qsBox.clientHeight * 0.62;
     s0 = Math.max(0.5, 15 / parseFloat(getComputedStyle(said).fontSize));
   };

@@ -89,7 +89,10 @@ export const CustodySection = memo(function CustodySection() {
           <li>
             <b>Equiteez never holds your funds</b>
             <p>
-              Equiteez is <RTerm term="Non-custodial">non-custodial</RTerm>.
+              Equiteez is{" "}
+              <span className="whitespace-nowrap">
+                <RTerm term="Non-custodial">non-custodial</RTerm>.
+              </span>
               Your tokens and USDT are either in your own wallet or locked in an
               order you placed.
             </p>
@@ -106,7 +109,7 @@ export const CustodySection = memo(function CustodySection() {
             <p>
               A completed trade sends each side what it bought. A cancel sends
               your funds straight back to you. The contract was audited by
-              CertiK before launch.
+              CertiK before&nbsp;launch.
             </p>
           </li>
         </ul>

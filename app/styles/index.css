@@ -183,6 +183,21 @@ h2 {
 p {
   margin: 0;
 }
+/* No orphaned words (a house rule): a sentence never ends with a word or two
+   alone on its last line. Text blocks even out their lines like the headings
+   above; browsers do this for blocks of up to about six lines, and longer
+   ones fall back to "pretty", which at least keeps a last word company. */
+p,
+li,
+dd,
+dt,
+small,
+blockquote,
+figcaption,
+label {
+  text-wrap: pretty;
+  text-wrap: balance;
+}
 /* emphasis is semibold everywhere, not the browser's bold */
 b,
 strong {
@@ -1466,5 +1481,10 @@ input[type="number"] {
   }
   .tcta .signup {
     max-width: 560px;
+  }
+  /* four closing links (About): two even rows instead of three and one */
+  .tcta .acts:has(> :nth-child(4)) {
+    display: grid;
+    grid-template-columns: repeat(2, max-content);
   }
 }

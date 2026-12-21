@@ -11,13 +11,18 @@ export function pinProgress(el: HTMLElement, end = 1) {
 }
 
 /**
- * Moves the page at once to `fraction` (0 to 1) of a pinned section's scroll
- * length, the same measure the scroll stops use.
+ * Moves the page to `fraction` (0 to 1) of a pinned section's scroll length,
+ * the same measure the scroll stops use; at once unless `behavior` says
+ * "smooth".
  */
-export function scrollPinTo(el: HTMLElement, fraction: number) {
+export function scrollPinTo(
+  el: HTMLElement,
+  fraction: number,
+  behavior: ScrollBehavior = "instant"
+) {
   const top = el.getBoundingClientRect().top + window.scrollY;
   window.scrollTo({
     top: Math.round(top + (el.offsetHeight - window.innerHeight) * fraction),
-    behavior: "instant",
+    behavior,
   });
 }

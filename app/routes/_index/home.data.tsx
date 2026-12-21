@@ -287,8 +287,11 @@ const VERIFY_ANSWER = (
     <li>{VERIFY_ITEMS[0]}</li>
     <li>{VERIFY_ITEMS[1]}</li>
     <li>
-      Buying a new offering on the <RTerm term="Launchpad" />, where every buyer
-      pays one set price: one-time verification.
+      Buying a new offering on the{" "}
+      <span className="whitespace-nowrap">
+        <RTerm term="Launchpad" />,
+      </span>{" "}
+      where every buyer pays one set price: one-time verification.
     </li>
     <li>{VERIFY_ITEMS[3]}</li>
   </ul>

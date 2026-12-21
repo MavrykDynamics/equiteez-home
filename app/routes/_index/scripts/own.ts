@@ -51,6 +51,7 @@ export const initOwn: ImperativeInit<undefined> = (root) => {
   const list = q("#o_steps");
   const dia = q("#o_dia");
   const eq = q("#o_eq");
+  const docs = q("#o_docs");
   const hint = q("#o_hint");
   const dotsBox = q("#o_dots");
   const pT = q("#o_pT");
@@ -59,16 +60,13 @@ export const initOwn: ImperativeInit<undefined> = (root) => {
   const pA = q("#o_pA");
   const tags = [q("#o_tT"), q("#o_tC"), q("#o_tP"), q("#o_tA")];
   const scene = stack?.parentElement;
-  const box = q(".opin");
-  const grid = q(".ogrid");
   if (
     !pin ||
-    !box ||
-    !grid ||
     !stack ||
     !list ||
     !dia ||
     !eq ||
+    !docs ||
     !hint ||
     !dotsBox ||
     !pT ||
@@ -105,18 +103,6 @@ export const initOwn: ImperativeInit<undefined> = (root) => {
   let sw = 0;
   let u = 1;
   let wide = false;
-  let shownStep = -1;
-
-  /* the pinned box is one screen tall with its content centred; the space left
-     under the content would sit between the steps and the documents row, so
-     the row is pulled up by that much (CSS reads --own-tail) */
-  const fitTail = () => {
-    const tail = Math.max(
-      0,
-      box.getBoundingClientRect().bottom - grid.getBoundingClientRect().bottom
-    );
-    root.style.setProperty("--own-tail", `${Math.round(tail)}px`);
-  };
 
   const measure = () => {
     sh = scene.clientHeight;
@@ -262,11 +248,8 @@ export const initOwn: ImperativeInit<undefined> = (root) => {
       item.classList.toggle("on", (wide && p >= DONE) || i === step);
       item.classList.toggle("open", i === step);
     });
-    if (step !== shownStep) {
-      shownStep = step;
-      fitTail();
-    }
     eq.classList.toggle("on", p >= DONE);
+    docs.classList.toggle("on", p >= DONE);
     hint.style.opacity = p > 0.03 ? "0" : "1";
     const showTags = p < 0.54;
     const S = scene.getBoundingClientRect();
@@ -284,7 +267,6 @@ export const initOwn: ImperativeInit<undefined> = (root) => {
 
   const onResize = () => {
     measure();
-    fitTail();
     read();
   };
   const sized = new ResizeObserver(() => {

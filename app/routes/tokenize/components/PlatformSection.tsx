@@ -49,7 +49,10 @@ const CAPABILITIES: ReadonlyArray<
     <>
       Tokenize real-world assets with automated workflows, an{" "}
       <RTerm term="SPV" /> or cell for the asset, and a fixed-price sale to
-      verified buyers on the <RTerm term="Launchpad" />.
+      verified buyers on the{" "}
+      <span className="whitespace-nowrap">
+        <RTerm term="Launchpad" />.
+      </span>
     </>,
   ],
   [
@@ -74,7 +77,9 @@ const CAPABILITIES: ReadonlyArray<
     </>,
     <>
       Investors keep control of their assets in wallets secured by{" "}
-      <RTerm term="MPC">multi-party computation</RTerm>.
+      <span className="whitespace-nowrap">
+        <RTerm term="MPC">multi-party computation</RTerm>.
+      </span>
     </>,
   ],
   [

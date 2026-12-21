@@ -91,9 +91,12 @@ export const OwnSection = memo(function OwnSection() {
                           (<RTerm term="SPC" />
                           ),
                         </span>{" "}
-                        or an <RTerm term="SPV" />. It holds the title, custody
-                        account or shares, and it issues your token. It is
-                        separate from Equiteez.
+                        or an{" "}
+                        <span className="whitespace-nowrap">
+                          <RTerm term="SPV" />.
+                        </span>{" "}
+                        It holds the title, custody account or shares, and it
+                        issues your token. It is separate from Equiteez.
                       </span>
                     </span>
                   </div>
@@ -228,26 +231,28 @@ export const OwnSection = memo(function OwnSection() {
                 </span>
               </span>
             </div>
+            {/* the documents and the small print belong to the finished picture:
+                they sit in the pinned frame and light up with the last step */}
+            <div className="odocs" id="o_docs">
+              <div className="docs">
+                <b>Documents with every offering</b>
+                <span>Offering memorandum</span>
+                <span>Cell articles</span>
+                <span>Token terms</span>
+                <span>Valuation report</span>
+                <span>Custody evidence</span>
+              </div>
+              <p className="fine">
+                This is how most assets on Equiteez are set up. Details can
+                differ from asset to asset, and each asset&apos;s offering
+                documents state its exact legal terms.
+              </p>
+            </div>
           </div>
           <span className="ohint" id="o_hint">
             Scroll
           </span>
         </div>
-      </div>
-      <div className="w odocs">
-        <div className="docs">
-          <b>Documents with every offering</b>
-          <span>Offering memorandum</span>
-          <span>Cell articles</span>
-          <span>Token terms</span>
-          <span>Valuation report</span>
-          <span>Custody evidence</span>
-        </div>
-        <p className="fine">
-          This is how most assets on Equiteez are set up. Details can differ
-          from asset to asset, and each asset&apos;s offering documents state
-          its exact legal terms.
-        </p>
       </div>
     </section>
   );

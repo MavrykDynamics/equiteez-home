@@ -1,6 +1,7 @@
 import clsx from "clsx";
 import { useState } from "react";
 
+import { RSteadyText } from "~/lib/atoms/RSteadyText";
 import { RSlider } from "~/lib/organisms/RSlider";
 
 import {
@@ -12,6 +13,19 @@ import {
   tradeFromSlider,
 } from "../scripts/calculator";
 import { formatDollars } from "../scripts/format";
+
+/* The note under the tier bar runs from one line to three as the sliders and
+   the tapped tier change. Its longest versions (sampled across the sliders
+   and every tier) are laid out unseen in its place, so the strip and tiers
+   below never move. */
+const NOTE_VERSIONS = (() => {
+  const notes = new Set<string>();
+  for (const users of [1, 2, 9, 10, 20, 50, 99, 100])
+    for (const position of [0, 10, 25, 50, 75, 90, 100])
+      for (const picked of [null, 0, 1, 2, 3, 4])
+        notes.add(calculate(users, tradeFromSlider(position), picked).note);
+  return [...notes].sort((a, b) => b.length - a.length).slice(0, 4);
+})();
 
 const tradeValueText = (position: number) =>
   formatDollars(tradeFromSlider(position));
@@ -130,7 +144,11 @@ export function CalculatorSection() {
               <div className="bar">
                 <i id="tBar" style={{ width: `${result.barPercent}%` }} />
               </div>
-              <p id="tNote">{result.note}</p>
+              <p id="tNote">
+                <RSteadyText versions={NOTE_VERSIONS}>
+                  {result.note}
+                </RSteadyText>
+              </p>
             </div>
           </div>
         </div>

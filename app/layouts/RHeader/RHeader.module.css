@@ -335,4 +335,22 @@ dialog.menu.in::backdrop {
   .header .burger {
     margin-left: auto;
   }
+  /* Fill the gap above the floating capsule with the same frosted tint, so
+     the page scrolling underneath never shows as a strip above the header.
+     It fades out behind the capsule's lower half. */
+  .header.solid::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto;
+    height: 52px;
+    background: rgba(255, 255, 255, 0.82);
+    -webkit-backdrop-filter: blur(18px) saturate(180%);
+    backdrop-filter: blur(18px) saturate(180%);
+    -webkit-mask-image: linear-gradient(180deg, #000 55%, transparent);
+    mask-image: linear-gradient(180deg, #000 55%, transparent);
+    pointer-events: none;
+  }
+  .header.solid.dark::before {
+    background: rgba(12, 12, 12, 0.8);
+  }
 }

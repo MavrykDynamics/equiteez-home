@@ -1759,8 +1759,12 @@
     gap: 2px;
   }
   :where(.page-tokenize) .dout .o span {
-    font-size: 12px;
+    font-size: 13px;
     line-height: 1.25;
+    color: var(--text);
+  }
+  :where(.page-tokenize) .dout .o.main span {
+    color: rgba(255, 255, 255, 0.72);
   }
   :where(.page-tokenize) .dout .o b {
     font-size: 19px;
@@ -2196,4 +2200,23 @@
   :where(.page-tokenize) .faq .ask p {
     margin-bottom: 0;
   }
+}
+
+/* The slider and the note for a fully tokenized asset share one spot, so
+   switching assets never moves the results (DealSection). */
+:where(.page-tokenize) .sfix,
+:where(.page-tokenize) .legs {
+  display: grid;
+  align-items: center;
+}
+:where(.page-tokenize) .sfix > *,
+:where(.page-tokenize) .legs > * {
+  grid-area: 1 / 1;
+}
+:where(.page-tokenize) .sfix > .off,
+:where(.page-tokenize) .legs > .off {
+  visibility: hidden;
+}
+:where(.page-tokenize) .legs {
+  align-items: start;
 }

@@ -1,0 +1,14 @@
+/* Every version sits in the same grid cell: the cell takes the size of the
+   largest, and only the current one is seen. */
+.steady {
+  display: inline-grid;
+  vertical-align: top;
+}
+.steady > * {
+  grid-area: 1 / 1;
+}
+.ghost {
+  visibility: hidden;
+  pointer-events: none;
+  user-select: none;
+}

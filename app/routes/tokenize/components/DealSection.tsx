@@ -1,5 +1,8 @@
 import { memo, useRef, useState, type KeyboardEvent } from "react";
 
+import clsx from "clsx";
+
+import { RSteadyText } from "~/lib/atoms/RSteadyText";
 import { RTerm } from "~/lib/molecules/RTerm";
 import { RSlider } from "~/lib/organisms/RSlider";
 import { GOLD } from "~/consts/colors";
@@ -17,6 +20,66 @@ const COLS = 20;
 const ROWS = 8;
 const DOTS = Array.from({ length: COLS * ROWS }, (_, i) => i);
 
+/* Every result the builder can show (each asset at its lowest, default and
+   highest share), so changing text keeps the size of its longest version and
+   nothing below it moves when the asset or the share changes. */
+const RESULTS = DEALS.flatMap((d) =>
+  d.fixed === undefined
+    ? [d.min, d.def, d.max].map((pct) => d.calc(pct / 100))
+    : [d.calc(0)]
+);
+const tokenNote = (r: (typeof RESULTS)[number]) =>
+  (r.tokL ?? "tokens at $100 each") + ". " + r.note + ".";
+const VERSIONS = {
+  line: RESULTS.map((r) => r.line),
+  o2L: RESULTS.map((r) => r.o2L),
+  o3L: RESULTS.map((r) => r.o3L),
+  tokenNote: RESULTS.map(tokenNote),
+  incL: RESULTS.map((r) => r.incL),
+  name: DEALS.map((d) => d.name),
+  vL: DEALS.map((d) => d.vL),
+  tL: DEALS.map((d) => d.tL),
+  v: DEALS.map((d) => formatMoney(d.v)),
+  t: DEALS.map((d) => d.t),
+};
+
+/** The kept and offered shares under the token grid. A ghost copy is laid out
+ * unseen, only to hold the space of its longest version. */
+function Legend({
+  r,
+  ids,
+  ghost,
+}: {
+  r: (typeof RESULTS)[number];
+  ids?: boolean;
+  ghost?: boolean;
+}) {
+  return (
+    <div
+      aria-hidden={ghost || undefined}
+      className={clsx("leg", ghost && "off")}
+      data-steady-ghost={ghost ? "" : undefined}
+    >
+      <span hidden={r.keep === 0}>
+        <i className="lk" />
+        <b id={ids ? "legKeep" : undefined}>
+          {Math.round(r.keep * 100)}% {r.keepL.toLowerCase()}
+        </b>
+      </span>
+      <span>
+        <i className="lo" />
+        <b id={ids ? "legOffer" : undefined}>
+          {Math.round((1 - r.keep) * 100)}% {r.offL.toLowerCase()}
+        </b>
+      </span>
+    </div>
+  );
+}
+/* A fully tokenized asset has no slider; the slider box stays, unseen, with
+   the first slider example's values, so the note takes its place and the
+   results below stay put. */
+const SLIDER_SHAPE = DEALS.find((d) => d.fixed === undefined);
+
 /**
  * "Turn part of your asset into capital" (`#deal`): pick one of six example
  * assets, drag the share slider, read the result, then the three steps
@@ -30,6 +93,7 @@ export const DealSection = memo(function DealSection() {
     deal.fixed === undefined ? deal.def / 100 : 0
   );
   const r = deal.calc(share);
+  const slid = deal.fixed === undefined ? deal : SLIDER_SHAPE!;
   const offered = Math.round((1 - r.keep) * DOTS.length);
 
   const pick = (next: number) => {
@@ -93,42 +157,43 @@ export const DealSection = memo(function DealSection() {
         <div className="builder">
           <div className="say">
             <p className="line" id="dLine">
-              {r.line}
+              <RSteadyText versions={VERSIONS.line}>{r.line}</RSteadyText>
             </p>
-            <div className="share" hidden={!!deal.fixed} id="shareBox">
-              <div className="sh">
-                <span id="shareLab">
-                  {deal.fixed === undefined ? deal.lab : ""}
-                </span>
-                <b className="num" id="shareVal">
-                  {deal.fixed === undefined
-                    ? `${Math.round(share * 100)}%`
-                    : ""}
-                </b>
-              </div>
-              {deal.fixed === undefined ? (
+            <div className="sfix">
+              <div
+                aria-hidden={slid === deal ? undefined : true}
+                className={clsx("share", slid !== deal && "off")}
+                data-steady-ghost={slid === deal ? undefined : ""}
+                id="shareBox"
+              >
+                <div className="sh">
+                  <span id="shareLab">{slid.lab}</span>
+                  <b className="num" id="shareVal">
+                    {slid === deal ? Math.round(share * 100) : slid.def}%
+                  </b>
+                </div>
                 <RSlider
                   aria-label="Share to offer"
                   getAriaValueText={(value) => `${value}%`}
                   id="share"
-                  max={deal.max}
-                  min={deal.min}
+                  max={slid.max}
+                  min={slid.min}
                   onValueChange={(value) => setShare(value / 100)}
-                  value={Math.round(share * 100)}
+                  value={slid === deal ? Math.round(share * 100) : slid.def}
                 />
-              ) : null}
-              <div className="sl num">
-                <span id="shMin">
-                  {deal.fixed === undefined ? `${deal.min}%` : ""}
-                </span>
-                <span id="shMax">
-                  {deal.fixed === undefined ? `${deal.max}%` : ""}
-                </span>
+                <div className="sl num">
+                  <span id="shMin">{slid.min}%</span>
+                  <span id="shMax">{slid.max}%</span>
+                </div>
               </div>
+              <p
+                className={clsx("fixed", !deal.fixed && "off")}
+                data-steady-ghost={deal.fixed ? undefined : ""}
+                id="fixedNote"
+              >
+                {deal.fixed}
+              </p>
             </div>
-            <p className="fixed" hidden={!deal.fixed} id="fixedNote">
-              {deal.fixed}
-            </p>
           </div>
           <div className="flow">
             <div className="st s1">
@@ -143,18 +208,26 @@ export const DealSection = memo(function DealSection() {
                   width={PHOTO_WIDTH}
                 />
               </div>
-              <h3 id="dName">{deal.name}</h3>
+              <h3 id="dName">
+                <RSteadyText versions={VERSIONS.name}>{deal.name}</RSteadyText>
+              </h3>
               <dl>
                 <div>
-                  <dt id="dValL">{deal.vL}</dt>
+                  <dt id="dValL">
+                    <RSteadyText versions={VERSIONS.vL}>{deal.vL}</RSteadyText>
+                  </dt>
                   <dd className="num" id="dVal">
-                    {formatMoney(deal.v)}
+                    <RSteadyText versions={VERSIONS.v}>
+                      {formatMoney(deal.v)}
+                    </RSteadyText>
                   </dd>
                 </div>
                 <div>
-                  <dt id="dTermL">{deal.tL}</dt>
+                  <dt id="dTermL">
+                    <RSteadyText versions={VERSIONS.tL}>{deal.tL}</RSteadyText>
+                  </dt>
                   <dd className="num" id="dTerm">
-                    {deal.t}
+                    <RSteadyText versions={VERSIONS.t}>{deal.t}</RSteadyText>
                   </dd>
                 </div>
               </dl>
@@ -194,21 +267,17 @@ export const DealSection = memo(function DealSection() {
                 {formatCount(r.tok)}
               </p>
               <p className="small" id="dTokenNote">
-                {(r.tokL ?? "tokens at $100 each") + ". " + r.note + "."}
+                <RSteadyText versions={VERSIONS.tokenNote}>
+                  {tokenNote(r)}
+                </RSteadyText>
               </p>
-              <div className="leg">
-                <span hidden={r.keep === 0}>
-                  <i className="lk" />
-                  <b id="legKeep">
-                    {Math.round(r.keep * 100)}% {r.keepL.toLowerCase()}
-                  </b>
-                </span>
-                <span>
-                  <i className="lo" />
-                  <b id="legOffer">
-                    {Math.round((1 - r.keep) * 100)}% {r.offL.toLowerCase()}
-                  </b>
-                </span>
+              {/* the legend wraps differently per asset: every version is
+                  laid out unseen in the same spot (see VERSIONS) */}
+              <div className="legs">
+                <Legend ids r={r} />
+                {RESULTS.map((v, i) => (
+                  <Legend ghost key={i} r={v} />
+                ))}
               </div>
             </div>
             <div aria-hidden="true" className="arrow two">
@@ -227,13 +296,18 @@ export const DealSection = memo(function DealSection() {
                   <b className="num" id="dIncome">
                     {r.inc}
                   </b>
-                  <span id="dIncomeL">{r.incL}</span>
+                  <span id="dIncomeL">
+                    <RSteadyText versions={VERSIONS.incL}>{r.incL}</RSteadyText>
+                  </span>
                 </li>
                 <li>
                   <b>24/7 trading</b>
                   <span>
-                    On the <RTerm term="Orderbook">orderbook</RTerm>, after the
-                    sale closes
+                    On the{" "}
+                    <span className="whitespace-nowrap">
+                      <RTerm term="Orderbook">orderbook</RTerm>,
+                    </span>{" "}
+                    after the sale closes
                   </span>
                 </li>
               </ul>
@@ -247,13 +321,17 @@ export const DealSection = memo(function DealSection() {
               </b>
             </div>
             <div className="o">
-              <span id="o2L">{r.o2L}</span>
+              <span id="o2L">
+                <RSteadyText versions={VERSIONS.o2L}>{r.o2L}</RSteadyText>
+              </span>
               <b className="num" id="o2">
                 {r.o2}
               </b>
             </div>
             <div className="o">
-              <span id="o3L">{r.o3L}</span>
+              <span id="o3L">
+                <RSteadyText versions={VERSIONS.o3L}>{r.o3L}</RSteadyText>
+              </span>
               <b className="num" id="o3">
                 {r.o3}
               </b>

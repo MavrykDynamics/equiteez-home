@@ -21,8 +21,10 @@ export function AboutHero() {
           <>
             Equiteez is a tokenization platform for yield-bearing real-world
             assets. Verified investors buy new offerings on the{" "}
-            <RTerm term="Launchpad" />, and anyone can trade them on the 24/7
-            secondary market.
+            <span className="whitespace-nowrap">
+              <RTerm term="Launchpad" />,
+            </span>{" "}
+            and anyone can trade them on the 24/7 secondary market.
           </>
         }
         tag="About"

@@ -51,6 +51,7 @@ import {
   type Scale,
 } from "../scripts/calcMath";
 import { initStops } from "../scripts/stops";
+import { pinProgress, scrollPinTo } from "~/lib/utils/scroll";
 
 /** Scroll stops of the pinned section; phones tap through the same stops. */
 const STOPS = [0, 0.2128, 0.4255, 0.6383, 0.89];
@@ -471,6 +472,23 @@ export const CalcSection = memo(function CalcSection() {
   );
 
   const lastStep = STOPS.length - 1;
+  /* Phones tap through the questions. Wider screens scroll through them, and
+     Back and Next glide the page to the previous or next question, so moving
+     on does not rely on knowing to scroll. */
+  const step = (dir: 1 | -1) => {
+    if (isPhone) {
+      setPhoneStep((s) => Math.max(0, Math.min(lastStep, s + dir)));
+      return;
+    }
+    const el = ref.current;
+    if (!el) return;
+    const p = pinProgress(el);
+    const to =
+      dir > 0
+        ? (STOPS.find((stop) => stop > p + 0.02) ?? STOPS[lastStep])
+        : ([...STOPS].reverse().find((stop) => stop < p - 0.02) ?? 0);
+    scrollPinTo(el, to, prefersReducedMotion() ? "instant" : "smooth");
+  };
 
   return (
     <>
@@ -759,9 +777,9 @@ export const CalcSection = memo(function CalcSection() {
             <div className="knav" id="knav">
               <button
                 className="pill out"
-                disabled={phoneStep === 0}
+                disabled={isPhone && phoneStep === 0}
                 id="kBack"
-                onClick={() => setPhoneStep((step) => Math.max(0, step - 1))}
+                onClick={() => step(-1)}
                 type="button"
               >
                 Back
@@ -769,7 +787,11 @@ export const CalcSection = memo(function CalcSection() {
               <button
                 hidden={phoneStep >= 3}
                 id="kSkip"
-                onClick={() => setPhoneStep(lastStep)}
+                onClick={() =>
+                  isPhone
+                    ? setPhoneStep(lastStep)
+                    : ref.current && scrollPinTo(ref.current, 1)
+                }
                 type="button"
               >
                 Skip to the result
@@ -777,9 +799,7 @@ export const CalcSection = memo(function CalcSection() {
               <button
                 className="pill"
                 id="kNext"
-                onClick={() =>
-                  setPhoneStep((step) => Math.min(lastStep, step + 1))
-                }
+                onClick={() => step(1)}
                 type="button"
               >
                 {phoneStep === 3 ? "See the result" : "Next"}

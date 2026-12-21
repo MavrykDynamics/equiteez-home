@@ -76,7 +76,7 @@ export const tierDetails = (tier: Tier) =>
     `${formatCents(PT * tier.multiplier)} per $1 of fees`,
     tier.cap === Infinity
       ? "No cap"
-      : `Up to ${formatDollars(tier.cap)} per user`,
+      : `Up to ${formatDollars(tier.cap)} per\u00a0user`,
   ] as const;
 
 export type CalculatorResult = {
