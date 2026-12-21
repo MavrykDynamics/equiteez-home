@@ -49,9 +49,9 @@ const CAPABILITIES: ReadonlyArray<
     <>
       Tokenize real-world assets with automated workflows, an{" "}
       <RTerm term="SPV" /> or cell for the asset, and a fixed-price sale to
-      verified buyers on the{" "}
+      verified buyers{" "}
       <span className="whitespace-nowrap">
-        <RTerm term="Launchpad" />.
+        on the <RTerm term="Launchpad" />.
       </span>
     </>,
   ],

@@ -543,7 +543,7 @@ export const CalcSection = memo(function CalcSection() {
                 )}{" "}
                 a month
               </span>{" "}
-              <span className="ph">
+              <span className="ph whitespace-nowrap">
                 for{" "}
                 {edit(
                   <>
@@ -562,39 +562,44 @@ export const CalcSection = memo(function CalcSection() {
                 )}
               </span>{" "}
               <span className="ph">
-                in{" "}
-                {edit(
-                  <>
-                    <span className="lab">Asset</span>
-                    <span className="tiles">
-                      <RTabSwitcher
-                        activeTabId={input.a}
-                        ariaLabel="Asset type"
-                        id="cAsset3"
-                        onChange={setAsset}
-                        tabs={ASSET_TABS}
-                      />
-                    </span>
-                    {growthSwitch("cGrow3")}
-                  </>,
-                  asset.n
-                )}
-                ,{" "}
-                {edit(
-                  <RSwitch
-                    checked={input.reinvest}
-                    id="cRe3"
-                    labelClassName="sw"
-                    onCheckedChange={(reinvest) => update({ reinvest })}
-                  >
-                    <span>
-                      Reinvest my income
-                      <small>Buy more tokens each time income arrives</small>
-                    </span>
-                  </RSwitch>,
-                  input.reinvest ? "reinvesting" : "keeping"
-                )}{" "}
-                the income.
+                <span className="whitespace-nowrap">
+                  in{" "}
+                  {edit(
+                    <>
+                      <span className="lab">Asset</span>
+                      <span className="tiles">
+                        <RTabSwitcher
+                          activeTabId={input.a}
+                          ariaLabel="Asset type"
+                          id="cAsset3"
+                          onChange={setAsset}
+                          tabs={ASSET_TABS}
+                        />
+                      </span>
+                      {growthSwitch("cGrow3")}
+                    </>,
+                    asset.n
+                  )}
+                  ,
+                </span>{" "}
+                {/* kept whole, so "income." never sits alone on the last line */}
+                <span className="whitespace-nowrap">
+                  {edit(
+                    <RSwitch
+                      checked={input.reinvest}
+                      id="cRe3"
+                      labelClassName="sw"
+                      onCheckedChange={(reinvest) => update({ reinvest })}
+                    >
+                      <span>
+                        Reinvest my income
+                        <small>Buy more tokens each time income arrives</small>
+                      </span>
+                    </RSwitch>,
+                    input.reinvest ? "reinvesting" : "keeping"
+                  )}{" "}
+                  the income.
+                </span>
               </span>
             </div>
             <div className="qs">

@@ -5,13 +5,11 @@ import { RTerm } from "~/lib/molecules/RTerm";
 
 import { IMG } from "../home.data";
 import { initOwn } from "../scripts/own";
+import { OWN_STOPS } from "../scripts/stops";
 
 const SECTION_STYLE = {
   "--ph": `url(${IMG}/how-building.webp)`,
 } as CSSProperties;
-
-/** Scroll stops of the pinned section (fractions of its scroll length). */
-const STOPS = [0, 0.24, 0.5, 0.84];
 
 const STEPS = [
   "Your token",
@@ -49,7 +47,7 @@ export const OwnSection = memo(function OwnSection() {
       style={SECTION_STYLE}
     >
       <div className="oa" id="o_a">
-        {STOPS.map((stop) => (
+        {OWN_STOPS.map((stop) => (
           <i
             className="stop"
             key={stop}
@@ -96,7 +94,8 @@ export const OwnSection = memo(function OwnSection() {
                           <RTerm term="SPV" />.
                         </span>{" "}
                         It holds the title, custody account or shares, and it
-                        issues your token. It is separate from Equiteez.
+                        issues your token. It is
+                        separate&nbsp;from&nbsp;Equiteez.
                       </span>
                     </span>
                   </div>

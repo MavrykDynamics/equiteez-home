@@ -219,7 +219,7 @@ export const BackedSection = memo(function BackedSection() {
               <p>
                 The cell stays ring-fenced at all times. An administrator, named
                 in each offering&apos;s documents, can keep paying income, or
-                sell the asset and pay holders.
+                sell the asset and&nbsp;pay&nbsp;holders.
               </p>
             </div>
           </div>

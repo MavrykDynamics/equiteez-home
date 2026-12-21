@@ -98,7 +98,7 @@ export const DEALS: readonly Deal[] = [
             Offer <em>{pct(s)}%</em> of a $25M building. Investors receive{" "}
             {pct(s)}% of the rent, about{" "}
             <span className="g">{formatMoney(1.5e6 * s)} a year</span>, and you
-            keep the rest and stay in control.
+            keep the rest and stay&nbsp;in&nbsp;control.
           </>
         ),
         inc: formatMoney(1.5e6 * s) + " a year",
@@ -106,7 +106,7 @@ export const DEALS: readonly Deal[] = [
         o2: pct(1 - s) + "%",
         o2L: "You keep",
         o3: "6% a year",
-        o3L: "Rent to investors, monthly",
+        o3L: "Rent to investors,\u00a0monthly",
         keep: 1 - s,
         keepL: "You keep",
         offL: "You offer",

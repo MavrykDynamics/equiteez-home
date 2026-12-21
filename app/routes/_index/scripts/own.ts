@@ -103,6 +103,11 @@ export const initOwn: ImperativeInit<undefined> = (root) => {
   let sw = 0;
   let u = 1;
   let wide = false;
+  /** How far the stack steps back when fanned out and when fully opened
+   *  (1 = full size), and how far it moves down to stay centred. */
+  let fanned = 1;
+  let opened = 1;
+  let drop = 0;
 
   const measure = () => {
     sh = scene.clientHeight;
@@ -110,18 +115,25 @@ export const initOwn: ImperativeInit<undefined> = (root) => {
     /* card size is set in CSS; u converts diagram units to this card's scale */
     u = stack.clientWidth / 320;
     wide = window.innerWidth >= 900;
+    /* phones: the drawing area is short, so the opening stack steps back to
+       stay between the header and the heading */
+    const room = phone.matches ? sh / stack.clientWidth : Infinity;
+    fanned = Math.min(1, room * 0.62);
+    opened = Math.min(1, room * 0.52);
+    drop = phone.matches ? sh * 0.1 : 0;
   };
 
   const kick = () => {
     if (visible && !frame) frame = requestAnimationFrame(draw);
   };
 
-  /* the timeline ends at 92% of the scroll; the rest holds the diagram on screen before the page moves on */
+  /* the last step lands at the very end of the scroll, then the page moves on */
   const read = () => {
     if (phoneTarget != null) {
       target = phoneTarget;
     } else {
-      target = pinProgress(pin, 0.92);
+      // the drawing's own scale runs a little past the end of the pin
+      target = pinProgress(pin, 1.095);
     }
     kick();
   };
@@ -224,7 +236,7 @@ export const initOwn: ImperativeInit<undefined> = (root) => {
     const flat = ease((p - 0.56) / 0.18);
     const live = 1 - flat;
     const d = m / u;
-    stack.style.transform = `translate(-50%,-50%) translateY(${-0.125 * sh * flat}px) rotateX(${pose(p, [61, 61, 40, 0]) - cy * 3 * live}deg) rotateZ(${pose(p, [-38, -33, -20, 0]) + cx * 4 * live}deg) scale(${pose(p, [1, 0.95, 0.92, 1])})`;
+    stack.style.transform = `translate(-50%,-50%) translateY(${pose(p, [0, drop, drop * 0.4, 0]) - 0.125 * sh * flat}px) rotateX(${pose(p, [61, 61, 40, 0]) - cy * 3 * live}deg) rotateZ(${pose(p, [-38, -33, -20, 0]) + cx * 4 * live}deg) scale(${pose(p, [1, 0.95 * fanned, 0.92 * opened, 1])}) scaleZ(${pose(p, [1, fanned, opened, 1])})`;
     pT.style.transform = `translate3d(${pose(p, [0, 12 * u, 56 * u, -90 * m])}px,${pose(p, [0, -16 * u, -76 * u, -250 * m])}px,${pose(p, [15, 300, 350, 0]) * u}px) rotateZ(${pose(p, [0, 5, 8, 0])}deg) rotateX(${pose(p, [0, -3, -1, 0])}deg) scale(${pose(p, [1, 1, 1, 0.5 * d])})`;
     pC.style.transform = `translate3d(${pose(p, [0, 6 * u, 34 * u, 0])}px,${pose(p, [0, -8 * u, -50 * u, 60 * m])}px,${pose(p, [10, 196, 236, 0]) * u}px) rotateZ(${pose(p, [0, 2.5, 4, 0])}deg) scale(${pose(p, [1, 1, 1, 1.3 * d])},${pose(p, [1, 1, 1, 1.38 * d])})`;
     pC.style.opacity = String(ease((p - 0.06) / 0.15));

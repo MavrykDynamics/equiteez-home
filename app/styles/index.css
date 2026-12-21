@@ -532,6 +532,18 @@ section {
   gap: 10px;
   margin-top: 22px;
 }
+/* four closing links (About): two even rows, none left alone on a third;
+   one even column where the text column is too narrow for two */
+.tcta .acts:has(> :nth-child(4)) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+@media (min-width: 1240px),
+  (min-width: 761px) and (max-width: 1180px) and (orientation: portrait) {
+  .tcta .acts:has(> :nth-child(4)) {
+    grid-template-columns: repeat(2, max-content);
+  }
+}
 .tcta .pill.out {
   color: #fff;
 }
@@ -1481,10 +1493,5 @@ input[type="number"] {
   }
   .tcta .signup {
     max-width: 560px;
-  }
-  /* four closing links (About): two even rows instead of three and one */
-  .tcta .acts:has(> :nth-child(4)) {
-    display: grid;
-    grid-template-columns: repeat(2, max-content);
   }
 }

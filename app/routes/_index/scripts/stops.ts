@@ -1,8 +1,9 @@
 import type { ImperativeInit } from "~/hooks/useImperativeSection";
 import { REDUCED_MOTION_QUERY } from "~/lib/ui/hooks/useMediaQuery";
 
-/** Stops of "A real asset behind every token", one per step. */
-export const OWN_STOPS = [0, 0.27, 0.5, 0.84] as const;
+/** Stops of "A real asset behind every token", one per step. The last sits at
+ *  the very end of the pinned scroll, so the next scroll moves straight on. */
+export const OWN_STOPS = [0, 0.3214, 0.5952, 1] as const;
 
 /** Stops of the calculator: its four questions, then the answer, evenly
  *  spaced. The answer sits at the very end of the pinned scroll, so the next

@@ -94,7 +94,7 @@ export const KeySection = memo(function KeySection() {
           </span>
           <span className="lb" style={{ left: "81%", top: "90%" }}>
             <b>Dynamic&apos;s share</b>
-            <small>In a secure enclave</small>
+            <small>In a secure&nbsp;enclave</small>
           </span>
           <span className="lb gh" style={{ left: "50%", top: "9%" }}>
             <b>The whole key</b>

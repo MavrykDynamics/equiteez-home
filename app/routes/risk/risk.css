@@ -163,6 +163,12 @@
   :where(.page-risk) .rindex {
     display: none;
   }
+  /* above the jump bar's white backdrop, which reaches up over this note
+     until the bar sticks */
+  :where(.page-risk) .rdraft {
+    position: relative;
+    z-index: 21;
+  }
   :where(.page-risk) .rjump {
     --rjump-top: 84px;
     display: block;

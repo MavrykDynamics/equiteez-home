@@ -218,6 +218,14 @@
     display: none;
   }
 }
+
+/* short texts outside paragraphs: no word alone on the last line */
+:where(.page-security) .held,
+:where(.page-security) .ar,
+:where(.page-security) .dproof > code {
+  text-wrap: balance;
+}
+
 :where(.page-security) .held {
   justify-self: end;
   width: min(400px, 100%);
@@ -1164,6 +1172,12 @@
     margin-top: 16px;
     flex-wrap: nowrap;
     gap: 8px;
+  }
+  /* the pair shares one line with room at both ends of each label */
+  :where(.page-security) .shero .acts .pill {
+    flex: 1 1 auto;
+    padding: 0 6px;
+    font-size: 14px;
   }
   :where(.page-security) .held {
     width: 100%;

@@ -6,8 +6,9 @@ import { useConsent } from "~/providers/ConsentProvider/ConsentProvider";
 
 /**
  * The cookie banner (`.cookies`, styles in app/styles/index.css), in the
- * CEO's wording: "Essential only" and "Accept all" with equal weight, plus
- * the privacy policy. Rendered on the server while no choice exists; closing
+ * CEO's wording: "Accept all" as the main button and "Essential only" as the
+ * outlined secondary one, same size and one click each, plus the privacy
+ * policy. Rendered on the server while no choice exists; closing
  * the page or scrolling is not consent. Reopened from the footer's "Cookie
  * settings", which moves focus into it and back again after the choice.
  */
@@ -46,7 +47,7 @@ export function RCookieBanner() {
       </p>
       <div className="acts">
         <button
-          className="pill"
+          className="pill out"
           onClick={() => choose("essential")}
           type="button"
         >

@@ -16,7 +16,7 @@ export function AboutBuiltBy() {
       <div className="w in">
         <div>
           <span className="tag">Who runs Equiteez</span>
-          <h2 id={headingId}>Built by Mavryk Dynamics</h2>
+          <h2 id={headingId}>Built by Mavryk&nbsp;Dynamics</h2>
         </div>
         <div>
           <p className="lede">

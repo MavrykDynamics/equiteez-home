@@ -909,6 +909,7 @@
   flex: 0 1 auto;
   max-width: 15em;
   text-align: right;
+  text-wrap: balance;
   font-size: 14px;
   line-height: 1.45;
   color: rgba(255, 255, 255, 0.6);
@@ -1040,7 +1041,8 @@
 }
 /* ---- reference lines 401-474 ---- */
 :where(.page-home) .oa {
-  height: 640vh;
+  /* ends where the last step does: no empty scroll before the calculator */
+  height: 554vh;
   position: relative;
 }
 :where(.page-home) .oa .opin {
@@ -1693,7 +1695,7 @@
 }
 :where(.page-home) .said {
   margin-top: 24px;
-  max-width: 22em;
+  max-width: 25em;
   font-size: clamp(24px, 2.9vw, 40px);
   line-height: 1.25;
   letter-spacing: -0.025em;
@@ -3441,9 +3443,11 @@
     display: block;
     font-size: 14px;
     line-height: 1.45;
+    text-wrap: balance;
   }
   :where(.page-home) .docs b {
-    margin-right: 10px;
+    display: block;
+    margin-right: 0;
   }
   :where(.page-home) .docs span {
     display: inline-flex;
@@ -4201,6 +4205,18 @@
   :where(.page-home) .ogrid > .odocs {
     margin-top: 16px;
   }
+  /* the label on its own line, so all five documents share the next one */
+  :where(.page-home) .docs b {
+    flex-basis: 100%;
+    margin-right: 0;
+  }
+  :where(.page-home) .docs {
+    gap: 8px clamp(4px, 0.8vw, 8px);
+  }
+  :where(.page-home) .docs span {
+    padding-inline: clamp(8px, 1.2vw, 14px);
+    font-size: clamp(13px, 1.5vw, 15px);
+  }
   /* the calculator questions: just under the section label (not floating
      mid-screen under a gap), larger, with controls across the width */
   :where(.page-home) .q {
@@ -4217,6 +4233,16 @@
   /* the closing sign-up form at a comfortable width */
   :where(.page-home) #early-access .signup {
     max-width: 560px;
+  }
+}
+
+/* the narrowest phones: the five documents still fit two lines */
+@media (max-width: 380px) {
+  :where(.page-home) .docs span {
+    gap: 4px;
+    margin-right: 6px;
+    font-size: 11.5px;
+    letter-spacing: -0.01em;
   }
 }
 

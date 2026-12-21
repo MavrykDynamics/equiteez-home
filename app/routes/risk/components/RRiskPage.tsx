@@ -55,10 +55,19 @@ function RiskIndex() {
         }
         const first = items.find((item) => visible.has(item.id));
         if (first) setActiveId(first.id);
+        // back above the first risk: no risk is being read
+        else if (
+          items[0].getBoundingClientRect().top >
+          window.innerHeight * 0.4
+        )
+          setActiveId(undefined);
       },
       { rootMargin: "-20% 0px -60% 0px" }
     );
     items.forEach((item) => observer.observe(item));
+    // the heading area too, so a jump straight back to the top is noticed
+    const hero = document.querySelector(".page-risk .page-hero");
+    if (hero) observer.observe(hero);
     return () => observer.disconnect();
   }, []);
 

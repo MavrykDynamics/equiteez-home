@@ -6,7 +6,7 @@ const CHAPTERS = [
   ["#custody", "Your assets stay under your control"],
   ["#key", "Your key is never in one place"],
   ["#code", "The code is proven and audited"],
-  ["#backed", "Every asset is ring-fenced"],
+  ["#backed", "Every asset is\u00a0ring-fenced"],
   ["#onchain", "Everything is verifiable onchain"],
 ] as const;
 

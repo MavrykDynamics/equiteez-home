@@ -69,7 +69,7 @@ export const RISKS: readonly Risk[] = [
   },
   {
     id: "rules",
-    text: "Laws on tokenized assets differ by country and can change, which may limit where tokens can be offered, held or sold. Equiteez is not available in the United States or other restricted countries. Tax is your own responsibility.",
+    text: "Laws on tokenized assets differ by country and can change, which may limit where tokens can be offered, held or sold. Equiteez is not available in the United States or other restricted countries. Tax is your\u00a0own\u00a0responsibility.",
     title: "Rules and taxes can change",
   },
   {

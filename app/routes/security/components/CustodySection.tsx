@@ -92,7 +92,7 @@ export const CustodySection = memo(function CustodySection() {
               Equiteez is{" "}
               <span className="whitespace-nowrap">
                 <RTerm term="Non-custodial">non-custodial</RTerm>.
-              </span>
+              </span>{" "}
               Your tokens and USDT are either in your own wallet or locked in an
               order you placed.
             </p>

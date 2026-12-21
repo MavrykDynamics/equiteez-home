@@ -464,7 +464,14 @@
   margin: 0;
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 12px;
+  gap: 0 12px;
+}
+/* labels share one row and values the next, so the values line up even when
+   one label takes two lines */
+:where(.page-tokenize) .st dl > div {
+  display: grid;
+  grid-row: span 2;
+  grid-template-rows: subgrid;
 }
 :where(.page-tokenize) .st dt {
   font-size: 14px;
@@ -635,6 +642,14 @@
 :where(.page-tokenize) .why {
   padding: 120px 0 40px;
 }
+
+/* short texts outside paragraphs: no word alone on the last line */
+:where(.page-tokenize) .cr,
+:where(.page-tokenize) .gr .lb,
+:where(.page-tokenize) #o3L {
+  text-wrap: balance;
+}
+
 :where(.page-tokenize) .cmp {
   margin-top: 44px;
   border-top: 1px solid var(--ink);

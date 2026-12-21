@@ -73,7 +73,7 @@ export function tradeFromSlider(position: number) {
 export const tierDetails = (tier: Tier) =>
   [
     `Unlocks at ${tier.unlocks.toLowerCase()}`,
-    `${formatCents(PT * tier.multiplier)} per $1 of fees`,
+    `${formatCents(PT * tier.multiplier)} per\u00a0$1\u00a0of\u00a0fees`,
     tier.cap === Infinity
       ? "No cap"
       : `Up to ${formatDollars(tier.cap)} per\u00a0user`,
