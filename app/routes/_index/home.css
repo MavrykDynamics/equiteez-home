@@ -1128,10 +1128,12 @@
   line-height: 1.5;
   color: var(--mute);
 }
-:where(.page-home) .osteps li.open .d {
+:where(.page-home) .osteps li.open .d,
+:where(.page-home) .osteps li.done .d {
   grid-template-rows: 1fr;
 }
-:where(.page-home) .osteps li.open .d > span {
+:where(.page-home) .osteps li.open .d > span,
+:where(.page-home) .osteps li.done .d > span {
   padding-top: 6px;
 }
 @media (min-width: 901px) and (max-height: 820px) {
@@ -4230,5 +4232,47 @@
   :where(.page-home) #home-calc {
     /* cancels the page's 84px link offset (index.css scroll-padding-top) */
     scroll-margin-top: -84px;
+  }
+}
+/* Desktop: steps already passed stay open (own.ts .done), so the finished
+   picture shows all four in full with the documents row under them. A wider
+   step column and tighter steps keep that on one screen. */
+@media (min-width: 901px) and (orientation: landscape), (min-width: 1181px) {
+  :where(.page-home) .oa .ogrid {
+    grid-template-columns: minmax(0, 540px) minmax(0, 1fr);
+  }
+  :where(.page-home) .osteps {
+    margin-top: 22px;
+  }
+  :where(.page-home) .osteps li {
+    padding: 10px 0;
+  }
+  :where(.page-home) .osteps b {
+    font-size: 19px;
+  }
+  :where(.page-home) .osteps em {
+    font-size: 13px;
+  }
+  :where(.page-home) .osteps .d > span {
+    font-size: 14px;
+    line-height: 1.4;
+  }
+  :where(.page-home) .osteps li.open .d > span,
+  :where(.page-home) .osteps li.done .d > span {
+    padding-top: 3px;
+  }
+}
+/* short desktop screens: the heading on one line and tighter steps, so the
+   four open steps and the documents row still fit on one screen */
+@media (min-width: 901px) and (max-height: 820px) and (orientation: landscape) {
+  :where(.page-home) #own-h {
+    font-size: clamp(30px, 2.9vw, 38px);
+    text-wrap: nowrap;
+  }
+  :where(.page-home) .osteps {
+    margin-top: 14px;
+  }
+  :where(.page-home) .osteps li {
+    padding: 7px 0;
   }
 }

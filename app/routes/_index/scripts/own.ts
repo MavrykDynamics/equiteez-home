@@ -245,8 +245,14 @@ export const initOwn: ImperativeInit<undefined> = (root) => {
               ? 2
               : 3;
     items.forEach((item, i) => {
-      item.classList.toggle("on", (wide && p >= DONE) || i === step);
+      // wide screens keep every step already passed open, so the finished
+      // picture shows all four in full; upright tablets show one at a time
+      item.classList.toggle(
+        "on",
+        (wide && (p >= DONE || i < step)) || i === step
+      );
       item.classList.toggle("open", i === step);
+      item.classList.toggle("done", i < step);
     });
     eq.classList.toggle("on", p >= DONE);
     docs.classList.toggle("on", p >= DONE);

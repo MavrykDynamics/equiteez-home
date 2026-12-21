@@ -2220,3 +2220,34 @@
 :where(.page-tokenize) .legs {
   align-items: start;
 }
+/* One asset into tokens, tablets and desktop: the three stages build up in a
+   column instead of replacing each other, so the last stage shows all three.
+   Stages still ahead keep their place but stay hidden until reached. */
+@media (min-width: 761px) {
+  :where(.page-tokenize) .spt {
+    display: flex;
+    flex-direction: column;
+    gap: clamp(18px, 3svh, 32px);
+    min-height: 0;
+  }
+  :where(.page-tokenize) .stx {
+    position: static;
+  }
+  :where(.page-tokenize) .stx.up {
+    opacity: 1;
+    transform: none;
+    pointer-events: auto;
+  }
+  :where(.page-tokenize) .stx .fig {
+    font-size: clamp(40px, 4vw, 60px);
+  }
+  :where(.page-tokenize) .stx h2 {
+    margin-top: 8px;
+    font-size: clamp(26px, 2.4vw, 34px);
+  }
+  :where(.page-tokenize) .stx p:not(.fig) {
+    margin-top: 8px;
+    font-size: 16px;
+    line-height: 1.5;
+  }
+}

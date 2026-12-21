@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { CustomLink } from "~/a11y/CustomLink";
 import { EQUITEEZ_PRIVACY_URL, EQUITEEZ_TERMS_URL } from "~/consts/links";
@@ -10,11 +10,37 @@ import { RISKS } from "./risks";
 const anchorId = (id: string) => `risk-${id}`;
 
 /**
- * The list of risks as links: sticky beside the text on desktop, a plain
- * anchor list above it on phones. Marks the risk being read.
+ * The list of risks as links, marking the risk being read. Desktop: sticky
+ * beside the text. Phones and small tablets: a slim bar that sticks under the
+ * header ("03 of 15 · title") and opens the same list as a jump menu, so the
+ * risks themselves start right away and stay fully visible.
  */
 function RiskIndex() {
   const [activeId, setActiveId] = useState<string>();
+  const jumpRef = useRef<HTMLDetailsElement>(null);
+  const activeIndex = RISKS.findIndex((risk) => anchorId(risk.id) === activeId);
+  const active = activeIndex < 0 ? undefined : RISKS[activeIndex];
+
+  // the jump menu closes on Escape and on a tap outside it
+  useEffect(() => {
+    const close = (event: Event) => {
+      const jump = jumpRef.current;
+      if (!jump?.open) return;
+      if (event instanceof KeyboardEvent) {
+        if (event.key !== "Escape") return;
+        jump.open = false;
+        jump.querySelector("summary")?.focus();
+        return;
+      }
+      if (!jump.contains(event.target as Node)) jump.open = false;
+    };
+    document.addEventListener("keydown", close);
+    document.addEventListener("pointerdown", close);
+    return () => {
+      document.removeEventListener("keydown", close);
+      document.removeEventListener("pointerdown", close);
+    };
+  }, []);
 
   useEffect(() => {
     const items = RISKS.map((risk) =>
@@ -36,24 +62,49 @@ function RiskIndex() {
     return () => observer.disconnect();
   }, []);
 
+  const list = (
+    <ol>
+      {RISKS.map((risk) => {
+        const id = anchorId(risk.id);
+        return (
+          <li key={risk.id}>
+            <a
+              aria-current={activeId === id ? "location" : undefined}
+              href={`#${id}`}
+            >
+              {risk.title}
+            </a>
+          </li>
+        );
+      })}
+    </ol>
+  );
+
   return (
-    <nav aria-label="Risks" className="rindex">
-      <ol>
-        {RISKS.map((risk) => {
-          const id = anchorId(risk.id);
-          return (
-            <li key={risk.id}>
-              <a
-                aria-current={activeId === id ? "location" : undefined}
-                href={`#${id}`}
-              >
-                {risk.title}
-              </a>
-            </li>
-          );
-        })}
-      </ol>
-    </nav>
+    <>
+      <nav aria-label="Risks" className="rindex">
+        {list}
+      </nav>
+      <details className="rjump" ref={jumpRef}>
+        <summary>
+          <span className="rn">
+            {active
+              ? `${String(activeIndex + 1).padStart(2, "0")} of ${RISKS.length}`
+              : `${RISKS.length} risks`}
+          </span>
+          <span className="rt">{active ? active.title : "Jump to a risk"}</span>
+        </summary>
+        {/* eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-noninteractive-element-interactions -- closes the menu after a link is followed; the links themselves are the keyboard path */}
+        <nav
+          aria-label="Jump to a risk"
+          onClick={() => {
+            if (jumpRef.current) jumpRef.current.open = false;
+          }}
+        >
+          {list}
+        </nav>
+      </details>
+    </>
   );
 }
 
