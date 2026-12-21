@@ -12,7 +12,11 @@ export const WalletSection = memo(function WalletSection() {
     <section aria-labelledby="c7-h" className="sec ch easy" id="easy">
       <div className="w">
         <div className="shead split">
-          <h2 id="c7-h">Your wallet. As easy as an account.</h2>
+          {/* each sentence stays together: the break falls at the full stop */}
+          <h2 id="c7-h">
+            <span className="inline-block">Your wallet.</span>{" "}
+            <span className="inline-block">As easy as an account.</span>
+          </h2>
           <div>
             <p className="lede">
               Sign in with your email and you are done. You get your own

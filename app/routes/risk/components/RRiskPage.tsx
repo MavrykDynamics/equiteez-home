@@ -18,6 +18,8 @@ const anchorId = (id: string) => `risk-${id}`;
 function RiskIndex() {
   const [activeId, setActiveId] = useState<string>();
   const jumpRef = useRef<HTMLDetailsElement>(null);
+  // a risk picked from the list stays marked until the reader scrolls on
+  const pickedRef = useRef(false);
   const activeIndex = RISKS.findIndex((risk) => anchorId(risk.id) === activeId);
   const active = activeIndex < 0 ? undefined : RISKS[activeIndex];
 
@@ -42,33 +44,41 @@ function RiskIndex() {
     };
   }, []);
 
+  // Which risk is being read: the last one whose top has passed a line a fifth
+  // of the way down the screen. The last risks can't scroll up that far, so
+  // over the final screen of the page the line slides down to meet them.
   useEffect(() => {
     const items = RISKS.map((risk) =>
       document.getElementById(anchorId(risk.id))
     ).filter((item): item is HTMLElement => !!item);
-    const visible = new Set<string>();
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (entry.isIntersecting) visible.add(entry.target.id);
-          else visible.delete(entry.target.id);
-        }
-        const first = items.find((item) => visible.has(item.id));
-        if (first) setActiveId(first.id);
-        // back above the first risk: no risk is being read
-        else if (
-          items[0].getBoundingClientRect().top >
-          window.innerHeight * 0.4
-        )
-          setActiveId(undefined);
-      },
-      { rootMargin: "-20% 0px -60% 0px" }
+    const update = () => {
+      if (pickedRef.current) return;
+      const height = window.innerHeight;
+      const left =
+        document.documentElement.scrollHeight - height - window.scrollY;
+      const base = height * 0.2;
+      const tops = items.map((item) => item.getBoundingClientRect().top);
+      const lastAtEnd = tops[tops.length - 1] - left + 1;
+      const slide = Math.min(1, Math.max(0, 1 - left / height));
+      const line = base + Math.max(0, lastAtEnd - base) * slide;
+      const index = tops.filter((top) => top <= line).length - 1;
+      setActiveId(items[index]?.id);
+    };
+    const release = () => {
+      pickedRef.current = false;
+    };
+    const releaseOn = ["wheel", "touchmove", "keydown", "pointerdown"];
+    update();
+    window.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("resize", update);
+    releaseOn.forEach((type) =>
+      window.addEventListener(type, release, { passive: true })
     );
-    items.forEach((item) => observer.observe(item));
-    // the heading area too, so a jump straight back to the top is noticed
-    const hero = document.querySelector(".page-risk .page-hero");
-    if (hero) observer.observe(hero);
-    return () => observer.disconnect();
+    return () => {
+      window.removeEventListener("scroll", update);
+      window.removeEventListener("resize", update);
+      releaseOn.forEach((type) => window.removeEventListener(type, release));
+    };
   }, []);
 
   const list = (
@@ -80,6 +90,10 @@ function RiskIndex() {
             <a
               aria-current={activeId === id ? "location" : undefined}
               href={`#${id}`}
+              onClick={() => {
+                pickedRef.current = true;
+                setActiveId(id);
+              }}
             >
               {risk.title}
             </a>

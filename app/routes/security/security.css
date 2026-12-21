@@ -383,6 +383,11 @@
   font-size: 14px;
   color: var(--mute);
 }
+/* the site-wide text balancing would undo the labels' nowrap */
+:where(.page-security) .dkey .lb small,
+:where(.page-security) .ddep .lb.dwl small {
+  text-wrap: nowrap;
+}
 :where(.page-security) .lb.gh b {
   color: #8b9094;
 }
@@ -1124,6 +1129,7 @@
 :where(.page-security) .ddep {
   margin-top: 0;
   height: clamp(300px, 27vw, 360px);
+  container-type: inline-size;
 }
 :where(.page-security) .ddep .lb.dvr b,
 :where(.page-security) .ddep .lb.dwl b {
@@ -1389,6 +1395,7 @@
   :where(.page-security) .pgrid2 {
     display: flex;
     flex-direction: column;
+    align-items: stretch;
     gap: 0;
   }
   :where(.page-security) .pgrid2 > div:first-child {
@@ -1714,6 +1721,29 @@
 /* ---------- upright tablets (761px to 1180px, portrait) ----------
    Same query as the shared block in app/styles/index.css. Phones (760px and
    below) and desktops and landscape tablets keep their own rules. */
+/* deposit drawing, by its own width: in a small wallet box the second line
+   breaks evenly, and under 520px the labels follow the boxes that
+   deposits.ts shifts left */
+@container (max-width: 660px) {
+  :where(.page-security) .ddep .lb.dwl {
+    width: min-content;
+  }
+  :where(.page-security) .ddep .lb.dwl b {
+    line-height: 1.15;
+  }
+  :where(.page-security) .ddep .lb.dwl small {
+    line-height: 1.25;
+    text-wrap: balance;
+  }
+}
+@container (max-width: 519.9px) {
+  :where(.page-security) .ddep .lb.dvr {
+    left: 50% !important;
+  }
+  :where(.page-security) .ddep .lb.dwl {
+    left: 84.5% !important;
+  }
+}
 @media (min-width: 761px) and (max-width: 1180px) and (orientation: portrait) {
   /* hero: "where everything is held" spans the width, its three holders
      side by side instead of a narrow card in half the screen */

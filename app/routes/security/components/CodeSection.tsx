@@ -52,7 +52,7 @@ const AUDITS: readonly Audit[] = [
   },
   {
     auditor: "CertiK",
-    contract: "RWA token and verification",
+    contract: "RWA token and\u00a0verification",
     report: CERTIK,
     what: "Its issuer manages supply, can freeze tokens for fraud or sanctions, and can recover them for lost or stolen wallets and inheritance.",
   },

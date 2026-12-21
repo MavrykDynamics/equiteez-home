@@ -24,8 +24,12 @@ export const DepositsSection = memo(function DepositsSection() {
     >
       <div className="w depgrid">
         <div>
+          {/* each sentence stays together: the break falls at the full stop */}
           <h2 id="c6-h">
-            Fund from any chain. It lands as USDT, or it returns.
+            <span className="inline-block">Fund from any chain.</span>{" "}
+            <span className="inline-block">
+              It lands as USDT, or it returns.
+            </span>
           </h2>
           <p className="lede">
             Send USDT, USDC, SOL and more from any major chain. It lands as
@@ -55,7 +59,7 @@ export const DepositsSection = memo(function DepositsSection() {
           </span>
           <span className="lb dwl" style={{ left: "86%", top: "42%" }}>
             <b>Your wallet</b>
-            <small>Arrives as USDT</small>
+            <small>Arrives as&nbsp;USDT</small>
           </span>
           <span className="lb" style={{ left: "52%", top: "90%" }}>
             <small>

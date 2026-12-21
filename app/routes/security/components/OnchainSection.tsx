@@ -38,8 +38,12 @@ export const OnchainSection = memo(function OnchainSection() {
     >
       <div className="w pvgrid">
         <div>
+          {/* each sentence stays together: the break falls at the full stop */}
           <h2 id="priv-h">
-            Privacy protected. Every transaction verifiable onchain.
+            <span className="inline-block">Privacy protected.</span>{" "}
+            <span className="inline-block">
+              Every transaction verifiable onchain.
+            </span>
           </h2>
           <p className="lede">
             Every trade, dividend and token in circulation is recorded on Mavryk

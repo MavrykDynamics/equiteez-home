@@ -41,8 +41,10 @@ const geo = (w: number, h: number): Geometry => {
   const vh = h * 0.24;
   const dw = clamp(w * (nw ? 0.25 : 0.22), 84, 160);
   const sx = w * 0.15;
-  const vx = w * 0.52;
-  const dx = w * 0.86;
+  // phones: shifted left so the wallet box has the same margin as the coins
+  // (its labels follow in security.css, .ddep .lb.dvr and .dwl)
+  const vx = w * (nw ? 0.5 : 0.52);
+  const dx = w * (nw ? 0.845 : 0.86);
   const ym = h * 0.42;
   return {
     sw,
