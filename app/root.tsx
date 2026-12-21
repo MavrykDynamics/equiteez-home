@@ -1,6 +1,7 @@
 import {
   isRouteErrorResponse,
   Links,
+  type Location,
   Meta,
   Outlet,
   Scripts,
@@ -148,12 +149,18 @@ export function Layout({ children }: { children: React.ReactNode }) {
             <RMailFallback />
           </ConsentProvider>
         </div>
-        <ScrollRestoration nonce={nonce} />
+        <ScrollRestoration getKey={scrollKey} nonce={nonce} />
         <Scripts nonce={nonce} />
       </body>
     </html>
   );
 }
+
+// Same-page links (`#id`) leave no key of their own, so Remix filed them all
+// under "default" and, from the second one on, put the page back where the last
+// one started. A key it has never seen makes it scroll to the `#id` instead.
+const scrollKey = ({ hash, key }: Location) =>
+  key === "default" && hash ? Math.random().toString(32).slice(2) : key;
 
 // Scroll on navigation is left to Remix's <ScrollRestoration />: new pages
 // start at the top, back/forward restores the position, and `/#id` links

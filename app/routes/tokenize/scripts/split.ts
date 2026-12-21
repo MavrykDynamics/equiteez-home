@@ -51,6 +51,7 @@ export const initSplit: ImperativeInit<undefined> = (root) => {
 
   let W = 0;
   let H = 0;
+  let d = 1;
   let g = 0;
   let ox = 0;
   let oy = 0;
@@ -63,12 +64,11 @@ export const initSplit: ImperativeInit<undefined> = (root) => {
   let photo: HTMLImageElement | null = null;
 
   const size = () => {
-    const d = Math.min(window.devicePixelRatio || 1, 2);
+    d = Math.min(window.devicePixelRatio || 1, 2);
     W = cv.clientWidth;
     H = cv.clientHeight;
     cv.width = W * d;
     cv.height = H * d;
-    ctx.setTransform(d, 0, 0, d, 0, 0);
     g = Math.min(W / C, H / R);
     ox = (W - g * C) / 2;
     oy = (H - g * R) / 2;
@@ -78,6 +78,8 @@ export const initSplit: ImperativeInit<undefined> = (root) => {
     const a = sm(p / 0.3);
     const b = sm((p - 0.36) / 0.22);
     const c = sm((p - 0.68) / 0.24);
+    // set on every frame: a browser can reset a canvas behind our back
+    ctx.setTransform(d, 0, 0, d, 0, 0);
     ctx.clearRect(0, 0, W, H);
     // Stage 1: one solid block. Square cells touch, so it reads as one mass.
     const rad = g * (0.5 - 0.18 * a);

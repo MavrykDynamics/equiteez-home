@@ -203,6 +203,7 @@ export function stage(
   const x = cv.getContext("2d");
   let w = 0;
   let h = 0;
+  let d = 1;
   let vis = false;
   let raf = 0;
   let t = reduced ? still : 0;
@@ -210,6 +211,8 @@ export function stage(
 
   const paint = () => {
     if (x && w > 0 && h > 0) {
+      // set on every frame: a browser can reset a canvas behind our back
+      x.setTransform(d, 0, 0, d, 0, 0);
       x.clearRect(0, 0, w, h);
       draw(x, w, h, t);
     }
@@ -222,12 +225,11 @@ export function stage(
   };
   const fit = () => {
     const r = cv.getBoundingClientRect();
-    const d = Math.min(window.devicePixelRatio || 1, 2);
+    d = Math.min(window.devicePixelRatio || 1, 2);
     w = r.width;
     h = r.height;
     cv.width = Math.round(w * d);
     cv.height = Math.round(h * d);
-    x?.setTransform(d, 0, 0, d, 0, 0);
     paint();
   };
 

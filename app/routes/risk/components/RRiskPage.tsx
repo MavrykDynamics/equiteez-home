@@ -67,14 +67,23 @@ function RiskIndex() {
     const release = () => {
       pickedRef.current = false;
     };
+    // a shared link, or Back and Forward: mark the risk in the address
+    const followAddress = () => {
+      const id = window.location.hash.slice(1);
+      pickedRef.current = items.some((item) => item.id === id);
+      if (pickedRef.current) setActiveId(id);
+      else update();
+    };
     const releaseOn = ["wheel", "touchmove", "keydown", "pointerdown"];
-    update();
+    followAddress();
+    window.addEventListener("popstate", followAddress);
     window.addEventListener("scroll", update, { passive: true });
     window.addEventListener("resize", update);
     releaseOn.forEach((type) =>
       window.addEventListener(type, release, { passive: true })
     );
     return () => {
+      window.removeEventListener("popstate", followAddress);
       window.removeEventListener("scroll", update);
       window.removeEventListener("resize", update);
       releaseOn.forEach((type) => window.removeEventListener(type, release));
