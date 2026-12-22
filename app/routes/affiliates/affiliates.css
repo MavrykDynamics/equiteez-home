@@ -348,12 +348,18 @@
   --cell-pt: 14px;
   --cell-gap: 14px;
 }
+/* figures sit on one line even when a label wraps onto two */
+:where(.page-affiliates) .trio > div {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
 :where(.page-affiliates) .trio dt {
   font-size: 14px;
   color: rgba(255, 255, 255, 0.55);
 }
 :where(.page-affiliates) .trio dd {
-  margin: 4px 0 0;
+  margin: auto 0 0;
   font-size: 22px;
   font-weight: 500;
   letter-spacing: -0.02em;

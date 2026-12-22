@@ -169,7 +169,7 @@ export const OwnSection = memo(function OwnSection() {
                   <span className="osh" />
                   <u>Example Building &middot; token</u>
                   <b>
-                    1 BLDG<small>A share of net income</small>
+                    1 BLDG<small>A share of net&nbsp;income</small>
                   </b>
                   <i className="oan r" />
                 </div>

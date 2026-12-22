@@ -218,7 +218,7 @@ export const PlatformSection = memo(function PlatformSection() {
                   <p className="crumb">Assets / Office Building</p>
                   <div className="ttl">
                     <h4>
-                      Token holders <em>NLOF</em>
+                      Token&nbsp;holders&nbsp;<em>NLOF</em>
                     </h4>
                     <span className="btn">Pay dividend</span>
                   </div>

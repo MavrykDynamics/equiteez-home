@@ -79,7 +79,7 @@ export const InvestorsSection = memo(function InvestorsSection() {
                   You never need to hold MVRK or any other token for network
                   costs. The network fee is already built into the all-in price
                   you see before you confirm, so there is nothing extra to buy
-                  or top up before a trade.
+                  or top up before a&nbsp;trade.
                 </p>
               </div>
               <div className="note">

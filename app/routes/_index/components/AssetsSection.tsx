@@ -7,6 +7,7 @@ import { RTabSwitcher } from "~/lib/organisms/RTabSwitcher/RTabSwitcher";
 import { useModalDialog } from "~/lib/ui/hooks/useModalDialog";
 import { GOLD, GREEN } from "~/consts/colors";
 import { Arrow } from "~/lib/atoms/RIcons";
+import { keepLastWordsTogether } from "~/lib/utils/text";
 
 import {
   ASSETS,
@@ -262,7 +263,7 @@ const AssetCards = memo(function AssetCards() {
             />
           </div>
           <div className="body">
-            <h3>{asset.n}</h3>
+            <h3>{keepLastWordsTogether(asset.n)}</h3>
             <span className="yld">
               {asset.big}
               <small>{asset.bs}</small>

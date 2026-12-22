@@ -6,6 +6,8 @@
 }
 .steady > * {
   grid-area: 1 / 1;
+  /* a version that must break splits evenly, never one word left alone */
+  text-wrap: balance;
 }
 .ghost {
   visibility: hidden;

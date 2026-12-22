@@ -783,6 +783,10 @@
     0 0/6.25% 20%;
   mask: radial-gradient(circle closest-side, #000 70%, transparent 74%) 0 0/6.25%
     20%;
+  /* exactly 16 x 5: Safari rounds the tile down, which showed a sliver of a
+     17th dot at the right edge */
+  -webkit-mask-repeat: round;
+  mask-repeat: round;
 }
 :where(.page-home) .tdots .ghost {
   background: var(--gold);
@@ -4302,5 +4306,16 @@
   }
   :where(.page-home) .osteps li {
     padding: 7px 0;
+  }
+}
+
+/* A small tablet (iPad mini, upright) uses the phone layout: the calculator
+   questions read at a tablet size, with controls across the width. */
+@media (min-width: 600px) and (max-width: 760px) and (orientation: portrait) {
+  :where(.page-home) .kc .q h3 {
+    font-size: clamp(40px, 7vw, 52px);
+  }
+  :where(.page-home) .q .ctl {
+    max-width: none;
   }
 }

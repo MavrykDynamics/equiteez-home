@@ -23,7 +23,7 @@ export function AboutClosing() {
     <RMarketingCtaSection
       actions={ACTIONS}
       description="See how assets are kept safe, bring an asset of your own, or talk to our team."
-      heading="More about Equiteez"
+      heading={"More about\u00a0Equiteez"}
       id="more"
     />
   );

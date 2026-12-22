@@ -45,7 +45,7 @@ const PILLARS: readonly Pillar[] = [
     text: (
       <>
         Your share of net income, paid in <RTerm term="USDT" /> on
-        income-producing assets.
+        income-producing&nbsp;assets.
       </>
     ),
     title: "Earn",

@@ -1,6 +1,7 @@
 import { useId } from "react";
 
 import { CustomLink } from "~/a11y/CustomLink";
+import { keepLastWordsTogether } from "~/lib/utils/text";
 
 type Member = {
   /** File stem in public/images/v3: `<photo>-96.webp` and `-192.webp`. */
@@ -86,7 +87,7 @@ export function AboutTeam() {
               />
               <div>
                 <h3>{member.name}</h3>
-                <p>{member.role}</p>
+                <p>{keepLastWordsTogether(member.role)}</p>
               </div>
               {member.linkedIn ? (
                 <CustomLink
