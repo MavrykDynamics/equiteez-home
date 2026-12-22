@@ -5,13 +5,12 @@
  * the fields are valid, the hidden trap field is empty, and the visitor
  * passed Cloudflare's bot check (Turnstile). Then the lead goes to the
  * "Website Leads" board on Monday, the team and the visitor get an email,
- * and leads that need a person get a Monday alert and, for calls, a task in
- * the Notion to-do list.
+ * and leads that need a person get a Monday alert.
  *
  * A lead is never lost: if Monday fails, the team email is the copy, and
  * the visitor is told to try again only if that email fails too.
  *
- * Every key and internal id (board, people, Notion list) is a Cloudflare
+ * Every key and internal id (board, people) is a Cloudflare
  * secret; nothing here or in wrangler.toml names them.
  */
 
@@ -25,9 +24,7 @@ import {
   ENQUIRY_KINDS,
   isSameSite,
   MAX_BODY_BYTES,
-  NEEDS_CALL_TASK,
   NEEDS_FOLLOW_UP,
-  nextWorkingDayInDubai,
   readCappedText,
   type Enquiry,
 } from "./enquiry";
@@ -46,8 +43,6 @@ export type EnquiryEnv = {
   MONDAY_BOARD_LEADS?: string;
   /** Monday person id who gets the bell for leads that need a person. */
   MONDAY_NOTIFY_USER?: string;
-  NOTION_API_KEY?: string;
-  NOTION_TODO_SOURCE?: string;
   TURNSTILE_SECRET?: string;
 };
 
@@ -137,44 +132,9 @@ async function sendMail(
   if (!response.ok) throw new Error(`Resend ${response.status}`);
 }
 
-async function addCallTask(
-  env: EnquiryEnv,
-  title: string,
-  lines: readonly string[]
-) {
-  const paragraph = (text: string) => ({
-    paragraph: { rich_text: [{ text: { content: text.slice(0, 1800) } }] },
-    type: "paragraph",
-  });
-  const response = await fetch("https://api.notion.com/v1/pages", {
-    body: JSON.stringify({
-      children: lines.map(paragraph),
-      parent: {
-        data_source_id: env.NOTION_TODO_SOURCE,
-        type: "data_source_id",
-      },
-      properties: {
-        "Due Date": { date: { start: nextWorkingDayInDubai() } },
-        Name: { title: [{ text: { content: title.slice(0, 200) } }] },
-        Priority: { select: { name: "High 🔥" } },
-        Status: { select: { name: "To Do" } },
-      },
-    }),
-    headers: {
-      Authorization: `Bearer ${env.NOTION_API_KEY}`,
-      "Content-Type": "application/json",
-      // The version that can add to a list by its data source id.
-      "Notion-Version": "2025-09-03",
-    },
-    method: "POST",
-    signal: AbortSignal.timeout(TIMEOUT_MS),
-  });
-  if (!response.ok) throw new Error(`Notion ${response.status}`);
-}
-
 /* ---------- the flow ---------- */
 
-/** The lead's details as labelled lines, for the team email and the task. */
+/** The lead's details as labelled lines, for the team email. */
 function detailRows(
   lead: Enquiry,
   country: string | undefined,
@@ -335,24 +295,5 @@ export async function sendEnquiry({
       ).catch((error) => logFailure("monday alert", error))
     );
   }
-  if (
-    NEEDS_CALL_TASK.includes(lead.kind) &&
-    env.NOTION_API_KEY &&
-    env.NOTION_TODO_SOURCE
-  ) {
-    const detail = [lead.assetType, lead.amount].filter(Boolean).join(", ");
-    const title = `${lead.kind === "investor" ? "Call investor" : "Call asset owner"}: ${who}${detail ? ` (${detail})` : ""}`;
-    const lines = rows
-      .filter(([key, value]) => value && key !== "Type")
-      .map(([key, value]) => `${key}: ${value}`);
-    if (isRepeat) lines.push("They had already asked before.");
-    if (!saved) lines.push("Not on Monday: saving it there failed.");
-    waitUntil(
-      addCallTask(env, title, lines).catch((error) =>
-        logFailure("notion task", error)
-      )
-    );
-  }
-
   return isRepeat ? reply("already", 200) : reply("saved", 200);
 }

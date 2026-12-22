@@ -7,7 +7,6 @@ import {
   isSameSite,
   isValidEmail,
   MAX_BODY_BYTES,
-  nextWorkingDayInDubai,
   readCappedText,
 } from "../app/lib/apis/enquiries/enquiry.ts";
 import {
@@ -131,21 +130,6 @@ describe("readCappedText", () => {
       method: "POST",
     });
     assert.equal(await readCappedText(request, MAX_BODY_BYTES), null);
-  });
-});
-
-describe("nextWorkingDayInDubai", () => {
-  it("skips the weekend", () => {
-    // Friday 2026-12-18, 10:00 in Dubai: next working day is Monday.
-    assert.equal(
-      nextWorkingDayInDubai(new Date("2026-12-18T06:00:00Z")),
-      "2026-12-21"
-    );
-    // Monday 2026-12-21 late at night UTC is already Tuesday in Dubai.
-    assert.equal(
-      nextWorkingDayInDubai(new Date("2026-12-21T21:00:00Z")),
-      "2026-12-23"
-    );
   });
 });
 

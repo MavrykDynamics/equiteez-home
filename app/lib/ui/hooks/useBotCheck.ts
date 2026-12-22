@@ -6,8 +6,11 @@ import { useCallback, useEffect, useRef, useState } from "react";
  *
  * Nothing loads until the visitor starts on the form (its onFocus), so
  * pages stay light and nobody is checked who never fills a form in. The
- * check is invisible unless Cloudflare wants the visitor to click a box; it
- * then shows in the slot. With no site key (local dev) `getToken` returns
+ * check then starts at once (it takes a few seconds), so its answer is
+ * usually ready by the time the visitor presses send. It is invisible
+ * unless Cloudflare wants the visitor to click a box; it then shows in the
+ * slot. Cloudflare sometimes never answers at all, so a check that stays
+ * silent is restarted. With no site key (local dev) `getToken` returns
  * undefined and the server skips the check.
  *
  *   const bot = useBotCheck();
@@ -32,6 +35,10 @@ const SCRIPT_URL =
   "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
 /** Long enough for a visitor to answer a challenge if one is shown. */
 const TOKEN_WAIT_MS = 90_000;
+/** A check silent this long (no box shown) is reset and started again. */
+const SILENT_RETRY_MS = 15_000;
+/** Starts allowed before giving up on a silent check (the first included). */
+const SILENT_TRIES = 3;
 
 let scriptLoad: Promise<Turnstile> | null = null;
 
@@ -61,15 +68,49 @@ export function useBotCheck() {
   const slotRef = useRef<HTMLDivElement>(null);
   const widgetRef = useRef<string | null>(null);
   const waiterRef = useRef<((token: string | undefined) => void) | null>(null);
+  /** An answer that came before the visitor pressed send. Works once. */
+  const tokenRef = useRef<string | null>(null);
+  /** When the check last started or heard from the visitor (silence clock). */
+  const quietSinceRef = useRef(0);
   /** True while Cloudflare shows its box and waits for the visitor's click. */
   const [isAsking, setIsAsking] = useState(false);
+  const askingRef = useRef(false);
 
   const settle = useCallback((token: string | undefined) => {
     waiterRef.current?.(token);
     waiterRef.current = null;
   }, []);
 
-  /** Loads the script and places the (hidden) widget. Safe to call often. */
+  const setAsking = useCallback((value: boolean) => {
+    const slot = slotRef.current;
+    askingRef.current = value;
+    quietSinceRef.current = Date.now();
+    setIsAsking(value);
+    if (!slot) return;
+    // The slot gets its spacing only while the box shows (CSS: [data-asking]).
+    if (value) slot.dataset.asking = "";
+    else delete slot.dataset.asking;
+  }, []);
+
+  /** Starts a check, or starts it over (Cloudflare ignores a second start). */
+  const start = useCallback(
+    (widget: string, isRestart: boolean) => {
+      const turnstile = window.turnstile;
+      if (!turnstile) return;
+      tokenRef.current = null;
+      if (isRestart) {
+        turnstile.reset(widget);
+        // A reset takes the box away without Cloudflare saying so.
+        if (askingRef.current) setAsking(false);
+      }
+      if (!slotRef.current?.isConnected) return;
+      quietSinceRef.current = Date.now();
+      turnstile.execute(widget);
+    },
+    [setAsking]
+  );
+
+  /** Loads the script, places the (hidden) widget and starts the check. */
   const prepare = useCallback(async () => {
     const slot = slotRef.current;
     if (!siteKey || !slot || widgetRef.current) return;
@@ -77,23 +118,26 @@ export function useBotCheck() {
     if (widgetRef.current || !slot.isConnected) return;
     widgetRef.current = turnstile.render(slot, {
       appearance: "interaction-only",
-      // The slot gets its spacing only while the box shows (CSS: [data-asking]).
-      "after-interactive-callback": () => {
-        delete slot.dataset.asking;
-        setIsAsking(false);
+      "after-interactive-callback": () => setAsking(false),
+      "before-interactive-callback": () => setAsking(true),
+      callback: (token: string) => {
+        if (waiterRef.current) settle(token);
+        else tokenRef.current = token;
       },
-      "before-interactive-callback": () => {
-        slot.dataset.asking = "";
-        setIsAsking(true);
+      "error-callback": () => {
+        tokenRef.current = null;
+        settle(undefined);
       },
-      callback: (token: string) => settle(token),
-      "error-callback": () => settle(undefined),
       execution: "execute",
-      "expired-callback": () => settle(undefined),
+      // Cloudflare renews an expired answer by itself; until then there is none.
+      "expired-callback": () => {
+        tokenRef.current = null;
+      },
       sitekey: siteKey,
       "timeout-callback": () => settle(undefined),
     });
-  }, [settle, siteKey]);
+    start(widgetRef.current, false);
+  }, [setAsking, settle, siteKey, start]);
 
   /** A fresh token for one submit, or undefined (no key, or the check failed). */
   const getToken = useCallback(async (): Promise<string | undefined> => {
@@ -105,25 +149,46 @@ export function useBotCheck() {
     }
     const widget = widgetRef.current;
     if (!widget || !window.turnstile) return undefined;
+    const ready = tokenRef.current;
+    if (ready) {
+      tokenRef.current = null;
+      return ready;
+    }
     settle(undefined);
-    const token = new Promise<string | undefined>((resolve) => {
-      waiterRef.current = resolve;
-      setTimeout(() => resolve(undefined), TOKEN_WAIT_MS);
+    const askedAt = Date.now();
+    let starts = 1;
+    return new Promise<string | undefined>((resolve) => {
+      const finish = (token: string | undefined) => {
+        window.clearInterval(timer);
+        if (waiterRef.current === finish) waiterRef.current = null;
+        resolve(token);
+      };
+      const timer = window.setInterval(() => {
+        if (widgetRef.current !== widget) return finish(undefined);
+        if (askingRef.current) {
+          if (Date.now() - askedAt >= TOKEN_WAIT_MS) finish(undefined);
+          return;
+        }
+        if (Date.now() - quietSinceRef.current < SILENT_RETRY_MS) return;
+        if (starts >= SILENT_TRIES) return finish(undefined);
+        starts += 1;
+        start(widget, true);
+      }, 1000);
+      waiterRef.current = finish;
     });
-    window.turnstile.execute(widget);
-    return token;
-  }, [prepare, settle, siteKey]);
+  }, [prepare, settle, siteKey, start]);
 
-  /** Tokens work once: call after each submit so the next one gets a new one. */
+  /** Tokens work once: call after each submit so the next one is ready. */
   const reset = useCallback(() => {
-    if (widgetRef.current) window.turnstile?.reset(widgetRef.current);
-  }, []);
+    if (widgetRef.current) start(widgetRef.current, true);
+  }, [start]);
 
   // Remove the widget with the form.
   useEffect(
     () => () => {
       if (widgetRef.current) window.turnstile?.remove(widgetRef.current);
       widgetRef.current = null;
+      tokenRef.current = null;
     },
     []
   );

@@ -24,9 +24,6 @@ export const NEEDS_FOLLOW_UP: readonly EnquiryKind[] = [
   "tokenize",
 ];
 
-/** Kinds that also become a call task in the Notion to-do list. */
-export const NEEDS_CALL_TASK: readonly EnquiryKind[] = ["investor", "tokenize"];
-
 /** Longest value each field keeps (characters). Also the inputs' maxLength. */
 export const FIELD_LIMITS = {
   amount: 60,
@@ -167,12 +164,4 @@ export async function readCappedText(request: Request, maxBytes: number) {
     offset += chunk.byteLength;
   }
   return new TextDecoder().decode(bytes);
-}
-
-/** The next weekday (Monday to Friday) in Dubai time, as YYYY-MM-DD. */
-export function nextWorkingDayInDubai(now = new Date()) {
-  const day = new Date(now.getTime() + 4 * 60 * 60 * 1000);
-  do day.setUTCDate(day.getUTCDate() + 1);
-  while (day.getUTCDay() === 0 || day.getUTCDay() === 6);
-  return day.toISOString().slice(0, 10);
 }
