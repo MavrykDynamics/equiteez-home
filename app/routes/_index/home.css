@@ -783,10 +783,16 @@
     0 0/6.25% 20%;
   mask: radial-gradient(circle closest-side, #000 70%, transparent 74%) 0 0/6.25%
     20%;
-  /* exactly 16 x 5: Safari rounds the tile down, which showed a sliver of a
-     17th dot at the right edge */
-  -webkit-mask-repeat: round;
-  mask-repeat: round;
+}
+/* Safari rounds each dot tile to whole pixels and then ignores mask-repeat,
+   which showed a sliver of a 17th dot at the right edge. A width that is a
+   whole multiple of 16px gives whole-pixel tiles, so exactly 16 dots fit.
+   Centred, so the few pixels left over split evenly between the two sides. */
+@supports (width: round(down, 100%, 16px)) {
+  :where(.page-home) .tdots {
+    width: round(down, 100%, 16px);
+    margin-inline: auto;
+  }
 }
 :where(.page-home) .tdots .ghost {
   background: var(--gold);
